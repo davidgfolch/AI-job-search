@@ -165,27 +165,28 @@ echo "Pulling Ollama models..."
 # the LAN, so a failure must not abort the dependency install that follows.
 ollama_pull qwen2.5:3b # aiEnrich / aiEnrichSkill default
 
-echo ""
-echo "Installing CodeGraph (default code intelligence)..."
-echo "  curl -fsSL https://raw.githubusercontent.com/colbymchenry/codegraph/main/install.sh | sh"
-if curl -fsSL https://raw.githubusercontent.com/colbymchenry/codegraph/main/install.sh | sh; then
-    echo "codegraph installed."
-    # The installer links into ~/.local/bin, which this shell may not have on
-    # PATH yet, so resolve that link directly before wiring anything.
-    codegraph_bin="$(command -v codegraph || true)"
-    if [ -z "$codegraph_bin" ] && [ -x "$HOME/.local/bin/codegraph" ]; then
+# Resolve an existing install first so it is never re-downloaded. The installer
+# links into ~/.local/bin, which this shell may not have on PATH yet.
+codegraph_bin="$(command -v codegraph || true)"
+if [ -z "$codegraph_bin" ] && [ -x "$HOME/.local/bin/codegraph" ]; then
+    codegraph_bin="$HOME/.local/bin/codegraph"
+fi
+if [ -z "$codegraph_bin" ]; then
+    echo ""
+    echo "Installing CodeGraph (default code intelligence)..."
+    echo "  curl -fsSL https://raw.githubusercontent.com/colbymchenry/codegraph/main/install.sh | sh"
+    curl -fsSL https://raw.githubusercontent.com/colbymchenry/codegraph/main/install.sh | sh || echo "WARNING: codegraph installer failed; continuing without it."
+    if [ -x "$HOME/.local/bin/codegraph" ]; then
         codegraph_bin="$HOME/.local/bin/codegraph"
     fi
-    if [ -n "$codegraph_bin" ]; then
-        # --yes: non-interactive (global agent configs, auto-detected agents);
-        # --init: build this project's .codegraph/ index in the same step.
-        echo "Wiring codegraph into the detected agent(s) and indexing this project..."
-        "$codegraph_bin" install --yes --init || echo "WARNING: codegraph agent setup or indexing failed; run 'codegraph install --yes --init' later."
-    else
-        echo "WARNING: codegraph installed but is not on PATH in this shell. Open a new terminal and run: codegraph install --yes --init"
-    fi
+fi
+if [ -n "$codegraph_bin" ]; then
+    # --yes: non-interactive (global agent configs, auto-detected agents);
+    # --init: build this project's .codegraph/ index in the same step.
+    echo "Wiring codegraph into the detected agent(s) and indexing this project..."
+    "$codegraph_bin" install --yes --init || echo "WARNING: codegraph agent setup or indexing failed; run 'codegraph install --yes --init' later."
 else
-    echo "WARNING: codegraph install failed; continuing without it. Install manually with: curl -fsSL https://raw.githubusercontent.com/colbymchenry/codegraph/main/install.sh | sh"
+    echo "WARNING: codegraph not found; open a new terminal and run: codegraph install --yes --init"
 fi
 
 echo ""
@@ -213,12 +214,13 @@ else
     echo "WARNING: .opencode/opencode.json not found; skipping OpenCode plugin setup."
 fi
 
-# Install for Claude Code via agentmods (non-interactive)
-if command -v npx >/dev/null 2>&1; then
-    echo "Installing ponytail for Claude Code via agentmods..."
-    npx -y agentmods add commands/dietrichgebert/ponytail/ponytail || echo "WARNING: agentmods install failed; continuing. Install manually with: npx agentmods add commands/dietrichgebert/ponytail/ponytail"
+# Install for Claude Code via its official plugin CLI (agentmods has no Claude target for this mod)
+if command -v claude >/dev/null 2>&1; then
+    echo "Installing ponytail for Claude Code..."
+    claude plugin marketplace add DietrichGebert/ponytail || echo "WARNING: could not add ponytail marketplace."
+    claude plugin install ponytail@ponytail -y || echo "WARNING: ponytail plugin install failed; continuing."
 else
-    echo "WARNING: npx not available; skipping Claude Code ponytail install. Install manually with: npx agentmods add commands/dietrichgebert/ponytail/ponytail"
+    echo "WARNING: claude CLI not found; skipping Claude Code ponytail install. Install manually with: claude plugin marketplace add DietrichGebert/ponytail && claude plugin install ponytail@ponytail -y"
 fi
 
 for dir in apps/*; do
@@ -257,7 +259,10 @@ for dir in apps/*/data; do
 done
 owner="$(id -u):$(id -g)"
 
-if [ ! -f ".env.local" ]; then
+if [ -d ".env.local" ]; then
+  rmdir .env.local 2>/dev/null || echo "WARNING: .env.local is a non-empty directory; remove it manually."
+fi
+if [ ! -f ".env.local" ] && [ ! -d ".env.local" ]; then
   : > .env.local
   echo "Created empty .env.local"
 fi

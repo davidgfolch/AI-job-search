@@ -1,5 +1,5 @@
 import pytest
-from unittest.mock import patch, mock_open
+from unittest.mock import patch, mock_open, MagicMock
 import os
 from commonlib.environmentUtil import (
     getEnv, getEnvBool, getEnvModified, checkEnvReload,
@@ -39,6 +39,13 @@ class TestEnvironmentUtil:
             mock_local_path.exists.return_value = False
             mock_sec_path.exists.return_value = False
             assert getEnvModified() is None
+
+    @pytest.mark.parametrize('exists,is_file,should_load', [(False, False, False), (True, False, False), (True, True, True)])
+    def test_load_dotenv_skips_non_files(self, exists, is_file, should_load):
+        path = MagicMock(exists=lambda: exists, is_file=lambda: is_file)
+        with patch.object(envUtil, 'load_dotenv') as load:
+            envUtil._load_dotenv(path)
+        assert load.called is should_load
 
     @patch('commonlib.environmentUtil.load_dotenv')
     @patch('commonlib.environmentUtil.getEnvModified')

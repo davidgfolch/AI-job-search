@@ -17,30 +17,30 @@ call :ollama_resolve_url
 if defined OLLAMA_HOST echo Ollama server: %OLLAMA_HOST%
 call :ollama_pull qwen2.5:3b
 
-echo.
-echo Installing CodeGraph (default code intelligence)...
-echo   powershell -Command "irm https://raw.githubusercontent.com/colbymchenry/codegraph/main/install.ps1 | iex"
-powershell -Command "irm https://raw.githubusercontent.com/colbymchenry/codegraph/main/install.ps1 | iex"
-if !ERRORLEVEL! equ 0 (
-    echo codegraph installed.
-    rem The PowerShell installer updates the user PATH, which this cmd.exe session
-    rem already inherited, so call the installed launcher directly.
-    set "CODEGRAPH_CMD=%LOCALAPPDATA%\codegraph\current\bin\codegraph.cmd"
-    if exist "!CODEGRAPH_CMD!" (
-        rem --yes runs non-interactively against the global agent configs and the
-        rem auto-detected agents; --init builds this project's .codegraph index.
-        echo Wiring codegraph into the detected agents and indexing this project...
-        call "!CODEGRAPH_CMD!" install --yes --init
-        if !ERRORLEVEL! equ 0 (
-            echo codegraph agent setup and project indexing done.
-        ) else (
-            echo WARNING: codegraph agent setup or indexing failed; run 'codegraph install --yes --init' later.
-        )
+rem Resolve an existing install first so it is never re-downloaded. The installer
+rem updates PATH only for new shells, so also check its fixed Windows location.
+set "CODEGRAPH_DEFAULT=%LOCALAPPDATA%\codegraph\current\bin\codegraph.cmd"
+set "CODEGRAPH_CMD=!CODEGRAPH_DEFAULT!"
+if not exist "!CODEGRAPH_CMD!" for /f "delims=" %%i in ('where codegraph 2^>nul') do set "CODEGRAPH_CMD=%%i"
+if not exist "!CODEGRAPH_CMD!" (
+    echo.
+    echo Installing CodeGraph ^(default code intelligence^)...
+    echo   powershell -Command "irm https://raw.githubusercontent.com/colbymchenry/codegraph/main/install.ps1 | iex"
+    powershell -Command "irm https://raw.githubusercontent.com/colbymchenry/codegraph/main/install.ps1 | iex"
+    if exist "!CODEGRAPH_DEFAULT!" set "CODEGRAPH_CMD=!CODEGRAPH_DEFAULT!"
+)
+if exist "!CODEGRAPH_CMD!" (
+    rem --yes runs non-interactively against the global agent configs and the
+    rem auto-detected agents; --init builds this project's .codegraph index.
+    echo Wiring codegraph into the detected agents and indexing this project...
+    call "!CODEGRAPH_CMD!" install --yes --init
+    if !ERRORLEVEL! equ 0 (
+        echo codegraph agent setup and project indexing done.
     ) else (
-        echo WARNING: codegraph installed but its launcher was not found at !CODEGRAPH_CMD!. Open a new terminal and run: codegraph install --yes --init
+        echo WARNING: codegraph agent setup or indexing failed; run 'codegraph install --yes --init' later.
     )
 ) else (
-    echo WARNING: codegraph install failed; continuing without it. Install manually with: powershell -Command "irm https://raw.githubusercontent.com/colbymchenry/codegraph/main/install.ps1 | iex"
+    echo WARNING: codegraph not found; open a new terminal and run: codegraph install --yes --init
 )
 
 echo.
@@ -48,39 +48,34 @@ echo Installing Crawlee...
 uv tool install "crawlee[all]"
 
 echo.
-echo Installing Ruff (static analysis)...
+echo Installing Ruff ^(static analysis^)...
 rem Single zero-dependency binary for the whole repo; scripts\lint.bat falls back to
 rem `uvx ruff` when it is not on the PATH, so a failure here is not fatal.
 uv tool install ruff || echo WARNING: ruff install failed; continuing. Install manually with: uv tool install ruff
 
 echo.
-echo Installing Ponytail (lazy senior dev mode for AI agents)...
-rem Install for OpenCode - add to plugins array in opencode.json
-if exist ".opencode\opencode.json" (
-    rem PowerShell to modify JSON (more reliable than batch)
-    powershell -Command "
-        $json = Get-Content '.opencode/opencode.json' -Raw | ConvertFrom-Json
-        if ($json.plugin -notcontains '@dietrichgebert/ponytail') {
-            $json.plugin += '@dietrichgebert/ponytail'
-            $json | ConvertTo-Json -Depth 5 | Set-Content '.opencode/opencode.json'
-            Write-Host 'Added @dietrichgebert/ponytail to opencode.json'
-        } else {
-            Write-Host 'ponytail already in opencode.json'
-        }
-    " || echo WARNING: Failed to update opencode.json; add '@dietrichgebert/ponytail' to plugins array manually.
-) else (
-    echo WARNING: .opencode\opencode.json not found; skipping OpenCode plugin setup.
-)
+echo Installing Ponytail ^(lazy senior dev mode for AI agents^)...
+rem Install for OpenCode - add to plugins array in opencode.json. Keep the
+rem PowerShell on one line: cmd.exe cannot parse its parentheses inside a block.
+if not exist ".opencode\opencode.json" goto :ponytail_claude
+powershell -Command "$json = Get-Content '.opencode/opencode.json' -Raw | ConvertFrom-Json; if ($json.plugin -notcontains '@dietrichgebert/ponytail') { $json.plugin += '@dietrichgebert/ponytail'; $json | ConvertTo-Json -Depth 5 | Set-Content '.opencode/opencode.json' }" || echo WARNING: Failed to update opencode.json; add '@dietrichgebert/ponytail' to plugin array manually.
 
-rem Install for Claude Code via agentmods (non-interactive)
-where npx >nul 2>&1
-if not errorlevel 1 (
-    echo Installing ponytail for Claude Code via agentmods...
-    npx -y agentmods add commands/dietrichgebert/ponytail/ponytail || echo WARNING: agentmods install failed; continuing. Install manually with: npx agentmods add commands/dietrichgebert/ponytail/ponytail
-) else (
-    echo WARNING: npx not available; skipping Claude Code ponytail install. Install manually with: npx agentmods add commands/dietrichgebert/ponytail/ponytail
+:ponytail_claude
+rem Install for Claude Code via its official plugin CLI (agentmods has no Claude target for this mod).
+where claude >nul 2>&1
+if errorlevel 1 (
+    echo WARNING: claude CLI not found; skipping Claude Code ponytail install. Install manually with: claude plugin marketplace add DietrichGebert/ponytail and claude plugin install ponytail@ponytail -y
+    goto :ponytail_done
 )
+echo Installing ponytail for Claude Code...
+call claude plugin marketplace add DietrichGebert/ponytail || echo WARNING: could not add ponytail marketplace.
+call claude plugin install ponytail@ponytail -y || echo WARNING: ponytail plugin install failed; continuing.
 
+:ponytail_done
+
+if exist ".env.local\" (
+    rmdir ".env.local" 2>nul || echo WARNING: .env.local is a non-empty directory; remove it manually.
+)
 if not exist ".env.local" type nul > ".env.local"
 
 for /d %%a in (apps\*) do (
@@ -93,7 +88,7 @@ for /d %%a in (apps\*) do (
             REM The e2e module uses Playwright: install its browser binaries and OS deps.
             if /i "%%~na"=="e2e" (
                 call npx playwright install
-                call npx playwright install-deps || echo WARNING: 'npx playwright install-deps' failed; run it manually (as admin) for e2e browsers.
+                call npx playwright install-deps || echo WARNING: 'npx playwright install-deps' failed; run it manually ^(as admin^) for e2e browsers.
             )
             popd
         ) else if "%%~nxa" == "aiFormFiller" (

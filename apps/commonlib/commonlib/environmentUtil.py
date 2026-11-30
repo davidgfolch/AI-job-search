@@ -37,12 +37,7 @@ def _secret_env_keys() -> set[str]:
     return {m.group(1) for line in ENV_SECRETS_EXAMPLE_PATH.read_text(encoding='utf-8').splitlines() if (m := _SECRET_KEY_LINE.match(line))}
 
 def _is_env_file(path: Path) -> bool:
-    if not path.exists():
-        return False
-    if path.is_file():
-        return True
-    _logger().warning('env.path_not_file', path=str(path))
-    return False
+    return path.exists() and path.is_file()
 
 
 def _get_mtime(path: Path) -> float:
@@ -73,8 +68,7 @@ def _restoreProcessEnv():
     os.environ.update(_processEnvSnapshot)
 
 def _load_dotenv(path: Path):
-    if path.exists() and not path.is_file():
-        _logger().warning('env.path_not_file', path=str(path))
+    if not _is_env_file(path):
         return
     load_dotenv(dotenv_path=path, override=True)
 
