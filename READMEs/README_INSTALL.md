@@ -36,13 +36,11 @@ winget install Python.Python.3.11
 
 **Linux (Debian/Ubuntu):**
 
-```bash
-sudo apt-get update
-sudo apt-get install -y python3.11 python3.11-venv python3-pip
-# or use your distro's package manager, pyenv, or the installer from python.org
-```
+Ubuntu 22.04's apt `python3.11` is `3.11.0~rc1`, too old for `scrapper`
+(`apps/scrapper/run.sh` fails with `Current Python version (3.11.0) is not allowed by the project (>=3.11.5,<3.14)`).
+Skip the apt package: uv (step 3) installs a supported interpreter for the project.
 
-Verify in a **new** terminal:
+Verify in a **new** terminal (Linux's system `python3` can stay at 3.10):
 
 ```bash
 python --version    # Windows
@@ -71,6 +69,15 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 
 # Linux
 curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+On Ubuntu 22.04, add a supported interpreter for the Poetry modules (skipped elsewhere):
+
+```bash
+uv python install 3.11 --default
+# one-off, only if Poetry already picked the old interpreter; resolve from the repo root:
+PY="$(uv python find 3.11)"
+(cd apps/scrapper && poetry env use "$PY")
 ```
 
 ### 4. Install Node.js & npm
