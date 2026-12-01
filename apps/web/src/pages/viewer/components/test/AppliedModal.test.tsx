@@ -28,8 +28,9 @@ describe('AppliedModal', () => {
         render(<AppliedModal {...defaultProps} />);
         expect(screen.getByText('Mark as Applied')).toBeInTheDocument();
         expect(screen.getByPlaceholderText('Enter comment...')).toBeInTheDocument();
-        expect(screen.getByText('OK')).toBeInTheDocument();
-        expect(screen.getByText("Cancel")).toBeInTheDocument();
+        expect(screen.getByText('Mark applied+comment')).toBeInTheDocument();
+        expect(screen.getByText('Just mark applied')).toBeInTheDocument();
+        expect(screen.getByText('Press Enter to save comment, Esc to apply without comment. Close or click outside to cancel.')).toBeInTheDocument();
     });
 
     it('should display default comment in textarea', () => {
@@ -38,24 +39,35 @@ describe('AppliedModal', () => {
         expect(textarea).toHaveValue('');
     });
 
-    it('should call onConfirm with comment when OK button is clicked', () => {
+    it('should call onConfirm with comment when Mark applied+comment button is clicked', () => {
         const mockConfirm = vi.fn();
         render(<AppliedModal {...defaultProps} onConfirm={mockConfirm} />);
         
-        const okButton = screen.getByText('OK');
+        const okButton = screen.getByText('Mark applied+comment');
         fireEvent.click(okButton);
         
         expect(mockConfirm).toHaveBeenCalledWith(true, '');
     });
 
-    it('should call onConfirm with false when Cancel button is clicked', () => {
+    it('should call onConfirm without comment when Just mark applied button is clicked', () => {
         const mockConfirm = vi.fn();
         render(<AppliedModal {...defaultProps} onConfirm={mockConfirm} />);
         
-        const cancelButton = screen.getByText("Cancel");
-        fireEvent.click(cancelButton);
+        const justApplyButton = screen.getByText('Just mark applied');
+        fireEvent.click(justApplyButton);
         
         expect(mockConfirm).toHaveBeenCalledWith(false, '');
+    });
+
+    it('should cancel without marking applied when the close button is clicked', () => {
+        const mockConfirm = vi.fn();
+        const mockOnCancel = vi.fn();
+        render(<AppliedModal {...defaultProps} onConfirm={mockConfirm} onCancel={mockOnCancel} />);
+        
+        fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+        
+        expect(mockOnCancel).toHaveBeenCalledTimes(1);
+        expect(mockConfirm).not.toHaveBeenCalled();
     });
 
     it('should call onConfirm with edited comment when user modifies text', () => {
@@ -65,7 +77,7 @@ describe('AppliedModal', () => {
         const textarea = screen.getByPlaceholderText('Enter comment...');
         fireEvent.change(textarea, { target: { value: '- applied with custom note' } });
         
-        const okButton = screen.getByText('OK');
+        const okButton = screen.getByText('Mark applied+comment');
         fireEvent.click(okButton);
         
         expect(mockConfirm).toHaveBeenCalledWith(true, '- applied with custom note');

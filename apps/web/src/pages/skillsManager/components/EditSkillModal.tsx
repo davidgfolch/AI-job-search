@@ -112,7 +112,6 @@ export const EditSkillModal = ({ skill, onSave, onUpdate, onClose, onNext, onPre
             </button>
           </>
         )}
-        <button className="close-btn" onClick={onClose}>×</button>
       </div>
     </>
   );

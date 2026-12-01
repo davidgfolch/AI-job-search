@@ -68,11 +68,9 @@ describe('SqlEditor', () => {
             />
         );
         
-        const closeButtons = screen.getAllByText((content, element) => {
-            return element?.tagName.toLowerCase() === 'button' && (content === '✕' || content === 'Cancel');
-        });
+        const closeButton = screen.getByRole('button', { name: 'Close' });
         
-        fireEvent.click(closeButtons[0]); // Test the X button
+        fireEvent.click(closeButton);
         expect(onCloseMock).toHaveBeenCalledTimes(1);
     });
 

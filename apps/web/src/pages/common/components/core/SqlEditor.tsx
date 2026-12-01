@@ -53,12 +53,7 @@ export default function SqlEditor({ isOpen, initialValue, onSave, onClose }: Sql
             isOpen={isOpen}
             onClose={onClose}
             className="sql-editor-modal"
-            header={(
-                <>
-                    <h3>SQL Editor</h3>
-                    <button className="editor-button cancel" onClick={onClose}>✕</button>
-                </>
-            )}
+            title="SQL Editor"
             footer={(
                 <>
                     <button className="editor-button cancel" onClick={onClose}>Cancel</button>

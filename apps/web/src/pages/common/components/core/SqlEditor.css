@@ -16,6 +16,10 @@
     color: #9cdcfe;
 }
 
+.sql-editor-modal .close-btn {
+    color: #d4d4d4;
+}
+
 .sql-editor-modal .modal-body {
     padding: 15px 20px;
     gap: 0;

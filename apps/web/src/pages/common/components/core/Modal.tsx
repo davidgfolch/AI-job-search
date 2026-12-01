@@ -11,6 +11,7 @@ interface ModalProps {
   className?: string;
   closeOnOverlayClick?: boolean;
   closeOnEscape?: boolean;
+  closeButton?: boolean;
 }
 
 export function Modal({
@@ -23,6 +24,7 @@ export function Modal({
   className = '',
   closeOnOverlayClick = true,
   closeOnEscape = true,
+  closeButton = true,
 }: ModalProps) {
   useEffect(() => {
     if (!isOpen || !closeOnEscape) return;
@@ -54,7 +56,12 @@ export function Modal({
       >
         {(title || header) && (
           <div className={`modal-header`}>
-            {title ? <h3 id="modal-title">{title}</h3> : header}
+            <div className="modal-header-content">
+              {title ? <h3 id="modal-title">{title}</h3> : header}
+            </div>
+            {closeButton && (
+              <button type="button" className="close-btn" onClick={onClose} aria-label="Close" title="Close">×</button>
+            )}
           </div>
         )}
         <div className="modal-body">{children}</div>

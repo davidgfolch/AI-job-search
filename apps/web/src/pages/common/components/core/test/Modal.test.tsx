@@ -33,6 +33,17 @@ describe('Modal', () => {
         expect(screen.getByTestId('custom-header')).toBeInTheDocument();
     });
 
+    it('should call onClose when the close button is clicked', () => {
+        render(<Modal {...defaultProps} title="Test Title" />);
+        fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+        expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('should hide the close button when closeButton is false', () => {
+        render(<Modal {...defaultProps} title="Test Title" closeButton={false} />);
+        expect(screen.queryByRole('button', { name: 'Close' })).not.toBeInTheDocument();
+    });
+
     it('should render footer when provided', () => {
         render(<Modal {...defaultProps} footer={<button>Action</button>} />);
         expect(screen.getByText('Action')).toBeInTheDocument();

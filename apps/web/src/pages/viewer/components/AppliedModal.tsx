@@ -82,20 +82,20 @@ export default function AppliedModal({
                 color: 'var(--text-secondary, #6b7280)', 
                 marginTop: '4px' 
             }}>
-                Press Enter to save comment, Esc to apply without comment
+                Press Enter to save comment, Esc to apply without comment. Close or click outside to cancel.
             </div>
             <div className="modal-footer">
                 <button 
                     className="modal-button cancel" 
                     onClick={() => onConfirm(false, '')}
                 >
-                    Cancel
+                    Just mark applied
                 </button>
                 <button 
                     className="modal-button confirm" 
                     onClick={() => onConfirm(true, comment)}
                 >
-                    OK
+                    Mark applied+comment
                 </button>
             </div>
         </Modal>

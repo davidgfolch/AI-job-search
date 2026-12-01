@@ -43,6 +43,14 @@
   border-radius: 8px 8px 0 0;
 }
 
+.modal-header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  min-width: 0;
+}
+
 .modal-header h3 {
   margin: 0;
   color: var(--text-primary);
