@@ -1,6 +1,7 @@
 
 from cron.scheduler import CronJob
 from cron import config
+from commonlib.mongo_config import resolve_mongo_uri
 from commonlib.mongodb_provider import get_mongo_provider
 from commonlib.observability import get_logger
 from commonlib.repositories.cron_state_repository import CronStateRepository
@@ -17,7 +18,7 @@ class CompanySalaryHistoryJob(CronJob):
         self.cadency = cadency
 
     def run(self, cron_state: CronStateRepository):
-        provider = get_mongo_provider(config.MONGO_READ_URI, config.MONGO_WRITE_URI, config.MONGO_DATABASE)
+        provider = get_mongo_provider(resolve_mongo_uri(config.MONGO_READ_URI), resolve_mongo_uri(config.MONGO_WRITE_URI), config.MONGO_DATABASE)
         salary_repo = SalaryHistoryRepository(provider)
         scanner = CompanySalaryHistoryScanner(salary_repo, JobSalaryRepository())
 
