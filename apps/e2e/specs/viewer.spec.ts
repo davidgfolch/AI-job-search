@@ -59,7 +59,7 @@ test.describe('Viewer E2E', () => {
         await expect(page.locator('#job-detail-title')).toContainText('Frontend Engineer');
         await page.locator('.list-header-actions').getByTitle('Mark as applied').click();
         await expect(page.locator('.modal-content')).toBeVisible();
-        await page.getByRole('button', { name: 'OK' }).click();
+        await page.getByRole('button', { name: 'Mark applied+comment' }).click();
         await page.waitForTimeout(1000);
         await expect(page.locator('#job-row-1')).not.toBeVisible();
         await expect(page.locator('#job-row-2')).toBeVisible();
@@ -77,6 +77,25 @@ test.describe('Viewer E2E', () => {
         await page.waitForTimeout(1000);
         await expect(page.locator('#job-row-1')).not.toBeVisible();
         await expect(page.locator('#job-row-2')).toBeVisible();
+    });
+
+    test('should not mark job as applied when closing the applied modal', async ({ page }) => {
+        await page.unroute(/.*\/api\/jobs.*/);
+        await setupStateChangeJobsRoute(page);
+        await setupJobUpdateRoute(page);
+        const patchRequests: string[] = [];
+        page.on('request', req => {
+            if (req.method() === 'PATCH' && /\/api\/jobs\/1$/.test(req.url())) patchRequests.push(req.url());
+        });
+        await page.goto(BASE_URL);
+        await page.locator('#job-row-1').click();
+        await page.locator('.list-header-actions').getByTitle('Mark as applied').click();
+        await expect(page.locator('.modal-content')).toBeVisible();
+        await page.locator('.modal-content').getByRole('button', { name: 'Close' }).click();
+        await expect(page.locator('.modal-content')).not.toBeVisible();
+        await page.waitForTimeout(500);
+        expect(patchRequests).toHaveLength(0);
+        await expect(page.locator('#job-row-1')).toBeVisible();
     });
 
     test('should bulk ignore selected jobs', async ({ page }) => {

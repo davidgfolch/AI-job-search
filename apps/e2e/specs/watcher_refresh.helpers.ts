@@ -59,7 +59,7 @@ export async function setupWatcherStatsMock(page: Page, counters: { statsRequest
 export async function markJobAsApplied(page: Page) {
     await page.locator('.list-header-actions').getByTitle('Mark as applied').click();
     await page.locator('.modal-content').waitFor({ state: 'visible' });
-    await page.getByRole('button', { name: 'OK' }).click();
+    await page.getByRole('button', { name: 'Mark applied+comment' }).click();
 }
 
 export async function verifyNoRefresh(
