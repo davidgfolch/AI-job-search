@@ -159,7 +159,7 @@ def discovery_status(primary_url: str | None = None, *, log=None) -> dict:
     }
 
 
-def maybe_persist_discovered_url(env_key: str, primary_url: str | None, resolved_url: str | None, *, log=None) -> bool:
+def maybe_persist_discovered_url(env_key: str, _primary_url: str | None, resolved_url: str | None, *, log=None) -> bool:
     """Persist discovered Ollama URL when config is unset or a stale discovered candidate."""
     if not env_key or not resolved_url:
         return False
