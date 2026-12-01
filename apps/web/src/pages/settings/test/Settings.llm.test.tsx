@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Settings from '../Settings';
 import { settingsApi } from '../api/SettingsApi';
 import { renderWithClient, setupSettingsMocks } from './Settings.mocks';
-import { CLOUD_OPTIONS, MODEL_OPTIONS } from '../llmProviders';
+import { CLOUD_OPTIONS, MODEL_OPTIONS } from '../llmProviders.ts';
 
 vi.mock('../api/SettingsApi');
 vi.mock('../utils/SettingsUtils');

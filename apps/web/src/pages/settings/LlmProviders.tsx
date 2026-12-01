@@ -1,7 +1,7 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { FormField } from '../common/components/core/FormField';
 import { useProviderModels } from '../common/hooks/useProviderModels';
-import { API_KEY_FIELDS, LLM_PROVIDERS, MODEL_OPTIONS, PROVIDER_KEY_LINKS, type LlmProviderGroup } from './llmProviders';
+import { API_KEY_FIELDS, LLM_PROVIDERS, MODEL_OPTIONS, PROVIDER_KEY_LINKS, type LlmProviderGroup } from './llmProviders.ts';
 
 type EnvSettings = Record<string, string>;
 type Props = { envSettings: EnvSettings; setEnvSettings: Dispatch<SetStateAction<EnvSettings>>; onSave: (key: string, value: string) => Promise<void> };

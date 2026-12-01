@@ -5,7 +5,8 @@ import time
 import mysql.connector as mysqlConnector
 from mysql.connector import MySQLConnection
 
-from commonlib.environmentUtil import getEnv
+from commonlib.envFileUtil import getEnvFile
+from commonlib.environmentUtil import getEnv, setEnv
 from commonlib.observability import get_logger
 from commonlib.sql.connection_manager_parse import _parse_host_targets as _parse_host_targets, _parse_ip_range as _parse_ip_range
 from commonlib.sql.db_hosts import (
@@ -74,9 +75,54 @@ def _try_targets(targets: list[str], e2e_tests: bool) -> str | None:
     return None
 
 
+def mysql_discovery_status(e2e_tests: bool = False) -> dict:
+    raw = (getEnvFile('COMMONLIB_DB_HOST', '') or '').strip()
+    auto = raw.lower() in DB_AUTO_SPECS
+    candidates = list(db_candidate_hosts(raw or None))
+    resolved = next((h for h in candidates if _host_works(h, e2e_tests)), None)
+    if not resolved and (auto or not raw) and DB_DISCOVERY_ENABLED:
+        from commonlib.network.mysql_discovery import discover_mysql_hosts
+        resolved = next((h for h in discover_mysql_hosts() if _host_works(h, e2e_tests)), None)
+    persisted = maybe_persist_mysql_host(raw, resolved, e2e_tests=e2e_tests)
+    options = ['auto', *DB_CANDIDATE_HOSTS]
+    if resolved and resolved not in options:
+        options.append(resolved)
+    return {
+        'envKey': 'COMMONLIB_DB_HOST', 'configured': raw, 'auto': auto, 'candidates': candidates,
+        'resolvedHost': resolved, 'reachable': resolved is not None, 'options': options,
+        'persisted': persisted, 'persistedValue': resolved if persisted else None,
+    }
+
+
+def _host_works(host: str, e2e_tests: bool = False) -> bool:
+    try:
+        _probe_mysql(host, e2e_tests)
+        return True
+    except Exception:
+        return False
+
+
+def maybe_persist_mysql_host(raw: str, resolved: str | None, *, e2e_tests: bool = False) -> bool:
+    if not resolved:
+        return False
+    configured = (raw or '').strip()
+    auto = configured.lower() in DB_AUTO_SPECS
+    if configured == resolved:
+        return False
+    if auto or not configured:
+        setEnv('COMMONLIB_DB_HOST', resolved)
+        logger.info('mysql.discovery_persisted', env_key='COMMONLIB_DB_HOST', configured=configured, resolved=resolved)
+        return True
+    if configured in DB_CANDIDATE_HOSTS and not _host_works(configured, e2e_tests):
+        setEnv('COMMONLIB_DB_HOST', resolved)
+        logger.info('mysql.discovery_persisted', env_key='COMMONLIB_DB_HOST', configured=configured, resolved=resolved, reason='stale')
+        return True
+    return False
+
+
 def _resolve_db_host(e2e_tests: bool = False) -> str:
     """Resolve MySQL host — try the candidate chain, fall back to (cached) LAN discovery."""
-    raw = os.getenv('COMMONLIB_DB_HOST', '').strip()
+    raw = (getEnvFile('COMMONLIB_DB_HOST', '') or '').strip()
     resolved = None if raw.lower() in DB_AUTO_SPECS else _try_targets(list(db_candidate_hosts(raw)), e2e_tests)
 
     if not resolved and DB_DISCOVERY_ENABLED:
@@ -84,6 +130,7 @@ def _resolve_db_host(e2e_tests: bool = False) -> str:
         resolved = auto_discover_host()
 
     if resolved:
+        maybe_persist_mysql_host(raw, resolved, e2e_tests=e2e_tests)
         logger.info("db.host_resolved", host=resolved)
         return resolved
 

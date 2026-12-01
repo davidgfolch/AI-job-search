@@ -9,6 +9,8 @@ from commonlib.sql import connection_manager
 @pytest.fixture(autouse=True)
 def mock_mysql_connect():
     with patch('commonlib.sql.connection_manager.mysqlConnector.connect') as mock_connect, \
+         patch('commonlib.sql.connection_manager.getEnvFile', side_effect=lambda k, d='': os.environ.get(k, d)), \
+         patch('commonlib.sql.connection_manager.maybe_persist_mysql_host', return_value=False), \
          patch.dict(os.environ, {'COMMONLIB_DB_HOST': '127.0.0.1'}, clear=False):
         mock_connect.return_value = MagicMock()
         connection_manager._pool_initialized = False

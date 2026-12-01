@@ -10,12 +10,13 @@ from commonlib.terminalColor import cyan
 from commonlib.sql.mysqlUtil import MysqlUtil
 from commonlib.sql.connection_manager import wait_for_db
 from commonlib.services.metrics_collector import MetricsCollector
+from commonlib.ollama_client import resolve_ollama_url
+from commonlib.ollama_probe import maybe_persist_discovered_url
 from .config import get_enabled, get_backend, get_ollama_base_url, get_max_ollama_failures
 from .repositories.skill_repository import SkillRepository
 from .services.enrichment_service import enrich_skills
 from .services.idle_scheduler import LearningPathScheduler, should_run_learning_paths
 from .services.learning_path_service import enrich_learning_paths
-from commonlib.ollama_client import resolve_ollama_url
 
 configure_logging("aiEnrichSkill")
 
@@ -27,12 +28,14 @@ def _resolve_ollama_url() -> str:
     """Resolve Ollama with the same bounded wait the worker uses at startup."""
     ollama_consecutive_failures = 0
     while True:
-        resolved_url = resolve_ollama_url(primary_url=get_ollama_base_url(), log=logger)
+        configured = get_ollama_base_url()
+        resolved_url = resolve_ollama_url(primary_url=configured, log=logger)
         if resolved_url is not None:
+            maybe_persist_discovered_url("AI_ENRICHSKILL_OLLAMA_BASE_URL", configured, resolved_url, log=logger)
             return resolved_url
         ollama_consecutive_failures += 1
         max_failures = get_max_ollama_failures()
-        logger.error("ollama.unreachable", base_url=get_ollama_base_url(), consecutive_failures=ollama_consecutive_failures, max_failures=max_failures)
+        logger.error("ollama.unreachable", base_url=configured, consecutive_failures=ollama_consecutive_failures, max_failures=max_failures)
         if ollama_consecutive_failures == max_failures:
             # Keep waiting: exiting here turned a sleeping Ollama server into a
             # container restart storm that starved the database on resume.

@@ -47,8 +47,13 @@
     margin-bottom: 0.5rem;
 }
 
-.llm-providers-section {
+.llm-providers-section,
+.discovery-section {
     flex-basis: 100%;
+}
+
+.discovery-section .llm-provider-group {
+    min-width: 280px;
 }
 
 .llm-providers-flex {

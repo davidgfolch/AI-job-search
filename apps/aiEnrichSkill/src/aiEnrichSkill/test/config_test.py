@@ -59,7 +59,8 @@ def test_get_backend_huggingface(_mock_env):
 
 
 @pytest.mark.parametrize("backend,expected", [("ollama", "ollama/qwen2.5:3b"), ("groq", "openai/gpt-oss-20b")])
-def test_get_provider_model_follows_selected_backend(backend, expected):
+def test_get_provider_model_follows_selected_backend(backend, expected, monkeypatch):
+    monkeypatch.delenv("AI_ENRICHSKILL_OLLAMA_MODEL", raising=False)
     with patch("aiEnrichSkill.config.get_backend", return_value=backend), \
          patch("aiEnrichSkill.config.get_module_model", return_value="openai/gpt-oss-20b"):
         assert get_provider_model() == expected

@@ -105,10 +105,13 @@ def _set_or_unset(key: str, value):
         os.environ[key] = value
 
 
-def test_other_getters_defaults():
+def test_other_getters_defaults(monkeypatch):
+    for key in ["AI_ENRICH_JOB", "AI_ENRICH_OLLAMA_BASE_URL", "AI_ENRICH_TIMEOUT_JOB",
+                "AI_ENRICH_OLLAMA_MODEL", "AI_ENRICH_MAX_OLLAMA_FAILURES", "AI_ENRICH_MAX_VALIDATION_RETRIES"]:
+        monkeypatch.delenv(key, raising=False)
     assert get_job_enabled() is True
     assert get_ollama_base_url() == "http://localhost:11434"
-    assert get_timeout_job() == 300
+    assert get_timeout_job() == 90
     assert get_model() == "ollama/qwen2.5:3b"
     assert get_max_ollama_failures() == 3
     assert get_max_validation_retries() == 1

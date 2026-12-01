@@ -1,9 +1,11 @@
 import time
 
 from commonlib.cloud_llm import get_base_url, is_cloud, list_models
+from commonlib.envFileUtil import getEnvFile
 from commonlib.environmentUtil import getEnv, getEnvAll, setEnv
 from commonlib.observability import get_logger
-from commonlib.ollama_config import get_configured_ollama_url
+from commonlib.ollama_config import OLLAMA_DOCKER_BASE_URL, OLLAMA_HOST_BASE_URL, OLLAMA_HOST_FROM_DOCKER_BASE_URL, get_configured_ollama_url
+from commonlib.ollama_probe import discovery_status as ollama_discovery_status, maybe_persist_discovered_url
 from repositories.scrapper_state_repository import ScrapperStateRepository
 
 logger = get_logger("backend.services.settings_service")
@@ -64,3 +66,32 @@ def update_scrapper_state(state: dict) -> dict:
     except Exception as e:
         logger.exception("scrapper_state.write_failed", error=str(e))
         return state
+
+
+def get_ollama_discovery() -> dict:
+    modules = [
+        {"module": "aienrich", "envKey": "AI_ENRICH_OLLAMA_BASE_URL", "label": "aiEnrich"},
+        {"module": "aienrichskill", "envKey": "AI_ENRICHSKILL_OLLAMA_BASE_URL", "label": "aiEnrichSkill"},
+    ]
+    rows = []
+    base_options = ["auto", OLLAMA_HOST_FROM_DOCKER_BASE_URL, OLLAMA_HOST_BASE_URL, OLLAMA_DOCKER_BASE_URL]
+    for item in modules:
+        configured = (getEnvFile(item["envKey"], "") or "").strip()
+        status = ollama_discovery_status(configured or None, log=logger)
+        resolved = status.get("resolvedUrl")
+        persisted = maybe_persist_discovered_url(item["envKey"], configured or None, resolved, log=logger)
+        if persisted:
+            configured = resolved or configured
+            status = {**status, "configured": configured}
+        options = list(base_options)
+        if resolved and resolved not in options:
+            options.append(resolved)
+        if configured and configured not in options and not status["auto"]:
+            options.append(configured)
+        rows.append({**item, **status, "configured": configured, "options": options, "persisted": persisted, "persistedValue": resolved if persisted else None})
+    return {"modules": rows}
+
+
+def get_mysql_discovery() -> dict:
+    from commonlib.sql.connection_manager import mysql_discovery_status
+    return mysql_discovery_status()

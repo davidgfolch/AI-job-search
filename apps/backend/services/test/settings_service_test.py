@@ -118,3 +118,21 @@ def test_update_scrapper_state_returns_input_on_error(mock_repo, log_records):
     assert records[0]["level"] == "error"
     assert records[0]["error"] == "DB error"
     assert "Exception" in records[0]["exception"]
+
+
+@patch("services.settings_service.maybe_persist_discovered_url", return_value=False)
+@patch("services.settings_service.ollama_discovery_status", return_value={"configured":"", "auto":True, "candidates":["http://a"], "resolvedUrl":"http://a", "serverIp":"1.2.3.4", "isLan":True, "reachable":True, "discoveryEnabled":True, "lastKnownUrl":"http://a"})
+@patch("services.settings_service.getEnvFile", return_value="")
+def test_get_ollama_discovery(_get_file, _status, _persist):
+    result = settings_service.get_ollama_discovery()
+    assert len(result["modules"]) == 2
+    assert result["modules"][0]["envKey"] == "AI_ENRICH_OLLAMA_BASE_URL"
+    assert result["modules"][0]["resolvedUrl"] == "http://a"
+    assert "auto" in result["modules"][0]["options"]
+
+
+@patch("commonlib.sql.connection_manager.mysql_discovery_status", return_value={"envKey":"COMMONLIB_DB_HOST", "configured":"", "auto":True, "candidates":["mysql_db"], "resolvedHost":"mysql_db", "reachable":True, "options":["auto","mysql_db"], "persisted":False, "persistedValue":None})
+def test_get_mysql_discovery(_status):
+    result = settings_service.get_mysql_discovery()
+    assert result["resolvedHost"] == "mysql_db"
+    assert result["reachable"] is True

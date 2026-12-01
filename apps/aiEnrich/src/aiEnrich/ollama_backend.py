@@ -1,6 +1,6 @@
 from commonlib.cloud_llm import chat as query_cloud, is_cloud, ping as ping_cloud
 from commonlib.ollama_client import query_ollama
-from commonlib.ollama_probe import forget_server
+from commonlib.ollama_probe import forget_server, maybe_persist_discovered_url
 from commonlib.ollama_probe import resolve_ollama_url as probe_resolve_ollama_url
 from commonlib.observability import get_logger
 from .aiEnrich_config import (
@@ -58,10 +58,13 @@ def ping_backend() -> bool:
     # answering, drop it and resolve again: the LAN host may have gone to sleep
     # and come back on another DHCP address, so pinging the cached URL forever
     # would never find it again.
-    url = probe_resolve_ollama_url(primary_url=get_ollama_base_url(), log=logger, timeout=5)
+    configured = get_ollama_base_url()
+    url = probe_resolve_ollama_url(primary_url=configured, log=logger, timeout=5)
     if url is None and _resolved_ollama_url is not None:
         logger.warning("ollama.resolved_unreachable", base_url=_resolved_ollama_url)
         forget_server(_resolved_ollama_url)
+    if url is not None:
+        maybe_persist_discovered_url("AI_ENRICH_OLLAMA_BASE_URL", configured, url, log=logger)
     _resolved_ollama_url = url
     return _resolved_ollama_url is not None
 

@@ -14,6 +14,8 @@ export interface ScrapperStateUpdateDto {
 
 export type ProviderModel = { id: string; label: string; free: boolean };
 export type ProviderModels = { provider: string; models: ProviderModel[]; source: string; cached: boolean; fetched_at: number | null };
+export type OllamaDiscoveryModule = { module: string; label: string; envKey: string; configured: string; auto: boolean; candidates: string[]; resolvedUrl: string | null; serverIp: string | null; isLan: boolean; reachable: boolean; discoveryEnabled: boolean; lastKnownUrl: string | null; options: string[]; persisted: boolean; persistedValue: string | null };
+export type MysqlDiscovery = { envKey: string; configured: string; auto: boolean; candidates: string[]; resolvedHost: string | null; reachable: boolean; options: string[]; persisted: boolean; persistedValue: string | null };
 
 export const settingsApi = {
     getEnvSettings: async (): Promise<Record<string, string>> => {
@@ -33,6 +35,16 @@ export const settingsApi = {
 
     getProviderModels: async (provider: string, refresh = false): Promise<ProviderModels> => {
         const response = await apiClient.get<ProviderModels>('/settings/provider-models', { params: { provider, ...(refresh && { refresh: true }) } });
+        return response.data;
+    },
+
+    getOllamaDiscovery: async (): Promise<{ modules: OllamaDiscoveryModule[] }> => {
+        const response = await apiClient.get<{ modules: OllamaDiscoveryModule[] }>('/settings/ollama-discovery');
+        return response.data;
+    },
+
+    getMysqlDiscovery: async (): Promise<MysqlDiscovery> => {
+        const response = await apiClient.get<MysqlDiscovery>('/settings/mysql-discovery');
         return response.data;
     },
 

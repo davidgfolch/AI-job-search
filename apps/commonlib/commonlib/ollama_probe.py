@@ -19,11 +19,13 @@ from collections.abc import Iterator
 
 import requests
 
+from commonlib.envFileUtil import getEnvFile
+from commonlib.environmentUtil import setEnv
 from commonlib.observability import get_logger
 from commonlib.ollama_config import ollama_candidate_urls
 from commonlib.ollama_server_registry import (  # noqa: F401 - re-exported: existing importers treat this module as the entry point
     AUTO_URL_SPECS, OLLAMA_DISCOVERY_ENABLED, OLLAMA_DISCOVERY_PORT, _discover_ollama_lan_url, _host_ip,
-    _record_ollama_server, get_last_ollama_server,
+    _is_lan_url, _record_ollama_server, get_last_ollama_server,
 )
 
 logger = get_logger("commonlib.ollama_probe")
@@ -135,6 +137,44 @@ def forget_server(url: str) -> None:
     """Drop the probe cache entry of `url`: a job that timed out means the server
     went away mid-flight, so the next job must probe it again instead of trusting it."""
     _probed_servers.pop(url, None)
+
+
+def discovery_status(primary_url: str | None = None, *, log=None) -> dict:
+    """Discovery snapshot for settings/UI: candidates, resolved server, and scope."""
+    log = log or logger
+    configured = primary_url or ""
+    candidates = _candidate_urls(primary_url)
+    resolved = resolve_ollama_url(primary_url=primary_url, timeout=PROBE_TIMEOUT, log=log)
+    last = get_last_ollama_server() or {}
+    return {
+        "configured": configured,
+        "auto": _is_auto_spec(primary_url),
+        "candidates": list(candidates),
+        "resolvedUrl": resolved,
+        "serverIp": _host_ip(resolved) if resolved else last.get("ip"),
+        "isLan": _is_lan_url(resolved) if resolved else bool(last.get("is_lan")),
+        "reachable": resolved is not None,
+        "discoveryEnabled": OLLAMA_DISCOVERY_ENABLED,
+        "lastKnownUrl": last.get("url"),
+    }
+
+
+def maybe_persist_discovered_url(env_key: str, primary_url: str | None, resolved_url: str | None, *, log=None) -> bool:
+    """Persist discovered Ollama URL when config is unset or a stale discovered candidate."""
+    if not env_key or not resolved_url:
+        return False
+    configured = (getEnvFile(env_key, "") or "").strip()
+    if not configured or _is_auto_spec(configured):
+        return False  # keep explicit auto/empty dynamic; do not overwrite user intent
+    if configured == resolved_url:
+        return False
+    if configured not in _candidate_urls(None) and _ping_url(configured, PROBE_TIMEOUT, log or logger):
+        return False  # explicit reachable custom value
+    if not _ping_url(configured, PROBE_TIMEOUT, log or logger):
+        setEnv(env_key, resolved_url)
+        (log or logger).info("ollama.discovery_persisted", env_key=env_key, configured=configured, resolved=resolved_url, reason="stale")
+        return True
+    return False
 
 
 def healthy_urls(primary_url: str | None, payload: dict, log) -> Iterator[str]:

@@ -63,4 +63,20 @@ describe('SettingsApi', () => {
         expect(apiClient.post).toHaveBeenCalledWith('/settings/scrapper-state', { state });
         expect(result).toEqual(state);
     });
+
+    it('getOllamaDiscovery should return discovery data', async () => {
+        const mockData = { modules: [] };
+        vi.mocked(apiClient.get).mockResolvedValueOnce({ data: mockData });
+        const result = await settingsApi.getOllamaDiscovery();
+        expect(apiClient.get).toHaveBeenCalledWith('/settings/ollama-discovery');
+        expect(result).toEqual(mockData);
+    });
+
+    it('getMysqlDiscovery should return discovery data', async () => {
+        const mockData = { envKey: 'COMMONLIB_DB_HOST', resolvedHost: 'mysql_db', reachable: true };
+        vi.mocked(apiClient.get).mockResolvedValueOnce({ data: mockData });
+        const result = await settingsApi.getMysqlDiscovery();
+        expect(apiClient.get).toHaveBeenCalledWith('/settings/mysql-discovery');
+        expect(result).toEqual(mockData);
+    });
 });

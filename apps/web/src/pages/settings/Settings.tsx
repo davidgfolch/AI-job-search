@@ -4,13 +4,13 @@ import Prism from 'prismjs';
 import 'prismjs/components/prism-json';
 import 'prismjs/themes/prism-tomorrow.css';
 import PageHeader from '../common/components/PageHeader';
-import { settingsApi } from './api/SettingsApi';
+import { settingsApi, type MysqlDiscovery, type OllamaDiscoveryModule } from './api/SettingsApi';
 import { groupSettingsByKey, getSubgroupTitle } from './utils/SettingsUtils';
 import MessageContainer from '../common/components/core/MessageContainer';
 import { FormField } from '../common/components/core/FormField';
 import { useEnvSettings } from '../common/hooks/useEnvSettings';
-import { LLM_CONFIG_KEYS } from './llmProviders';
-import LlmProviders from './LlmProviders';
+import { LLM_CONFIG_KEYS } from './llmProviders.ts';
+import LlmProviders from './LlmProviders.tsx';
 import './Settings.css';
 
 type SetStateAction<T> = React.Dispatch<React.SetStateAction<T>>;
@@ -22,6 +22,8 @@ export default function Settings() {
     const { data: envSettingsData, isError: isEnvError, updateSettings } = useEnvSettings();
     const [envSettings, setEnvSettings] = useState<Record<string, string>>({});
     const [scrapperState, setScrapperState] = useState<string>('');
+    const [ollamaDiscovery, setOllamaDiscovery] = useState<OllamaDiscoveryModule[]>([]);
+    const [mysqlDiscovery, setMysqlDiscovery] = useState<MysqlDiscovery | null>(null);
     const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [hasInitialized, setHasInitialized] = useState(false);
@@ -36,14 +38,23 @@ export default function Settings() {
     }
 
     const loadScrapperState = useCallback(async () => setScrapperState(JSON.stringify(await settingsApi.getScrapperState(), null, 2)), []);
+    const loadDiscovery = useCallback(async () => {
+        const [ollama, mysql] = await Promise.all([settingsApi.getOllamaDiscovery(), settingsApi.getMysqlDiscovery()]);
+        setOllamaDiscovery(ollama.modules || []);
+        setMysqlDiscovery(mysql);
+        const persisted: Record<string, string> = {};
+        for (const m of ollama.modules || []) if (m.persisted && m.persistedValue) persisted[m.envKey] = m.persistedValue;
+        if (mysql.persisted && mysql.persistedValue) persisted[mysql.envKey] = mysql.persistedValue;
+        if (Object.keys(persisted).length) setEnvSettings(prev => ({ ...prev, ...persisted }));
+    }, []);
 
     const loadData = useCallback(async () => {
         try {
             setIsLoading(true);
-            await loadScrapperState();
+            await Promise.all([loadScrapperState(), loadDiscovery()]);
         } catch { setMessage({ text: 'Failed to load settings', type: 'error' }); }
         finally { setIsLoading(false); }
-    }, [loadScrapperState]);
+    }, [loadDiscovery, loadScrapperState]);
 
     useEffect(() => {
         if (isEnvError || !envSettingsData || loadStartedRef.current) return;
@@ -62,7 +73,11 @@ export default function Settings() {
     const handleProviderChange = async (key: string, value: string) => {
         const previous = envSettings[key];
         setEnvSettings({ ...envSettings, [key]: value });
-        try { await updateSettings(key, value); setMessage({ text: `${key} switched to ${value}`, type: 'success' }); }
+        try {
+            await updateSettings(key, value);
+            if (key.includes('OLLAMA_BASE_URL') || key === 'COMMONLIB_DB_HOST') await loadDiscovery();
+            setMessage({ text: `${key} switched to ${value}`, type: 'success' });
+        }
         catch { setEnvSettings({ ...envSettings, [key]: previous }); setMessage({ text: `Failed to switch ${key}`, type: 'error' }); }
         setTimeout(() => setMessage(null), 3000);
     };
@@ -97,6 +112,7 @@ export default function Settings() {
                 <MessageContainer message={displayedMessage} error={null} onDismissMessage={() => { setDismissedEnvError(true); setMessage(null); }} />
                 <div className="settings-container">
                     <LlmProviders envSettings={envSettings} setEnvSettings={setEnvSettings} onSave={handleProviderChange} />
+                    <DiscoverySection ollama={ollamaDiscovery} mysql={mysqlDiscovery} onSelect={handleProviderChange} />
                     <div className="settings-section env-variables-section">
                         <div className="env-section-header"><h2>Environment Variables (.env.local overrides)</h2><button className="env-save-btn" onClick={handleEnvUpdateAll}>Save</button></div>
                         <div className="env-groups-container">
@@ -161,4 +177,35 @@ function renderScrapperEditor(scrapperState: string, setScrapperState: SetStateA
             <button className="scrapper-save-btn" onClick={handleSave}>Save</button>
         </div>
     </div>);
+}
+
+function DiscoverySection({ ollama, mysql, onSelect }: { ollama: OllamaDiscoveryModule[]; mysql: MysqlDiscovery | null; onSelect: (key: string, value: string) => Promise<void> }) {
+    return (
+        <div className="settings-section discovery-section">
+            <h2>Service discovery</h2>
+            <p className="llm-providers-hint">Discovered endpoints are persisted implicitly to .env.local when needed; explicit reachable selections are kept.</p>
+            <div className="llm-providers-flex">
+                {ollama.map(m => (
+                    <div key={m.envKey} className="llm-provider-group">
+                        <FormField id={`discovery-${m.envKey}`} label={<span className="env-key-label">{m.label} ({m.envKey})</span>} className="env-item inline-item">
+                            <select id={`discovery-${m.envKey}`} className="env-input compact-input" value={m.configured || 'auto'} onChange={e => void onSelect(m.envKey, e.target.value)}>
+                                {m.options.map(o => <option key={o} value={o}>{o}</option>)}
+                            </select>
+                        </FormField>
+                        <small className="llm-fallback-note">resolved: {m.resolvedUrl || 'none'}{m.serverIp ? ` (${m.serverIp}${m.isLan ? ', LAN' : ''})` : ''} · {m.reachable ? 'reachable' : 'unreachable'}{m.persisted ? ' · persisted' : ''}</small>
+                    </div>
+                ))}
+                {mysql && (
+                    <div className="llm-provider-group">
+                        <FormField id="discovery-mysql" label={<span className="env-key-label">MySQL ({mysql.envKey})</span>} className="env-item inline-item">
+                            <select id="discovery-mysql" className="env-input compact-input" value={mysql.configured || 'auto'} onChange={e => void onSelect(mysql.envKey, e.target.value)}>
+                                {mysql.options.map(o => <option key={o} value={o}>{o}</option>)}
+                            </select>
+                        </FormField>
+                        <small className="llm-fallback-note">resolved: {mysql.resolvedHost || 'none'} · {mysql.reachable ? 'reachable' : 'unreachable'}{mysql.persisted ? ' · persisted' : ''}</small>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
 }

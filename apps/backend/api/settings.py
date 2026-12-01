@@ -1,12 +1,20 @@
 from fastapi import APIRouter
 from services import settings_service as service
-from models.settings import SettingsEnvUpdateDto, ScrapperStateUpdateDto, ProviderModelsResponse
+from models.settings import SettingsEnvBulkUpdateDto, SettingsEnvUpdateDto, ScrapperStateUpdateDto, ProviderModelsResponse
 
 router = APIRouter()
 
 @router.get("/provider-models", response_model=ProviderModelsResponse)
 def get_provider_models(provider: str, refresh: bool = False):
     return service.get_provider_models(provider, refresh)
+
+@router.get("/ollama-discovery")
+def get_ollama_discovery():
+    return service.get_ollama_discovery()
+
+@router.get("/mysql-discovery")
+def get_mysql_discovery():
+    return service.get_mysql_discovery()
 
 @router.get("/env")
 def get_env_settings():
@@ -16,7 +24,6 @@ def get_env_settings():
 def update_env_setting(update: SettingsEnvUpdateDto):
     return service.update_env_setting(update.key, update.value)
 
-from models.settings import SettingsEnvBulkUpdateDto
 @router.post("/env-bulk")
 def update_env_settings_bulk(update: SettingsEnvBulkUpdateDto):
     return service.update_env_settings_bulk(update.updates)
