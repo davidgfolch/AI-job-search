@@ -24,21 +24,29 @@ _PERIODS = (
     ((6000, 1000000), re.compile(r"\b(?:a[ñn]os?|anual|annual|yearly|annually|year|gross|bruto)\b", re.I)),
 )
 _AMOUNT = re.compile(r"(?<![\w.])(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?\s*[kK]\b|\d+(?:[.,]\d+)?)(?![\w])")
+# Thousands groups plus an optional decimal tail; a page can mix separators (`59.520.00`).
+_GROUPED = re.compile(r"(\d{1,3}(?:[.,]\d{3})+)(?:[.,](\d{1,2}))?")
 _SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 _EDGE_NOISE = re.compile(r"^[#>*_:\-\s]+|[\s*_\-]+$")
 MIN_SCORE = 4  # candidates at or above this are stored when the model leaves a gap
 
 
 def amount_value(raw: str) -> float:
-    """Normalizes `18.000`, `18,000`, `100k` and `40` to a plain number."""
+    """Normalizes `18.000`, `18,000`, `59.520,00`, `100k` and `40` to a plain number.
+    A malformed amount returns `0` instead of raising, so one odd page never stops a batch."""
     text = raw.lower().replace(" ", "")
     multiplier = 1000 if text.endswith("k") else 1
     text = text.rstrip("k")
-    if re.fullmatch(r"\d{1,3}(?:[.,]\d{3})+", text):
-        text = re.sub(r"[.,]", "", text)
+    grouped = _GROUPED.fullmatch(text)
+    if grouped:
+        whole, decimals = grouped.groups()
+        text = re.sub(r"[.,]", "", whole) + (f".{decimals}" if decimals else "")
     else:
         text = text.replace(",", ".")
-    return float(text) * multiplier
+    try:
+        return float(text) * multiplier
+    except ValueError:
+        return 0.0
 
 
 def amounts(text) -> list[float]:

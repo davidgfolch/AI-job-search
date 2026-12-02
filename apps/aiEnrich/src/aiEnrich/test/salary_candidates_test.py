@@ -11,6 +11,7 @@ def best(markdown):
 @pytest.mark.parametrize("raw, value", [
     ("18.000", 18000), ("18,000", 18000), ("1.234.567", 1234567), ("100k", 100000),
     ("45K", 45000), ("40", 40), ("250", 250), ("1,5", 1.5),
+    ("59.520,00", 59520), ("1.234.567,89", 1234567.89), ("59.520.00", 59520),
 ])
 def test_amount_value_normalizes_money_formats(raw, value):
     assert amount_value(raw) == value
@@ -41,6 +42,11 @@ def test_extracts_the_stated_salary(markdown, expected):
 ])
 def test_rejects_non_salary_numbers(markdown):
     assert best(markdown) is None
+
+
+def test_mixed_separators_do_not_break_the_scan():
+    """A page writing `59.520.00` used to raise ValueError and abort the whole enrichment batch."""
+    assert best("Salario: 59.520.00€ Bruto/año") == "Salario: 59.520.00€ Bruto/año"
 
 
 def test_ranks_the_labeled_line_above_noise():
