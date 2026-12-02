@@ -102,3 +102,31 @@ def test_normalize_modalities(value, expected):
 )
 def test_modalities_to_db(value, expected):
     assert modalities_to_db(value) == expected
+
+
+@pytest.mark.parametrize("markdown,expected", [
+    ("Híbrido, Jornada completa\n\nAcerca del empleo\n\n2 días en oficina y 3 días de teletrabajo.", ["HYBRID"]),
+    ("Presencial, Jornada completa\n\nAcerca del empleo\n\nTrabajo en remoto ocasional.", ["ON_SITE"]),
+    ("47K €/yr - 55K €/yr, En remoto, Jornada completa\n\nModelo híbrido.", ["REMOTE"]),
+    ("En remoto, Jornada completa\n\nBackend in Java.", ["REMOTE"]),
+])
+def test_offer_summary_line_wins_over_the_description(markdown, expected):
+    assert extract_modalities("AI Engineer", "", markdown) == expected
+
+
+def test_summary_line_beats_a_remote_title():
+    assert extract_modalities("Backend 100% remoto", "", "En remoto, Jornada completa\n\nBackend in Java.") == ["REMOTE"]
+
+
+def test_hybrid_split_description_is_one_arrangement():
+    markdown = "El modelo híbrido combina 4 días en oficina y 1 día de teletrabajo."
+    assert extract_modalities("AI Engineer", "", markdown) == ["HYBRID"]
+
+
+def test_hybrid_description_does_not_add_the_remote_side():
+    markdown = "Somos un equipo distribuido.\nEl modelo híbrido combina 4 días en oficina y 1 día de teletrabajo.\nAñadimos valor con la IA."
+    assert extract_modalities("AI Engineer", "", markdown) == ["HYBRID"]
+
+
+def test_hybrid_with_an_option_keeps_both_modalities():
+    assert extract_modalities("Dev", "", "Trabajo híbrido con opción en remoto") == ["REMOTE", "HYBRID"]
