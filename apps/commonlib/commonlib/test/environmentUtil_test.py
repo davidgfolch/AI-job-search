@@ -47,9 +47,10 @@ class TestEnvironmentUtil:
             envUtil._load_dotenv(path)
         assert load.called is should_load
 
+    @patch('commonlib.environmentUtil._is_env_file', return_value=True)
     @patch('commonlib.environmentUtil.load_dotenv')
     @patch('commonlib.environmentUtil.getEnvModified')
-    def test_checkEnvReload(self, mock_get_mod, mock_load):
+    def test_checkEnvReload(self, mock_get_mod, mock_load, mock_is_env_file):
         envUtil.envLastModified = 100
         mock_get_mod.return_value = 200
         checkEnvReload()
