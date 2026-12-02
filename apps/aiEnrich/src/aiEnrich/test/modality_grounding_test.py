@@ -27,6 +27,14 @@ def test_title_remote_claim_beats_a_hybrid_sentence_in_the_description():
     assert resolve_modality(extraction(["HYBRID"]), "Backend 100% remoto", "", markdown)["modality"] == ["REMOTE"]
 
 
+def test_spanish_feminine_remote_cue_overrides_the_model():
+    assert resolve_modality(extraction(["HYBRID"]), "Analista 100% remota", "", "Modelo híbrido.")["modality"] == ["REMOTE"]
+
+
+def test_spanish_feminine_hybrid_cue_overrides_the_model():
+    assert resolve_modality(extraction(["REMOTE"]), "Analista Programador/a java (modalidad hibrida)", "", "")["modality"] == ["HYBRID"]
+
+
 def test_location_column_is_part_of_the_deterministic_reading():
     assert resolve_modality(extraction(["ON_SITE"]), "Job", "Remote", "Backend in Java.")["modality"] == ["REMOTE"]
 

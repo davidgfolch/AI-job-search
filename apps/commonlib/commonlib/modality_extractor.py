@@ -18,6 +18,29 @@ ON_SITE = "ON_SITE"
 MODALITIES = (REMOTE, HYBRID, ON_SITE)
 
 _REMOTE_TERMS = ("teletrabajo", "remoto", "remote", "work from home", "desde casa", "work remotely")
+_WORK_NOUNS = r"(?:jornada|trabajo|modalidad|puesto|empleo|vacante|oferta|contrato|posici[oó]n|plaza)"
+_INTENSIFIERS = r"(?:totalmente|completamente|parcialmente)"
+_FEMININE_REMOTE = r"remot[ao]s?"
+_FEMININE_HYBRID = r"h[ií]brid[ao]s?"
+
+
+def _work_noun_cue(adjective: str) -> re.Pattern[str]:
+    """Match a feminine adjective only where the noun it qualifies names the job itself.
+
+    Bare "remota" also appears in "operación remota" or "soporte de forma remota", and
+    "híbrida" is a substring of "hibridación" and appears in "flota híbrida" or
+    "arquitecturas híbridas": without a governing work noun those forms say nothing about
+    the arrangement of the offer.
+    """
+    return re.compile(rf"\b{_WORK_NOUNS}\b\s*(?:de\s+|es\s+|[\:-;]\s*)?(?:trabajo\s+)?(?:{_INTENSIFIERS}\s+)?(?:100\s*%\s*)?{adjective}\b")
+
+
+_REMOTE_FEMININE_PATTERNS = (
+    re.compile(rf"\b100\s*%\s*{_FEMININE_REMOTE}\b"),
+    _work_noun_cue(_FEMININE_REMOTE),
+    re.compile(rf"\b{_INTENSIFIERS}\s+{_FEMININE_REMOTE}\b"),
+)
+_HYBRID_FEMININE_PATTERNS = (_work_noun_cue(_FEMININE_HYBRID),)
 _HYBRID_TERMS = ("híbrido", "hibrido", "hybrid", "semi-presencial", "semipresencial", "semi presencial", "mixto")
 _ONSITE_TERMS = ("presencial", "on-site", "onsite", "in office", "en oficina", "on site")
 # Hybrid spellings that contain the on-site cue "presencial".
@@ -31,8 +54,8 @@ _EXPLICIT_PATTERN = re.compile(
 
 def _cues(text: str) -> tuple[bool, bool, bool]:
     lowered = (text or "").casefold()
-    hybrid = any(term.casefold() in lowered for term in _HYBRID_TERMS)
-    remote = any(term.casefold() in lowered for term in _REMOTE_TERMS)
+    hybrid = any(term.casefold() in lowered for term in _HYBRID_TERMS) or any(pattern.search(lowered) for pattern in _HYBRID_FEMININE_PATTERNS)
+    remote = any(term.casefold() in lowered for term in _REMOTE_TERMS) or any(pattern.search(lowered) for pattern in _REMOTE_FEMININE_PATTERNS)
     # "semipresencial" means hybrid, not on-site: drop those spellings before
     # looking for the on-site cue they contain.
     onsite_text = lowered
