@@ -147,9 +147,10 @@ The knob is shared with `aiEnrichSkill` (see [aiEnrichSkill](../aiEnrichSkill/RE
 
 **Strict extraction**: the model's reply is validated before saving; invalid replies are retried
 (`AI_ENRICH_MAX_VALIDATION_RETRIES`, default `1`) and a job whose reply never validates is not enriched rather than saved
-partially. Technology lists are de-duplicated, `modality` is upper-cased, and salary and `hybrid_info` values that are not
-grounded in the offer text are discarded — e.g. a salary with no digits and an arrangement the offer does not state are not
-stored.
+partially. Technology lists are de-duplicated, `modality` is upper-cased, and a salary or `hybrid_info` value that is not
+grounded in the offer text is discarded instead of stored. Salary keeps the value the scrapper already stored and, when that is
+empty, falls back to the offer's own salary line (`40 €/hora`, `250 €/día`, `18.000€ Bruto/año`), so a model answering `null`
+no longer loses a salary the offer states; a cue that still yields nothing is logged as `ai.silent_miss`.
 
 **Company resolution**: offers published without a company are stored as `unspecified`. During enrichment a second request tries
 to resolve the company; when it succeeds the job is updated and its duplicate check re-run with the real company. When no

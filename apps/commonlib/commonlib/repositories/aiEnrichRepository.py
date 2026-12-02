@@ -62,7 +62,7 @@ class AiEnrichRepository:
         fc_totals = [{"config": config["name"], "matched": len(selector.match_ids(config["filters"]))} for config in configs] if configs else []
         logger.info("job.filter_config", job_id=id, config=self._job_configs.get(id) or "NONE", fc_totals=fc_totals)
         query = """
-            SELECT id, title, markdown, company
+            SELECT id, title, markdown, company, salary
             FROM jobs
             WHERE id=%s and (ai_enriched IS NULL OR not ai_enriched)
             and (ai_enrich_error IS NULL OR ai_enrich_error = '')
@@ -83,7 +83,7 @@ class AiEnrichRepository:
 
     def get_job_to_retry(self, id: int):
         query = """
-            SELECT id, title, markdown, company
+            SELECT id, title, markdown, company, salary
             FROM jobs
             WHERE id=%s"""
         return self.mysql.fetchOne(query, id)

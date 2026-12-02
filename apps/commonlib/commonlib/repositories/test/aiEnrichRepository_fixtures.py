@@ -32,6 +32,7 @@ class MockMysqlUtil:
         return self.fetch_all_result
 
     def fetchOne(self, query, *args):
+        self.last_query = query
         return self.fetch_one_result
 
     def updateFromAI(self, query, params):

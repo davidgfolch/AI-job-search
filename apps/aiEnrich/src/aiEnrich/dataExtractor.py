@@ -29,6 +29,7 @@ from .extraction_contract import build_extraction_prompt, query_and_parse
 from .companyExtractor import resolve_unspecified_company
 from .technology_grounding import filter_ungrounded_technologies
 from .hybrid_grounding import filter_ungrounded_hybrid_info
+from .salary_grounding import resolve_salary
 
 logger = get_logger("aiEnrich.dataExtractor")
 collector = MetricsCollector()
@@ -70,6 +71,7 @@ def _process_job_safe(
                 return
             title, company = "Unknown", "Unknown"
             title, company, markdown = mapJob(job)
+            scraped_salary = job[4] if len(job) > 4 else None
             try:
                 backend = get_backend()
                 model = get_provider_model(backend) if backend != "ollama" else get_model()
@@ -102,6 +104,7 @@ def _process_job_safe(
                     if result is not None:
                         filter_ungrounded_technologies(result, markdown, log=logger)
                         filter_ungrounded_hybrid_info(result, markdown, log=logger)
+                        resolve_salary(result, markdown, scraped_salary, log=logger)
                         _save(repo, id, result)
                         success = True
                         resolve_unspecified_company(repo, id, title, company, markdown, lambda p: _query_company(p, backend, model), log=logger)
