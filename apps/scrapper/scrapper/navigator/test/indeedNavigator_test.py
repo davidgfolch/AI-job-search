@@ -123,7 +123,7 @@ class TestIndeedNavigator:
         assert l == "Location"
         assert s == expected_salary
         assert u == "http://job-url"
-        assert h == "<html>Description</html>"
+        assert h == f"Salario: {expected_salary}\n\n<html>Description</html>"
 
     def test_get_job_data_no_salary(self, navigator, mock_selenium):
         mock_selenium.getElms.side_effect = self._detail_elms({
