@@ -134,7 +134,7 @@ for /d %%d in ("!DST!\apps\*") do (
     call :is_selected %%~nxd
     if not errorlevel 1 (
         if exist "%%~fd\uv.lock" (
-            echo Preparing %%~nxd dependencies (uv, offline)...
+            echo Preparing %%~nxd dependencies ^(uv, offline^)...
             pushd "%%~fd"
             uv sync --offline
             if errorlevel 1 (
@@ -147,7 +147,7 @@ for /d %%d in ("!DST!\apps\*") do (
 )
 call :is_selected scrapper
 if not errorlevel 1 if exist "!DST!\apps\scrapper\poetry.lock" (
-    echo Preparing scrapper dependencies (poetry)...
+    echo Preparing scrapper dependencies ^(poetry^)...
     pushd "!DST!\apps\scrapper"
     poetry install --no-interaction
     if errorlevel 1 (poetry lock && poetry install --no-interaction)
@@ -157,10 +157,10 @@ if /i "!MODE!"=="dep" (
     for %%m in (web e2e) do (
         call :is_selected %%m
         if not errorlevel 1 if exist "!DST!\apps\%%m\package.json" (
-            echo Preparing %%m dependencies (npm, prefer offline)...
+            echo Preparing %%m dependencies ^(npm, prefer offline^)...
             pushd "!DST!\apps\%%m"
-            npm ci --prefer-offline
-            if errorlevel 1 npm install --prefer-offline
+            call npm ci --prefer-offline
+            if errorlevel 1 call npm install --prefer-offline
             popd
         )
     )
@@ -310,8 +310,9 @@ for /f "delims=" %%i in ('gh pr view !PRNUM! --json state --jq ".state"') do set
 if not "!STATE!"=="MERGED" (echo PR state is !STATE!, expected MERGED. Clone kept. & exit /b 1)
 echo PR merged.
 if /i "!KEEP!"=="-k" (echo Keeping clone: %CD% & exit /b 0)
-pushd "%CD%\.."
-call :delete_clone "%CD%"
+set "SELF=%CD%"
+pushd "!SELF!\.."
+call :delete_clone "!SELF!"
 popd
 exit /b 0
 
@@ -338,20 +339,22 @@ if "%NAME%"=="" goto usage
 set "TARGET=%PARENT%\%PREFIX%%!NAME!"
 if not exist "!TARGET!\" (
     echo Nothing to clean: '!NAME!' does not resolve to an existing clone under %PARENT%.
-    goto cmd_list
+    call :cmd_list
+    exit /b 1
 )
-pushd "%TARGET%\.."
-call :delete_clone "%CD%"
+pushd "%PARENT%"
+call :delete_clone "%TARGET%"
+set "RC=!errorlevel!"
 popd
-exit /b %errorlevel%
+exit /b !RC!
 
 :delete_clone
 rem Guard: sibling dir named ai_job_search-*, never the main workspace, and a git clone.
 set "TARGET=%~1"
 for %%i in ("%TARGET%") do set "CLONENAME=%%~nxi"
-echo !CLONENAME!| findstr /b /c:"%PREFIX%" >nul || (echo Refusing to delete %TARGET% (not an %PREFIX%* sibling clone) & exit /b 1)
+echo !CLONENAME!| findstr /b /c:"%PREFIX%" >nul || (echo Refusing to delete %TARGET% ^(not an %PREFIX%* sibling clone^) & exit /b 1)
 pushd "%TARGET%\.."
-if /i not "%CD%"=="%PARENT%" (echo Refusing to delete %TARGET% (not a sibling of %PARENT%) & popd & exit /b 1)
+if /i not "%CD%"=="%PARENT%" (echo Refusing to delete %TARGET% ^(not a sibling of %PARENT%^) & popd & exit /b 1)
 popd
 git -C "%TARGET%" rev-parse --is-inside-work-tree >nul 2>&1 || (echo Not a git clone: %TARGET% & exit /b 1)
 if exist "%TARGET%\.codegraph\daemon.pid" (
