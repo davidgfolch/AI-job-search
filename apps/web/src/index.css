@@ -71,6 +71,7 @@
   --color-amber: #f59e0b;
   --color-teal: #76d7c4;
   --color-salary: #4caf50;
+  --color-salary-history: #3b82f6;
   
   /* Gradients */
   --gradient-primary: linear-gradient(135deg, #4a5fd8 0%, #2e41a9 100%);

@@ -1,0 +1,36 @@
+.salary-history-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background-color: var(--bg-tertiary);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-left: 0.25rem;
+  font-size: 0.85rem;
+}
+
+.salary-history-btn:hover {
+  background-color: var(--color-salary-history);
+  color: white;
+}
+
+.salary-history-btn:focus-visible {
+  outline: 2px solid var(--color-salary-history);
+  outline-offset: 2px;
+}
+
+.loading-dots {
+  color: var(--text-tertiary);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
