@@ -51,9 +51,10 @@ def test_config_for_job_exposes_priority_config():
 
 def test_get_job_to_enrich():
     mock_mysql, repo = mockRepo()
-    mock_mysql.fetch_one_result = (1, "Title", "Markdown", "Company", "18.000€/año")
-    assert repo.get_job_to_enrich(1) == (1, "Title", "Markdown", "Company", "18.000€/año")
+    mock_mysql.fetch_one_result = (1, "Title", "Markdown", "Company", "18.000€/año", "Remote")
+    assert repo.get_job_to_enrich(1) == (1, "Title", "Markdown", "Company", "18.000€/año", "Remote")
     assert "salary" in mock_mysql.last_query
+    assert "location" in mock_mysql.last_query
 
 def test_get_enrichment_error_id_retry():
     mock_mysql, repo = mockRepo()
@@ -65,9 +66,10 @@ def test_get_enrichment_error_id_retry():
 
 def test_get_job_to_retry():
     mock_mysql, repo = mockRepo()
-    mock_mysql.fetch_one_result = (1, "Title", "MD", "Co", None)
-    assert repo.get_job_to_retry(1) == (1, "Title", "MD", "Co", None)
+    mock_mysql.fetch_one_result = (1, "Title", "MD", "Co", None, "Híbrido")
+    assert repo.get_job_to_retry(1) == (1, "Title", "MD", "Co", None, "Híbrido")
     assert "salary" in mock_mysql.last_query
+    assert "location" in mock_mysql.last_query
 
 def test_update_enrichment():
     mock_mysql, repo = mockRepo()

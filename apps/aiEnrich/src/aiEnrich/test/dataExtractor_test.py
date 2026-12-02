@@ -41,24 +41,36 @@ class TestProcessJobSafeBackend:
         deps.openrouter.assert_not_called()
         deps.save.assert_called_once()
 
-    @pytest.mark.parametrize("llm_modality, expected_modality", [
-        (["REMOTE"], ["REMOTE"]),                      # valid LLM modality overwrites scrape-time value
-        (["hybrid"], ["HYBRID"]),                      # valid LLM modality is normalized and overwrites
-        (["ON_SITE"], ["ON_SITE"]),                    # valid LLM modality overwrites scrape-time value
-        (["HYBRID", "REMOTE"], ["REMOTE", "HYBRID"]),  # several arrangements kept in canonical order
-        (None, None),                                  # null modality -> COALESCE keeps scrape-time value
-        (["INVALID"], None),                           # invalid modality -> None -> COALESCE keeps scrape-time value
+    @pytest.mark.parametrize("llm_modality, markdown, expected_modality", [
+        (["HYBRID"], "Oferta 100% remoto.", ["REMOTE"]),              # the offer's own cue wins over a hallucinated arrangement
+        (["REMOTE"], "Modelo híbrido.", ["HYBRID"]),                  # deterministic value replaces the stale model one
+        ([], "Remoto o híbrido.", ["REMOTE", "HYBRID"]),              # no model value: deterministic fills it in canonical order
+        (["ON_SITE"], "Backend in Java.", ["ON_SITE"]),               # no cue in the offer: the model value is kept
+        (None, "Backend in Java.", None),                             # nothing found anywhere -> COALESCE keeps the scrape-time value
+        (["INVALID"], "Backend in Java.", None),                     # invalid value dropped, nothing to replace it
     ])
-    def test_llm_modality_passthrough_to_update_enrichment(self, llm_modality, expected_modality):
-        """LLM-inferred modality is passed to update_enrichment without being overwritten by extract_modalities.
-        Valid LLM modality overwrites the scrape-time deterministic value; None/invalid keeps it via COALESCE."""
+    def test_deterministic_modality_wins_over_the_model(self, llm_modality, markdown, expected_modality):
+        """extract_modalities overrides a valid model answer; the model only fills a gap the offer does not state.
+        An empty deterministic result leaves the model value untouched (None/invalid keeps the scrape-time value via COALESCE)."""
         repo = enrich_repo()
         payload = {"required_technologies": [], "optional_technologies": [], "salary": "100k", "modality": llm_modality, "hybrid_info": None}
-        with process_job_patches(fake_save=False, fake_parse=True) as deps:
+        with process_job_patches(fake_save=False, fake_parse=True) as deps, \
+             patch("aiEnrich.dataExtractor.mapJob", return_value=("Job", "Comp", markdown)):
             deps.query_and_parse.return_value = (payload, MagicMock())
             _process_job_safe(repo, 1, 1, 0, "enrich")
         repo.update_enrichment.assert_called_once()
         assert repo.update_enrichment.call_args.args[4] == expected_modality
+
+    def test_location_column_feeds_the_deterministic_reading(self):
+        """The repository now selects `location`, so a cue stated only there still wins over the model."""
+        repo = enrich_repo()
+        repo.get_job_to_enrich.return_value = (1, "Job", "Desc", "Comp", None, "Remote")
+        payload = {"required_technologies": [], "optional_technologies": [], "salary": None, "modality": ["ON_SITE"], "hybrid_info": None}
+        with process_job_patches(fake_save=False, fake_parse=True) as deps:
+            deps.query_and_parse.return_value = (payload, MagicMock())
+            _process_job_safe(repo, 1, 1, 0, "enrich")
+        repo.update_enrichment.assert_called_once()
+        assert repo.update_enrichment.call_args.args[4] == ["REMOTE"]
 
     def test_ungrounded_technologies_never_reach_update_enrichment(self):
         repo = enrich_repo()

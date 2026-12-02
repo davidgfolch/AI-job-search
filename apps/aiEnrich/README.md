@@ -4,7 +4,7 @@ Job data enrichment service using Ollama LLMs (local) or a free-tier cloud provi
 
 ## Overview
 
-This application enriches job data (e.g., extracting salary, technologies); a job may have several modalities at once (REMOTE/HYBRID/ON_SITE) and the LLM extracts the full set (overwriting the deterministic scrape-time value when valid, otherwise the scrape-time value is kept). The provider is selected with the `AI_ENRICH_LLM_BACKEND` environment variable:
+This application enriches job data (e.g., extracting salary, technologies); a job may have several modalities at once (REMOTE/HYBRID/ON_SITE). The deterministic scrape-time extraction is re-run during enrichment and its result wins; the LLM only supplies the set when the offer states no recognisable arrangement. The provider is selected with the `AI_ENRICH_LLM_BACKEND` environment variable:
 
 - **Ollama** (`ollama`, default): local models, free, no API key required. Communicates over Ollama's `/api/generate` HTTP API.
 - **Cloud** (`openrouter`, `gemini`, `groq`, `cerebras`, `hf-inference`): OpenAI-compatible APIs with free tiers. Requires a key; see [LLM providers](../../READMEs/LLM_PROVIDERS.md).
@@ -147,7 +147,8 @@ The knob is shared with `aiEnrichSkill` (see [aiEnrichSkill](../aiEnrichSkill/RE
 
 **Strict extraction**: the model's reply is validated before saving; invalid replies are retried
 (`AI_ENRICH_MAX_VALIDATION_RETRIES`, default `1`) and a job whose reply never validates is not enriched rather than saved
-partially. Technology lists are de-duplicated, `modality` is upper-cased, and a salary or `hybrid_info` value that is not
+partially. Technology lists are de-duplicated, `modality` is re-derived from the offer text with the same rules the scrapper
+uses (a differing model value is logged as `ai.modality_override` and replaced), and a salary or `hybrid_info` value that is not
 grounded in the offer text is discarded instead of stored. Salary keeps the value the scrapper already stored and, when that is
 empty, falls back to the offer's own salary line (`40 €/hora`, `250 €/día`, `18.000€ Bruto/año`), so a model answering `null`
 no longer loses a salary the offer states; a cue that still yields nothing is logged as `ai.silent_miss`.
