@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo, useCallback, type RefObject } from 'react';
+import { useState, useRef, useEffect, useMemo, useCallback, type ReactNode, type RefObject } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import ReactMarkdownCustom from '../../common/components/core/ReactMarkdownCustom';
 import { jobsApi, type Job } from "../api/ViewerApi";
@@ -11,18 +11,22 @@ import { STATE_FIELDS } from '../constants';
 import JobDetailHeader from './job-detail/JobDetailHeader';
 import JobDetailInfo from './job-detail/JobDetailInfo';
 import JobDetailCompactHeader from './job-detail/JobDetailCompactHeader';
+import { parseDuplicatedIds } from './job-detail/duplicatedJobs';
 import type { AppliedCompanyJob } from '../api/ViewerApi';
 
 interface JobDetailProps {
     job: Job;
     onUpdate?: (data: Partial<Job>) => void;
     onOpenDuplicated?: (id: number) => void;
+    /** X button of the duplicated job, closing the side-by-side comparison. */
     onClose?: () => void;
+    /** Rendered right below the header, used for the duplicate history breadcrumb. */
+    headerExtra?: ReactNode;
     hideDuplicatedButton?: boolean;
     detailScrollRef?: RefObject<HTMLDivElement | null>;
 }
 
-    export default function JobDetail({ job, onUpdate, onOpenDuplicated, onClose, hideDuplicatedButton, detailScrollRef }: JobDetailProps) {
+    export default function JobDetail({ job, onUpdate, onOpenDuplicated, onClose, headerExtra, hideDuplicatedButton, detailScrollRef }: JobDetailProps) {
     const { data: appliedCompanyJobs, isLoading: loadingApplied } = useQuery<AppliedCompanyJob[]>({
         queryKey: ['appliedCompanyJobs', job.company, job.client],
         queryFn: async () => {
@@ -32,6 +36,26 @@ interface JobDetailProps {
             return jobs;
         },
         enabled: !!job.company,
+        staleTime: 5 * 60 * 1000,
+    });
+
+    // `duplicated_id` links a job to the version it duplicates, so following it yields the chain the selector offers.
+    const duplicatedId = useMemo(() => parseDuplicatedIds(job.duplicated_id)[0], [job.duplicated_id]);
+    const { data: duplicatedJobs = [] } = useQuery<Job[]>({
+        queryKey: ['duplicatedChain', job.id, duplicatedId],
+        queryFn: async () => {
+            const chain: Job[] = [];
+            const seen = new Set([job.id]);
+            let nextId: number | undefined = duplicatedId;
+            while (nextId && !seen.has(nextId) && chain.length < 10) {
+                seen.add(nextId);
+                const duplicated = await jobsApi.getJob(nextId);
+                chain.push(duplicated);
+                nextId = parseDuplicatedIds(duplicated.duplicated_id)[0];
+            }
+            return chain;
+        },
+        enabled: !!duplicatedId,
         staleTime: 5 * 60 * 1000,
     });
 
@@ -65,7 +89,8 @@ interface JobDetailProps {
 
     return (
         <div className="job-detail">
-            <JobDetailHeader job={job} onCloseDuplicated={onClose} onOpenDuplicated={hideDuplicatedButton ? undefined : onOpenDuplicated} />
+            <JobDetailHeader job={job} duplicatedJobs={duplicatedJobs} onOpenDuplicated={hideDuplicatedButton ? undefined : onOpenDuplicated} onClose={onClose} />
+            {headerExtra}
             <div className="job-detail-scroll-wrapper">
                 <div className="job-status-floating">
                     {STATE_FIELDS.filter(field => job[field as keyof Job] === true).map(status => (

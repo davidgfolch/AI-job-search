@@ -6,6 +6,7 @@ import { useModalityValues } from '../../../common/hooks/useModalityValues';
 import type { useJobSelection } from '../useJobSelection';
 import type { useJobMutations } from '../useJobMutations';
 import type { useAppliedModal } from '../useAppliedModal';
+import type { Job } from '../../api/ViewerApi';
 
 type AutoSelectState = Partial<Parameters<typeof useJobMutations>[0]['autoSelectNext']['current']>;
 /**
@@ -186,6 +187,53 @@ describe('useViewer actions and side effects', () => {
         expect(result.current.state.duplicatedJob).toEqual(job({ id: 42, company: 'Dup' }));
         act(() => result.current.actions.closeDuplicatedJob());
         expect(result.current.state.duplicatedJob).toBeNull();
+    });
+
+    it('stacks opened duplicates and walks back through the history', async () => {
+        mocks.getJob.mockResolvedValueOnce(job({ id: 42 })).mockResolvedValueOnce(job({ id: 43 }));
+        const { result } = renderViewer();
+        await act(async () => { await result.current.actions.openDuplicatedJob(42); });
+        await act(async () => { await result.current.actions.openDuplicatedJob(43); });
+
+        expect(result.current.state.duplicatedHistory.map(duplicated => duplicated.id)).toEqual([42, 43]);
+        expect(result.current.state.duplicatedJob).toEqual(job({ id: 43 }));
+
+        act(() => result.current.actions.selectDuplicatedHistory(0));
+        expect(result.current.state.duplicatedHistory.map(duplicated => duplicated.id)).toEqual([42]);
+        expect(result.current.state.duplicatedJob).toEqual(job({ id: 42 }));
+
+        act(() => result.current.actions.closeDuplicatedJob());
+        expect(result.current.state.duplicatedHistory).toEqual([]);
+        expect(result.current.state.duplicatedJob).toBeNull();
+    });
+
+    it('opens a whole duplicate chain without refetching it', async () => {
+        const chain = [job({ id: 42 }), job({ id: 43 }), job({ id: 44 })] as unknown as Job[];
+        const { result } = renderViewer();
+        await act(async () => { await result.current.actions.openDuplicatedJob(44, chain); });
+
+        expect(mocks.getJob).not.toHaveBeenCalled();
+        expect(result.current.state.duplicatedHistory.map(duplicated => duplicated.id)).toEqual([42, 43, 44]);
+        expect(result.current.state.duplicatedJob).toEqual(job({ id: 44 }));
+    });
+
+    it('moves the left panel through the duplicate trail and resets it with the chain', async () => {
+        const chain = [job({ id: 42 }), job({ id: 43 })] as unknown as Job[];
+        const { result } = renderViewer();
+        expect(result.current.state.leftJob).toBeNull();
+
+        await act(async () => { await result.current.actions.openDuplicatedJob(43, chain); });
+        act(() => result.current.actions.selectLeftVersion(chain[1]));
+        expect(result.current.state.leftJob).toEqual(job({ id: 43 }));
+
+        // Walking the right panel back keeps a left version that is still in the trail.
+        act(() => result.current.actions.selectDuplicatedHistory(1));
+        expect(result.current.state.leftJob).toEqual(job({ id: 43 }));
+        act(() => result.current.actions.selectDuplicatedHistory(0));
+        expect(result.current.state.leftJob).toBeNull();
+
+        act(() => result.current.actions.closeDuplicatedJob());
+        expect(result.current.state.leftJob).toBeNull();
     });
 
     it('swallows and logs a duplicated-job load failure', async () => {

@@ -103,12 +103,27 @@ export const useViewer = () => {
         setSelectFirstTick(tick => tick + 1);
     };
     const [creationSessionId, setCreationSessionId] = useState(0);
-    const [duplicatedJob, setDuplicatedJob] = useState<Job | null>(null);
+    // Every duplicate opened from the right panel is pushed here, so the panel can show the chain it came from.
+    const [duplicatedHistory, setDuplicatedHistory] = useState<Job[]>([]);
+    const duplicatedJob = duplicatedHistory.length ? duplicatedHistory[duplicatedHistory.length - 1] : null;
+    // The left panel can follow the same trail, so any two versions are compared side by side. The version
+    // is bound to the selected job, which keeps a job picked for a previous selection from showing up again.
+    const [leftVersion, setLeftVersion] = useState<{ originId: number; job: Job } | null>(null);
+    const leftJob = duplicatedHistory.length && leftVersion && leftVersion.originId === selectedJob?.id ? leftVersion.job : null;
+    const selectLeftVersion = (selected: Job | null) => {
+        if (!selectedJob) return;
+        setLeftVersion(selected ? { originId: selectedJob.id, job: selected } : null);
+    };
     const autoSelectAllAfterLoad = useRef(false);
 
-    const openDuplicatedJob = async (id: number) => {
-        try { setDuplicatedJob(await jobsApi.getJob(id)); } 
-        catch (e) { console.error("Failed to load duplicated job", e); }
+    const openDuplicatedJob = async (id: number, chain?: Job[]) => {
+        try {
+            setLeftVersion(null);
+            // A chain already carries every hop, so the history shows the path that was skipped over.
+            if (chain?.length) { setDuplicatedHistory(history => [...history, ...chain]); return; }
+            const duplicated = await jobsApi.getJob(id);
+            setDuplicatedHistory(history => [...history, duplicated]);
+        } catch (e) { console.error("Failed to load duplicated job", e); }
     };
 
     const configKey = useMemo(() =>
@@ -162,7 +177,7 @@ export const useViewer = () => {
     const hasPrevious = selectedIndex > 0;
 
     return {
-        state: { filters, allJobs, selectedJob, activeTab, message, data, selectedIds, selectionMode, confirmModal, activeConfigName, creationSessionId, duplicatedJob, modalityValues,
+        state: { filters, allJobs, selectedJob, activeTab, message, data, selectedIds, selectionMode, confirmModal, activeConfigName, creationSessionId, duplicatedJob, duplicatedHistory, leftJob, modalityValues,
             appliedModal: { isOpen: isAppliedModalOpen, onConfirm: handleAppliedConfirm, onCancel: handleAppliedCancel } },
         status: { isLoading: (isLoading || isPlaceholderData) && (filters.page || 1) === 1, isLoadingMore, error: queryError, apiError: displayedApiError, hasNext, hasPrevious },
         actions: {
@@ -181,7 +196,15 @@ export const useViewer = () => {
             // Re-applying the filter configuration that is already active leaves the query key untouched, so the
             // list would keep the jobs it already has. Refetch the page in place instead, keeping the selection.
             reloadJobList: reloadCurrentPage,
-            openDuplicatedJob, closeDuplicatedJob: () => setDuplicatedJob(null), closeSelectedJob: () => { setSelectedJob(null); setSelectionMode('none'); setSelectedIds(new Set()); },
+            openDuplicatedJob, selectLeftVersion,
+            closeDuplicatedJob: () => { setDuplicatedHistory([]); setLeftVersion(null); },
+            // Walking back drops the hops after `index`; a left version that is no longer in the trail is dropped too.
+            selectDuplicatedHistory: (index: number) => {
+                const kept = duplicatedHistory.slice(0, index + 1);
+                setDuplicatedHistory(kept);
+                setLeftVersion(version => version && kept.some(job => job.id === version.job.id) ? version : null);
+            },
+            closeSelectedJob: () => { setSelectedJob(null); setSelectionMode('none'); setSelectedIds(new Set()); },
         },
     };
 };

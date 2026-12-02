@@ -6,7 +6,7 @@ description: Query and maintain the CodeGraph code-intelligence index that is th
 
 [CodeGraph](https://github.com/colbymchenry/codegraph) is the project's default code-intelligence / knowledge-graph tool. It indexes the repository into the local, gitignored `.codegraph/` directory and exposes both a CLI and MCP tools (`codegraph_explore`, `codegraph_node`).
 
-`scripts/install.sh` / `scripts/install.bat` install it, wire its MCP server into the detected agents (Claude Code, opencode, Cursor, …) and build the index with `codegraph install --yes --init`. The background daemon watches the repo and auto-syncs changed files, so the graph normally stays fresh on its own.
+`scripts/install.sh` / `scripts/install.bat` install it, wire its MCP server into the detected agents (Claude Code, opencode, Cursor, …) and build the index with `codegraph install --yes --init`. CodeGraph does not auto-detect Kilo, so the CodeGraph MCP server is committed in the project `kilo.json` (`mcp.codegraph`) and loaded by every Kilo session. The background daemon watches the repo and auto-syncs changed files, so the graph normally stays fresh on its own.
 
 ## When to use it
 
