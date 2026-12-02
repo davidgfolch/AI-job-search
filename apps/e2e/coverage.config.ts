@@ -27,7 +27,8 @@ const isProductionFile = (filePath: string) =>
  * Vite dev source maps unpack each module to a bare basename, losing its
  * directory, so two adjustments map coverage back to the app's own sources:
  *   * entryFilter keeps only the app modules Vite serves under `/src/`, dropping
- *     pre-bundled dependencies (node_modules/.vite/deps/*), @vite/client and CSS.
+ *     pre-bundled dependencies (node_modules/.vite/deps/*), @vite/client, CSS and
+ *     JSON imports, so the denominator matches `isProductionFile`.
  *   * sourcePath rebuilds the real path from the entry URL (info.distFile),
  *     which is 1:1 with its source.
  */
@@ -36,11 +37,8 @@ export const coverageOptions: CoverageReportOptions = {
   outputDir: path.resolve(__dirname, 'coverage'),
   reports: ['json-summary', 'console-summary'],
   entryFilter: entry => {
-    const url = entry.url ?? '';
-    if (!url.includes('/src/')) {
-      return false;
-    }
-    return !/\.css(\?|$)|type=style|lang\.css/.test(url);
+    const url = (entry.url ?? '').split('?')[0];
+    return url.includes('/src/') && isSourceFile(url);
   },
   sourcePath: (filePath, info) => {
     const dist = (info.distFile ?? filePath).replace(/\\/g, '/');
