@@ -34,7 +34,7 @@ describe('SalaryHistoryIndicator', () => {
         expect(container.querySelector('.info-row')).toBeNull();
     });
 
-    it('lists up to three distinct salaries with Historic badge', () => {
+    it('lists up to three distinct salaries', () => {
         mockUseHistory.mockReturnValue({
             data: [
                 { salary: '10', company_raw: 'Acme' },
@@ -44,10 +44,10 @@ describe('SalaryHistoryIndicator', () => {
         });
         render(<SalaryHistoryIndicator job={job} />);
         expect(screen.getByText('10 | 20')).toBeInTheDocument();
-        expect(screen.getByText('Historic')).toBeInTheDocument();
+        expect(screen.getByTitle('View company salary history')).toBeInTheDocument();
     });
 
-    it('collapses distinct salaries to one entry and shows Historic badge', () => {
+    it('collapses distinct salaries to one entry', () => {
         mockUseHistory.mockReturnValue({
             data: [
                 { salary: '10', company_raw: 'Acme' },
@@ -57,7 +57,7 @@ describe('SalaryHistoryIndicator', () => {
         });
         render(<SalaryHistoryIndicator job={job} />);
         expect(screen.getByText('10')).toBeInTheDocument();
-        expect(screen.getByText('Historic')).toBeInTheDocument();
+        expect(screen.getByTitle('View company salary history')).toBeInTheDocument();
     });
 
     it('appends an ellipsis when there are more than three distinct salaries', () => {
@@ -67,7 +67,7 @@ describe('SalaryHistoryIndicator', () => {
         });
         render(<SalaryHistoryIndicator job={job} />);
         expect(screen.getByText('10 | 20 | 30...')).toBeInTheDocument();
-        expect(screen.getByText('Historic')).toBeInTheDocument();
+        expect(screen.getByTitle('View company salary history')).toBeInTheDocument();
     });
 
     it('opens and closes the modal from the history button', () => {
