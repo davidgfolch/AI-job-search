@@ -51,6 +51,12 @@ def test_matching_value_is_not_logged_as_an_override():
     log.info.assert_not_called()
 
 
+def test_hybrid_info_description_never_adds_a_modality():
+    result = extraction(["HYBRID"])
+    result["hybrid_info"] = "2 días en oficina / 3 días de teletrabajo"
+    assert resolve_modality(result, "AI Engineer", "", "Híbrido, Jornada completa")["modality"] == ["HYBRID"]
+
+
 def test_returns_the_same_result_dict():
     result = extraction(None)
     assert resolve_modality(result, "Job", "", "Remoto.") is result

@@ -1,6 +1,6 @@
 import pytest
 
-from ..salary_candidates import MAX_SALARY_LEN, MIN_SCORE, amount_value, find_salary_candidates, has_salary_cue
+from ..salary_candidates import MAX_SALARY_LEN, MIN_SCORE, amount_value, find_salary_candidates, has_salary_cue, is_salary_value
 
 
 def best(markdown):
@@ -12,6 +12,7 @@ def best(markdown):
     ("18.000", 18000), ("18,000", 18000), ("1.234.567", 1234567), ("100k", 100000),
     ("45K", 45000), ("40", 40), ("250", 250), ("1,5", 1.5),
     ("59.520,00", 59520), ("1.234.567,89", 1234567.89), ("59.520.00", 59520),
+    ("46'000", 46000), ("1'234'567", 1234567),
 ])
 def test_amount_value_normalizes_money_formats(raw, value):
     assert amount_value(raw) == value
@@ -70,3 +71,44 @@ def test_long_paragraph_is_windowed_around_the_salary():
     text = best(markdown)
     assert "45.000€" in text
     assert len(text) <= MAX_SALARY_LEN
+
+
+@pytest.mark.parametrize("text", [
+    "Salario : 18.000€ - 18.000€ Bruto/año",
+    "Salary: $85,000 per year",
+    "Tarifa: 40 €/hora",
+    "250 €/día",
+    "Salario: 30.000",
+    "De 60.000 € a 90.000 € al año",
+    "€48/h",
+    "£100-140k + Equity",
+    "28K €/año",
+    "57K €/yr - 90,5K €/yr",
+    "96K USD/yr - 192K USD/yr",
+    "30.000 brutos/año",
+    "60-70K",
+    "EUR 46'000",
+])
+def test_is_salary_value_accepts_stated_pay(text):
+    assert is_salary_value(text)
+
+
+@pytest.mark.parametrize("text", [
+    "Intensive working hours (Jornada intensiva) in August: during this month we work from 8:00 to 15:00",
+    "On average, our hiring process lasts 20 working days.",
+    "+ 25 días tras 3 años.",
+    "De Trabajo híbrido in Avenida San Francisco Javier 15, 41005 Sevilla, Sevilla provincia",
+    "€ 100% del salario en caso de baja médica.",
+    "€1,200/year for your professional development (trainings, events)",
+    "Your First 12 Months *By 90 days*Audit of every workflow and tool across the group",
+    "Flexible schedule 35 Hours / Week ?",
+    "Workload: Full-time (40 hours/week)",
+    "Entre 30.000 - 36.000",
+])
+def test_is_salary_value_rejects_prose_benefits_and_addresses(text):
+    assert not is_salary_value(text)
+
+
+def test_schedule_line_is_never_stored_as_salary():
+    markdown = "Benefits\nIntensive working hours (Jornada intensiva) in August: during this month we work from 8:00 to 15:00"
+    assert best(markdown) is None

@@ -28,6 +28,11 @@ def test_precedence(scraped, model_salary, expected):
     assert resolve(model_salary, scraped=scraped) == expected
 
 
+def test_a_schedule_is_never_stored_as_the_salary():
+    offer = "Requisitos: Java\nJornada intensiva en agosto: trabajamos de 8:00 a 15:00"
+    assert resolve("Jornada intensiva en agosto: trabajamos de 8:00 a 15:00", markdown=offer) is None
+
+
 def test_returns_none_when_the_offer_states_no_salary():
     assert resolve(None, markdown=NO_SALARY_OFFER) is None
     assert resolve("50.000€", markdown=NO_SALARY_OFFER) is None
