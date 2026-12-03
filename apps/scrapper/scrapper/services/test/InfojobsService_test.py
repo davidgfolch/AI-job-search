@@ -1,8 +1,8 @@
 import pytest
 from unittest.mock import MagicMock, patch
 from scrapper.services.InfojobsService import InfojobsService
-from scrapper.services.InfojobsService import REMOVE_IN_MARKDOWN
 from scrapper.test.log_capture import assert_console_text, assert_logged, structured_fields
+from commonlib.envFileUtil import getEnvList
 from commonlib.sql.mysqlUtil import MysqlUtil
 from scrapper.util.persistence_manager import PersistenceManager
 
@@ -55,7 +55,7 @@ class TestInfojobsService:
     ])
     def test_post_process_markdown(self, service, input_md, required_substrings):
         cleaned_md = service.post_process_markdown(input_md)
-        for remove in REMOVE_IN_MARKDOWN:
+        for remove in getEnvList("SCRAPPER_INFOJOBS_REMOVE_IN_MARKDOWN"):
             assert remove not in cleaned_md
         for required in required_substrings:
             assert required in cleaned_md

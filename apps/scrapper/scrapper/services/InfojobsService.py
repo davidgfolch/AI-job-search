@@ -1,4 +1,5 @@
 import re
+from commonlib.envFileUtil import getEnvList
 from commonlib.sql.mysqlUtil import MysqlUtil
 from commonlib.findLastDuplicated import find_last_duplicated
 from commonlib.observability import get_logger
@@ -9,12 +10,6 @@ from ..util.persistence_manager import PersistenceManager
 from .BaseService import BaseService
 
 logger = get_logger("scrapper.InfojobsService")
-
-REMOVE_IN_MARKDOWN = [
-    "¿Te gusta esta oferta?",
-    "Prueba el Asistente de IA y mejora tus posibilidades.",
-    "Asistente IA"
-]
 
 class InfojobsService(BaseService):
     def __init__(self, mysql: MysqlUtil, persistence_manager: PersistenceManager, debug: bool):
@@ -51,7 +46,7 @@ class InfojobsService(BaseService):
 
     def post_process_markdown(self, md):
         txt = removeLinks(md)
-        patterns = r'\s+'.join(map(re.escape, REMOVE_IN_MARKDOWN))
+        patterns = r'\s+'.join(map(re.escape, getEnvList("SCRAPPER_INFOJOBS_REMOVE_IN_MARKDOWN")))
         txt = re.sub(patterns, "", txt)
         if (idx := txt.find('Nuestro consejo:')) != -1:
             txt = txt[:idx]

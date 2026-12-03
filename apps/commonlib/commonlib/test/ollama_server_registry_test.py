@@ -31,6 +31,17 @@ class TestLanScope:
         assert _is_lan_url(url) is expected
 
 
+class TestLocalHosts:
+
+    def test_env_override_marks_host_local(self, monkeypatch):
+        monkeypatch.setattr(ollama_server_registry, "getEnvList", lambda _key: ("myhost",))
+        assert _is_lan_url("http://myhost:11434") is False
+
+    def test_falls_back_to_defaults_when_unset(self, monkeypatch):
+        monkeypatch.setattr(ollama_server_registry, "getEnvList", lambda _key: ())
+        assert ollama_server_registry.local_hosts() == ("localhost", "127.0.0.1", "host.docker.internal", "ollama")
+
+
 class TestLearnedServer:
 
     def test_starts_with_no_server(self):

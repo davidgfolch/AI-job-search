@@ -2,20 +2,17 @@ import socket
 import urllib.request
 from urllib.parse import urlsplit
 
+from commonlib.envFileUtil import getEnvInt
 from commonlib.observability import get_logger
-from commonlib.ollama_probe import get_last_ollama_server, resolve_ollama_url
+from commonlib.ollama_probe import _is_lan_url, get_last_ollama_server, resolve_ollama_url
 
 logger = get_logger("backend.services.dashboard_probe")
-
-OLLAMA_PROBE_TIMEOUT_SECONDS = 3
-SERVICE_PROBE_TIMEOUT_SECONDS = 3
-LOCAL_HOSTS = {"localhost", "127.0.0.1", "host.docker.internal", "ollama"}
 
 
 def _probe_service(base_url: str, health_path: str) -> dict:
     """Probe a service health endpoint; returns {reachable, url}."""
     try:
-        with urllib.request.urlopen(f"{base_url.rstrip('/')}{health_path}", timeout=SERVICE_PROBE_TIMEOUT_SECONDS) as resp:
+        with urllib.request.urlopen(f"{base_url.rstrip('/')}{health_path}", timeout=getEnvInt("DASHBOARD_SERVICE_PROBE_TIMEOUT_SECONDS")) as resp:
             return {"reachable": resp.status == 200, "url": base_url}
     except Exception as e:
         logger.debug("service.probe_failed", error=str(e), url=base_url)
@@ -28,14 +25,6 @@ def _host_ip(url: str) -> str | None:
         return socket.gethostbyname(host)
     except Exception:
         return None
-
-
-def _is_lan_url(url: str) -> bool:
-    host = (urlsplit(url).hostname or "").lower()
-    if host in LOCAL_HOSTS:
-        return False
-    ip = _host_ip(url)
-    return bool(ip) and not ip.startswith("127.")
 
 
 def _ollama_info(url: str | None) -> dict:
@@ -72,14 +61,14 @@ def _probe_ollama() -> dict:
     # 1. Probe the last-known server directly, fresh, no cache.
     if last_url:
         try:
-            with urllib.request.urlopen(f"{last_url.rstrip('/')}/api/version", timeout=OLLAMA_PROBE_TIMEOUT_SECONDS) as resp:
+            with urllib.request.urlopen(f"{last_url.rstrip('/')}/api/version", timeout=getEnvInt("DASHBOARD_OLLAMA_PROBE_TIMEOUT_SECONDS")) as resp:
                 if resp.status == 200:
                     return _ollama_info(last_url)
         except Exception as e:
             logger.debug("ollama.last_known_probe_failed", error=str(e), url=last_url)
 
     # 2. Last-known is down: try configured candidates + LAN scan.
-    resolved = resolve_ollama_url(timeout=OLLAMA_PROBE_TIMEOUT_SECONDS, log=logger)
+    resolved = resolve_ollama_url(timeout=getEnvInt("DASHBOARD_OLLAMA_PROBE_TIMEOUT_SECONDS"), log=logger)
     if resolved is not None:
         return _ollama_info(resolved)
 

@@ -16,14 +16,16 @@ but a detail that cannot be traced back to the offer is dropped rather than stor
 """
 import re
 
+from commonlib.envFileUtil import getEnvInt, getEnvList
+
 from .technology_grounding import _normalize
 
-OFFICE_WORDS = ("office", "oficina", "on site", "onsite", "on-site", "presencial", "escritorio", "in person", "in-person", "lugar de trabajo", "sitio de trabajo", "centro de trabajo")
-REMOTE_WORDS = ("remote", "remoto", "teletrabajo", "work from home", "wfh", "home", "casa", "desde casa")
-_ARRANGEMENT_SIDES = (("office", OFFICE_WORDS), ("remote", REMOTE_WORDS))
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
 _DAY_COUNT = re.compile(r"(\d+)\s*(?:days?|dias?|días?)")
-_WINDOW = 40
+
+
+def _arrangement_sides() -> tuple[tuple[str, tuple[str, ...]], ...]:
+    return (("office", getEnvList("AI_ENRICH_HYBRID_OFFICE_WORDS")), ("remote", getEnvList("AI_ENRICH_HYBRID_REMOTE_WORDS")))
 
 
 def _word_pattern(word: str) -> re.Pattern:
@@ -37,7 +39,7 @@ def _mentions(text: str, words) -> bool:
 def _first_side(segment: str) -> str | None:
     """Side named first in the text that follows a day count ("3 days remote")."""
     nearest = None
-    for side, words in _ARRANGEMENT_SIDES:
+    for side, words in _arrangement_sides():
         for word in words:
             found = _word_pattern(word).search(segment)
             if found and (nearest is None or found.start() < nearest[0]):
@@ -48,7 +50,7 @@ def _first_side(segment: str) -> str | None:
 def _last_side(segment: str) -> str | None:
     """Side named last before a day count when it reads backwards ("office 3 days")."""
     nearest = None
-    for side, words in _ARRANGEMENT_SIDES:
+    for side, words in _arrangement_sides():
         for word in words:
             for found in _word_pattern(word).finditer(segment):
                 if nearest is None or found.start() > nearest[0]:
@@ -61,7 +63,7 @@ def _day_count_sides(value: str) -> list[str | None]:
     sides = []
     for index, match in enumerate(matches):
         segment = value[match.end():matches[index + 1].start() if index + 1 < len(matches) else len(value)]
-        sides.append(_first_side(segment) or _last_side(value[max(0, match.start() - _WINDOW):match.start()]))
+        sides.append(_first_side(segment) or _last_side(value[max(0, match.start() - getEnvInt("AI_ENRICH_HYBRID_WINDOW")):match.start()]))
     return sides
 
 
@@ -78,7 +80,7 @@ def _numbers_not_in_offer(value: str, offer: str) -> list[str]:
 
 
 def _ungrounded_reasons(value: str, offer: str) -> list[str]:
-    reasons = [f"{side}_not_in_offer" for side, words in _ARRANGEMENT_SIDES if _mentions(value, words) and not _mentions(offer, words)]
+    reasons = [f"{side}_not_in_offer" for side, words in _arrangement_sides() if _mentions(value, words) and not _mentions(offer, words)]
     if _numbers_not_in_offer(value, offer):
         reasons.append("numbers_not_in_offer")
     if any(side is None for side in _day_count_sides(value)):

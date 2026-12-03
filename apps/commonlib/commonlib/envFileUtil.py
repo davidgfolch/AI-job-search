@@ -18,3 +18,27 @@ def getEnvFile(key: str, default: str = None) -> str:
     values = {**main_values, **local_values, **secret_values}
     value = values.get(key)
     return value if value is not None else os.environ.get(key, default)
+
+
+def getEnvList(key: str) -> tuple[str, ...]:
+    """Read a comma-separated setting from the env files, ignoring blank items."""
+    raw = getEnvFile(key)
+    return tuple(part.strip() for part in (raw or '').split(',') if part.strip())
+
+
+def getEnvPairs(key: str) -> dict[str, str]:
+    """Read a comma-separated ``name=value`` setting from the env files."""
+    pairs = {}
+    for item in getEnvList(key):
+        if '=' in item:
+            name, value = item.split('=', 1)
+            pairs[name.strip()] = value.strip()
+    return pairs
+
+
+def getEnvInt(key: str) -> int:
+    """Read a required integer setting from the env files."""
+    raw = getEnvFile(key)
+    if raw is None or not str(raw).strip():
+        raise ValueError(f"Required environment variable '{key}' not found or empty")
+    return int(raw)
