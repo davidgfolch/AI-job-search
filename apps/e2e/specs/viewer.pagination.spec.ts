@@ -58,20 +58,30 @@ test.describe('Viewer pagination with a list taller than the screen', () => {
     test.use({ viewport: { width: 1400, height: 700 } });
 
     /* Pin the list to a fixed height before the app renders, so auto-load never sees page 1's end on
-       screen in the unpinned layout and fetches page 2 before the list becomes its own scroll container. */
+       screen in the unpinned layout and fetches page 2 before the list becomes its own scroll container.
+       The element is attached as soon as `documentElement` exists (it is missing when an init script first
+       runs, and a style appended then is dropped) and `!important` wins over the component stylesheet. */
     const pinListHeight = async (page: Page) => {
         await page.addInitScript(() => {
             const style = document.createElement('style');
-            style.textContent = '.job-table-container { flex: none; height: 400px; }';
-            (document.head || document.documentElement).appendChild(style);
+            style.textContent = '.job-table-container { flex: none !important; height: 400px !important; }';
+            const attach = () => {
+                if (!style.isConnected && document.documentElement) document.documentElement.appendChild(style);
+            };
+            attach();
+            new MutationObserver(() => attach()).observe(document, { childList: true, subtree: true });
         });
     };
 
-    /** Guards the premise of these tests: the end of the list must be past the trigger line, otherwise the
-        prefetch margin would load the next page without any scrolling. */
+    /** Guards the premise of these tests: the pin wins the cascade and the end of the list is past the
+        trigger line, otherwise the prefetch margin would load the next page without any scrolling. */
     const expectEndOfListOutOfReach = async (page: Page) => {
-        const bottom = await page.evaluate(() => (document.querySelector('.job-table-sentinel') as HTMLElement).getBoundingClientRect().bottom);
-        expect(bottom, 'end of the list must be below the 200px trigger margin to be out of reach').toBeGreaterThan(700 + 200);
+        const measurement = await page.evaluate(() => ({
+            containerHeight: Math.round((document.querySelector('.job-table-container') as HTMLElement).getBoundingClientRect().height),
+            bottom: (document.querySelector('.job-table-sentinel') as HTMLElement).getBoundingClientRect().bottom
+        }));
+        expect(measurement.containerHeight, 'the pinned list height must win over the component stylesheet').toBe(400);
+        expect(measurement.bottom, 'end of the list must be below the 200px trigger margin to be out of reach').toBeGreaterThan(700 + 200);
     };
 
     test.beforeEach(async ({ page }) => {

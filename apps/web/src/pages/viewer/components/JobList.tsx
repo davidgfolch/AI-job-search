@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Job } from '../api/ViewerApi';
+import type { Job, JobListParams } from '../api/ViewerApi';
 import JobTable from './JobTable';
 
 interface JobListProps {
@@ -16,6 +16,7 @@ interface JobListProps {
     onToggleSelectJob: (id: number) => void;
     onToggleSelectAll: () => void;
     containerRef: React.RefObject<HTMLDivElement | null>;
+    filters?: JobListParams;
 }
 
 const JobList: React.FC<JobListProps> = ({
@@ -32,6 +33,7 @@ const JobList: React.FC<JobListProps> = ({
     onToggleSelectJob,
     onToggleSelectAll,
     containerRef,
+    filters,
 }) => {
     if (isLoading) {
         return (
@@ -61,6 +63,7 @@ const JobList: React.FC<JobListProps> = ({
                 onToggleSelectJob={onToggleSelectJob}
                 onToggleSelectAll={onToggleSelectAll}
                 containerRef={containerRef}
+                filters={filters}
             />
     );
 };

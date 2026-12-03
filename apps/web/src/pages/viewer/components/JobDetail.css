@@ -438,14 +438,18 @@
     color: #fca5a5;
 }
 
-.status-tag.status-applied,
-.status-tag.status-interview,
-.status-tag.status-interview_rh,
-.status-tag.status-interview_tech {
+.status-tag.status-applied {
     background: rgba(var(--success-color-rgb), 0.2);
     border-color: rgba(var(--success-color-rgb), 0.4);
     color: #6ee7b7;
+}
 
+.status-tag.status-interview,
+.status-tag.status-interview_rh,
+.status-tag.status-interview_tech {
+    background: rgba(var(--status-interview-rgb), 0.2);
+    border-color: rgba(var(--status-interview-rgb), 0.4);
+    color: #67e8f9;
 }
 .modality-pills {
     display: inline-flex;

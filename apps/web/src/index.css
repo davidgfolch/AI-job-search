@@ -58,6 +58,10 @@
   --status-rejected-bg: #ef4444;
   --status-seen-bg: #3b82f6;
   --status-applied-bg: #10b981;
+  --status-interview-bg: #06b6d4;
+  --status-interview-rgb: 6, 182, 212;
+  --status-ai-bg: #14b8a6;
+  --status-easy-apply-bg: #84cc16;
   --status-closed-bg: #6366f1;
   --status-flagged-bg: #f59e0b;
   --status-comments-bg: #8b5cf6;

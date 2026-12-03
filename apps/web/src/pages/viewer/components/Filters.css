@@ -137,6 +137,14 @@
     max-width: 100%;
 }
 
+.filter-pill-icon {
+    margin-right: 0.35rem;
+}
+
+.filter-pill-label {
+    display: inline;
+}
+
 .filter-pill:hover {
     border-color: var(--primary-color);
     color: var(--primary-color);
@@ -257,5 +265,32 @@
     .filter-pills-row {
         gap: 0.5rem;
         flex-wrap: wrap;
+    }
+}
+
+/*
+ * Small viewports: the pills collapse to their icon, and the label is exposed as the
+ * tooltip. The label is clipped rather than removed so the button keeps its accessible
+ * name. Below 768px the whole panel is hidden anyway (see FilterConfigurations.css).
+ */
+@media (max-width: 1024px) {
+    .filter-pill.has-icon {
+        padding: 0.25rem 0.5rem;
+    }
+
+    .filter-pill.has-icon .filter-pill-icon {
+        margin-right: 0;
+    }
+
+    .filter-pill.has-icon .filter-pill-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
     }
 }

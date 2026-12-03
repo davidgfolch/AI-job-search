@@ -18,11 +18,26 @@ describe('useAutoLoadMore scroll and observer signals', () => {
 
     it('requests the next page when the end of the list is scrolled into view', () => {
         const onLoadMore = vi.fn();
-        renderOffScreen({ onLoadMore });
+        const { getByTestId } = renderOffScreen({ onLoadMore });
 
         fireIntersection(false);
         expect(onLoadMore).not.toHaveBeenCalled();
 
+        setSentinelBottom(getByTestId('sentinel'), VIEWPORT_HEIGHT + 100);
+        fireIntersection(true);
+        expect(onLoadMore).toHaveBeenCalledTimes(1);
+    });
+
+    it('ignores an intersecting entry left over from before the rows were laid out', () => {
+        const onLoadMore = vi.fn();
+        const { getByTestId } = renderOffScreen({ onLoadMore });
+
+        // The observer queued the entry while the sentinel was still at the top of the page; by the time it
+        // is delivered, the rendered rows have pushed the end of the list below the fold.
+        fireIntersection(true);
+        expect(onLoadMore).not.toHaveBeenCalled();
+
+        setSentinelBottom(getByTestId('sentinel'), VIEWPORT_HEIGHT + 100);
         fireIntersection(true);
         expect(onLoadMore).toHaveBeenCalledTimes(1);
     });
@@ -104,12 +119,14 @@ describe('useAutoLoadMore scroll and observer signals', () => {
 
     it('keeps reacting to the sentinel after a page is appended', () => {
         const onLoadMore = vi.fn();
-        const { rerender } = renderOffScreen({ onLoadMore, itemCount: 20 });
+        const { getByTestId, rerender } = renderOffScreen({ onLoadMore, itemCount: 20 });
 
+        setSentinelBottom(getByTestId('sentinel'), VIEWPORT_HEIGHT + 100);
         fireIntersection(true);
         expect(onLoadMore).toHaveBeenCalledTimes(1);
 
         rerender(<Harness onLoadMore={onLoadMore} itemCount={40} />);
+        setSentinelBottom(getByTestId('sentinel'), VIEWPORT_HEIGHT + 100);
         fireIntersection(true);
         expect(onLoadMore).toHaveBeenCalledTimes(2);
     });

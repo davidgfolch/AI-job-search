@@ -1,7 +1,7 @@
 import { useRef } from 'react';
-import type { Job } from '../api/ViewerApi';
+import type { Job, JobListParams } from '../api/ViewerApi';
 import './JobTable.css';
-import { STATE_BASE_FIELDS } from '../constants';
+import { getJobStatusBadges } from './statusBadges';
 import { useAutoLoadMore } from '../hooks/useAutoLoadMore';
 import { useScrollSelectedIntoView } from '../hooks/useScrollSelectedIntoView';
 import { calculateLapsedTime, calculateLapsedTimeDetail } from '../../common/utils/dateUtils';
@@ -18,6 +18,7 @@ interface JobTableProps {
     onToggleSelectJob: (id: number) => void;
     onToggleSelectAll: () => void;
     containerRef: React.RefObject<HTMLDivElement | null>;
+    filters?: JobListParams;
 }
 
 export default function JobTable({ 
@@ -32,6 +33,7 @@ export default function JobTable({
     onToggleSelectJob,
     onToggleSelectAll,
     containerRef,
+    filters,
 }: JobTableProps) {
     const sentinelRef = useRef<HTMLDivElement>(null);
     const contentRef = useRef<HTMLTableElement>(null);
@@ -49,9 +51,16 @@ export default function JobTable({
 
     useScrollSelectedIntoView({ containerRef, rowRef: selectedRowRef, selectedId: selectedJob?.id });
 
+    // The status column never expands, so it is sized to the busiest visible row:
+    // 20px per badge, 4px gaps and 16px cell padding. 276px covers the 11 possible badges.
+    const badgeCount = (job: Job) => (job.comments ? 1 : 0) + getJobStatusBadges(job, filters).length;
+    const widestBadgeRow = jobs.reduce((max, job) => Math.max(max, badgeCount(job)), 0);
+    const statusWidth = Math.min(widestBadgeRow * 24 + 12, 276);
+    const tableStyle = { '--status-col-width': `${statusWidth}px` } as React.CSSProperties;
+
     return (
         <div className="job-table-container" ref={containerRef} tabIndex={-1}>
-            <table id="job-table" className="job-table" ref={contentRef}>
+            <table id="job-table" className="job-table" ref={contentRef} style={tableStyle}>
                 <thead>
                     <tr>
                         <th className="checkbox-column">
@@ -107,14 +116,14 @@ export default function JobTable({
                             <td className="status-column text-no-wrap">
                                 <div className="status-badges">
                                     {job.comments && (
-                                        <span className="status-badge status-comments"title="Has comments">📝</span>
+                                        <span className="status-badge status-comments" title="Has comments">📝</span>
                                     )}
-                                    {STATE_BASE_FIELDS.filter(field => job[field as keyof Job] === true).map(status => (
-                                        <span 
-                                            key={status} 
-                                            className={`status-badge status-${status}`}
-                                            title={status.replace(/_/g, ' ')}>
-                                            {status.charAt(0).toUpperCase()}
+                                    {getJobStatusBadges(job, filters).map(badge => (
+                                        <span
+                                            key={badge.key}
+                                            className={`status-badge status-${badge.key}`}
+                                            title={badge.title}>
+                                            {badge.text}
                                         </span>
                                     ))}
                                 </div>

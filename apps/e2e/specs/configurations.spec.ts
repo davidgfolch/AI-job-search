@@ -9,7 +9,10 @@ test.use({
 
 const CONFIG_PUT = (req: { method(): string; url(): string }) => req.method() === 'PUT' && /\/api\/filter-configurations\/\d+/.test(req.url());
 const CONFIG_POST = (req: { method(): string; url(): string }) => req.method() === 'POST' && /\/api\/filter-configurations$/.test(req.url());
-const waitForMockedConfigSave = (page: Page) => page.waitForResponse(res => CONFIG_POST(res.request()));
+/** Waits for the save of `name`. Loading the page also POSTs default configurations that the mock backend does
+    not know yet, so matching any POST races with those writes. */
+const waitForMockedConfigSave = (page: Page, name: string) =>
+    page.waitForResponse(res => CONFIG_POST(res.request()) && (res.request().postDataJSON() as { name?: string } | null)?.name === name);
 
 const clickConfig = (page: Page, name: string) =>
     openConfigDropdown(page).then(() => page.locator('.config-suggestion-item').filter({ hasText: name }).locator('.config-name').click());
@@ -116,7 +119,7 @@ test.describe('Filter Configurations E2E', () => {
         await configInput.click();
         await configInput.pressSequentially('New Config');
         await expect(configInput).toHaveValue('New Config');
-        const postResponse = waitForMockedConfigSave(page);
+        const postResponse = waitForMockedConfigSave(page, 'New Config');
         await page.getByTitle('Save current filters with the name above').click();
         const response = await postResponse;
         expect(response.status()).toBe(201);
@@ -156,7 +159,7 @@ test.describe('Filter Configurations E2E', () => {
         const configInput = page.locator('#filter-config-input');
         await configInput.click();
         await configInput.pressSequentially('Auto Select Config');
-        const postResponse = waitForMockedConfigSave(page);
+        const postResponse = waitForMockedConfigSave(page, 'Auto Select Config');
         await page.getByTitle('Save current filters with the name above').click();
         const response = await postResponse;
         expect(response.status()).toBe(201);
@@ -173,7 +176,7 @@ test.describe('Filter Configurations E2E', () => {
         const configInput = page.locator('#filter-config-input');
         await configInput.click();
         await configInput.pressSequentially('Expanded Config');
-        const postResponse = waitForMockedConfigSave(page);
+        const postResponse = waitForMockedConfigSave(page, 'Expanded Config');
         await page.getByTitle('Save current filters with the name above').click();
         const response = await postResponse;
         expect(response.status()).toBe(201);

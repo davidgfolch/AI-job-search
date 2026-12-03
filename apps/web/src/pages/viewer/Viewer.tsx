@@ -146,6 +146,7 @@ const handleMessage = useCallback((text: string, type: 'success' | 'error') => {
                                                 onToggleSelectJob={actions.toggleSelectJob}
                                                 onToggleSelectAll={actions.toggleSelectAll}
                                                 containerRef={jobListRef}
+                                                filters={state.filters}
                                             />
                                             <ShortcutBadge display={shortcuts.listFocus.display} visible={modifierPressed} />
                                         </div>

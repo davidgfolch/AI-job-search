@@ -79,11 +79,14 @@ export const useAutoLoadMore = ({ contentRef, sentinelRef, itemCount, hasMore, i
         const sentinel = sentinelRef.current;
         if (!sentinel || typeof IntersectionObserver === 'undefined') return;
         const observer = new IntersectionObserver((entries) => {
-            if (entries.some(entry => entry.isIntersecting)) requestLoadMore();
+            // Entries describe the geometry of an earlier frame: one queued before the rows were laid out
+            // still reports the sentinel as intersecting after a page has pushed it below the fold. The
+            // entry is only the hint that it came into range, so the current position decides.
+            if (entries.some(entry => entry.isIntersecting) && isEndOfListWithin(TRIGGER_MARGIN_PX)) requestLoadMore();
         }, { rootMargin: `${TRIGGER_MARGIN_PX}px` });
         observer.observe(sentinel);
         return () => observer.disconnect();
-    }, [sentinelRef, requestLoadMore]);
+    }, [sentinelRef, isEndOfListWithin, requestLoadMore]);
 
     // Fallback for the scroll signal: Firefox does not report intersection changes caused by a nested
     // container scroll, and the observer alone is not enough. Listening in the capture phase also covers

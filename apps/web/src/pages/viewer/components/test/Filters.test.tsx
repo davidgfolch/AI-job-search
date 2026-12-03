@@ -161,6 +161,20 @@ describe('Filters', () => {
             expect(onFiltersChangeMock).toHaveBeenCalledWith({ modality: undefined });
         });
 
+        it('shows an icon and a tooltip on every modality pill', async () => {
+            await renderAndWait(<Filters filters={mockFilters} onFiltersChange={onFiltersChangeMock} configCount={0} modalityValues={modalityValues} />);
+            const pillFor = (label: string) => screen.getByText(label).closest('button') as HTMLElement;
+
+            expect(pillFor('All').querySelector('.filter-pill-icon')?.textContent).toBe('🌐');
+            expect(pillFor('Not set').querySelector('.filter-pill-icon')?.textContent).toBe('❓');
+            expect(pillFor('Remote').querySelector('.filter-pill-icon')?.textContent).toBe('🏠');
+            expect(pillFor('On-site').querySelector('.filter-pill-icon')?.textContent).toBe('🏢');
+            expect(pillFor('Remote')).toHaveAttribute('title', 'Remote');
+            ['All', 'Not set', 'Remote', 'Hybrid', 'On-site'].forEach(label => {
+                expect(pillFor(label)).toHaveClass('has-icon');
+            });
+        });
+
         it('clears modality when clicking All', async () => {
             const filtersWithRemote = { ...mockFilters, modality: ['Remote'] };
             await renderAndWait(<Filters filters={filtersWithRemote} onFiltersChange={onFiltersChangeMock} configCount={0} modalityValues={modalityValues} />);

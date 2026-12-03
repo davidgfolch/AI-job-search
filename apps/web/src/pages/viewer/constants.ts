@@ -13,8 +13,6 @@ export const DEFAULT_FILTERS: JobListParams = {
   closed: false,
 };
 
-export const STATE_BASE_FIELDS = ['applied', 'discarded', 'interview'];
-
 export const STATE_FIELDS = [
     'flagged',
     'like',

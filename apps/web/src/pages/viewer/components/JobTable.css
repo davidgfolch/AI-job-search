@@ -15,6 +15,7 @@
 .job-table {
   width: 100%;
   border-collapse: collapse;
+  /* Fixed layout: the columns must always fit the panel, never scroll horizontally */
   table-layout: fixed;
 }
 
@@ -59,7 +60,13 @@
 
 .job-table td {
   padding: 0.75rem 1rem;
+  overflow: hidden;
+  /* Ellipsize the nowrap text so it cannot widen the table */
   /* color: var(--text-secondary); */
+}
+
+.job-table td:not(.checkbox-column) {
+  text-overflow: ellipsis;
 }
 
 .job-table td:first-child {
@@ -69,43 +76,47 @@
 
 .checkbox-column {
   width: 3rem;
-  min-width: 3rem;
+}
+
+/*
+ * Space left by the fixed columns goes to the title (the expanding column, highest priority).
+ * Salary expands next (its own share of the panel); company and location expand with the
+ * lowest priority, sharing one smaller percentage. A fixed table layout resolves plain
+ * percentage widths but treats a min() mixing % and rem as auto, so these stay percentages.
+ */
+.title-column {
+  width: auto;
 }
 
 .salary-column {
   width: 11%;
-  min-width: 6rem;
-}
-
-.title-column {
-  width: auto;
-  min-width: 10rem;
 }
 
 .company-column {
-  width: 14%;
-  min-width: 7rem;
+  width: 10%;
 }
 
 .location-column {
-  width: 14%;
-  min-width: 7rem;
+  width: 9%;
 }
 
 .modality-column {
-  width: 5rem;
-  min-width: 5rem;
+  /* Fixed: as wide as three modality circles, never expands */
+  width: 6rem;
 }
 
 .status-column {
-  width: 6.5rem;
-  min-width: 6.5rem;
+  /*
+   * Never expands: sized per list to the busiest row's badges (--status-col-width, set inline
+   * by JobTable), with the header's minimum and a cap of 55% of the panel so narrow panels
+   * still fit without horizontal scroll.
+   */
+  width: min(max(var(--status-col-width, 12rem), 6.5rem), 55cqw);
   padding: 0.75rem 0.5rem !important;
 }
 
 .created-column {
-  width: 7rem;
-  min-width: 6rem;
+  width: 6rem;
 }
 
 .modality-badges {
@@ -138,49 +149,27 @@
 .status-badge {
   width: 20px;
   height: 20px;
+  flex-shrink: 0;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
+  font-size: 12px;
+  line-height: 1;
   font-weight: bold;
   color: var(--text-primary);
-  text-transform: uppercase;
   cursor: help;
+  /* Every status except the negative ones shares one light gray tone */
+  background-color: rgba(148, 163, 184, 0.2);
 }
 
-/* Status colors matching JobDetail.css but solid for visibility */
-.status-badge.status-like {
-  background-color: var(--status-like-bg);
-}
-
+/* Negative/terminal flags share one light red tone */
+.status-badge.status-flagged,
 .status-badge.status-ignored,
+.status-badge.status-discarded,
 .status-badge.status-rejected,
-.status-badge.status-discarded {
-  background-color: var(--status-rejected-bg);
-}
-
-.status-badge.status-seen {
-  background-color: var(--status-seen-bg);
-}
-
-.status-badge.status-applied,
-.status-badge.status-interview,
-.status-badge.status-interview_rh,
-.status-badge.status-interview_tech {
-  background-color: var(--status-applied-bg);
-}
-
 .status-badge.status-closed {
-  background-color: var(--status-closed-bg);
-}
-
-.status-badge.status-flagged {
-  background-color: var(--status-flagged-bg);
-}
-
-.status-badge.status-comments {
-  background-color: var(--status-comments-bg);
+  background-color: rgba(var(--error-color-rgb), 0.25);
 }
 
 @container job-list (max-width: 900px) {

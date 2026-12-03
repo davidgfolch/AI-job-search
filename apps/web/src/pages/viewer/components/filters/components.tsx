@@ -2,6 +2,8 @@ import type { JobListParams } from '../../api/ViewerApi';
 import { FILTER_PILLS } from "../../constants";
 import HistoryInput from "../../../common/components/core/HistoryInput";
 import { FormField } from "../../../common/components/core/FormField";
+import { STATUS_ICONS } from "../statusBadges";
+import { MODALITY_ALL_ICON, MODALITY_NOT_SET_ICON, modalityIcon } from "./pillIcons";
 
 interface GeneralFiltersProps {
     filters: JobListParams;
@@ -111,9 +113,11 @@ export function BooleanFilterGroups({ filters, onFiltersChange }: BooleanFilterG
                         <span className="section-label">Include:</span>
                         {FILTER_PILLS.map((filter) => (
                             <button key={`${filter.key}-true`}
-                                className={`filter-pill ${filters[filter.key] === true ? 'active-true' : ''}`}
+                                className={`filter-pill ${STATUS_ICONS[filter.key] ? 'has-icon' : ''} ${filters[filter.key] === true ? 'active-true' : ''}`}
+                                title={filter.label}
                                 onClick={() => handlePillClick(filter.key, true)}>
-                                {filter.label}
+                                {STATUS_ICONS[filter.key] && <span className="filter-pill-icon" aria-hidden="true">{STATUS_ICONS[filter.key]}</span>}
+                                <span className="filter-pill-label">{filter.label}</span>
                             </button>
                         ))}
                     </div>
@@ -125,9 +129,11 @@ export function BooleanFilterGroups({ filters, onFiltersChange }: BooleanFilterG
                         <span className="section-label">Exclude:</span>
                         {FILTER_PILLS.map((filter) => (
                             <button key={`${filter.key}-false`}
-                                className={`filter-pill ${filters[filter.key] === false ? 'active-false' : ''}`}
+                                className={`filter-pill ${STATUS_ICONS[filter.key] ? 'has-icon' : ''} ${filters[filter.key] === false ? 'active-false' : ''}`}
+                                title={filter.label}
                                 onClick={() => handlePillClick(filter.key, false)}>
-                                {filter.label}
+                                {STATUS_ICONS[filter.key] && <span className="filter-pill-icon" aria-hidden="true">{STATUS_ICONS[filter.key]}</span>}
+                                <span className="filter-pill-label">{filter.label}</span>
                             </button>
                         ))}
                     </div>
@@ -158,21 +164,27 @@ export function ModalityFilter({ filters, onFiltersChange, modalityValues }: Mod
                 <div className="pills-section">
                     <span className="section-label">Modality:</span>
                     <button
-                        className={`filter-pill ${!filters.modality || filters.modality.length === 0 ? 'active-true' : ''}`}
+                        className={`filter-pill has-icon ${!filters.modality || filters.modality.length === 0 ? 'active-true' : ''}`}
+                        title="All"
                         onClick={() => onFiltersChange({ modality: undefined })}>
-                        All
+                        <span className="filter-pill-icon" aria-hidden="true">{MODALITY_ALL_ICON}</span>
+                        <span className="filter-pill-label">All</span>
                     </button>
                     <button
-                        className={`filter-pill ${filters.modality?.includes('NULL') ? 'active-true' : ''}`}
+                        className={`filter-pill has-icon ${filters.modality?.includes('NULL') ? 'active-true' : ''}`}
+                        title="Not set"
                         onClick={() => handleModalityChange('NULL')}>
-                        Not set
+                        <span className="filter-pill-icon" aria-hidden="true">{MODALITY_NOT_SET_ICON}</span>
+                        <span className="filter-pill-label">Not set</span>
                     </button>
                     {modalityValues.map((value) => (
                         <button
                             key={value}
-                            className={`filter-pill ${filters.modality?.includes(value) ? 'active-true' : ''}`}
+                            className={`filter-pill has-icon ${filters.modality?.includes(value) ? 'active-true' : ''}`}
+                            title={value}
                             onClick={() => handleModalityChange(value)}>
-                            {value}
+                            <span className="filter-pill-icon" aria-hidden="true">{modalityIcon(value)}</span>
+                            <span className="filter-pill-label">{value}</span>
                         </button>
                     ))}
                 </div>

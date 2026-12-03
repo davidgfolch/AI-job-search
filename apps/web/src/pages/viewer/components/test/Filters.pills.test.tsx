@@ -52,6 +52,23 @@ describe('Filters - Pills', () => {
         expect(excludeSection).toBeInTheDocument();
     });
 
+    it('shows an icon on the pills whose flag has one', async () => {
+        await renderAndWait(<Filters filters={mockFilters} onFiltersChange={onFiltersChangeMock} configCount={0} />);
+        const includeSection = screen.getAllByText(/Include:/)[0].closest('.pills-section') as HTMLElement;
+
+        expect(within(includeSection).getByText('Flagged').closest('button')!.querySelector('.filter-pill-icon')?.textContent).toBe('🚩');
+        expect(within(includeSection).getByText('Duplicated').closest('button')!.querySelector('.filter-pill-icon')?.textContent).toBe('👥');
+    });
+
+    it('exposes the pill label as its tooltip so the icon-only variant stays readable', async () => {
+        await renderAndWait(<Filters filters={mockFilters} onFiltersChange={onFiltersChangeMock} configCount={0} />);
+        const includeSection = screen.getAllByText(/Include:/)[0].closest('.pills-section') as HTMLElement;
+
+        const pill = within(includeSection).getByText('Flagged').closest('button') as HTMLElement;
+        expect(pill).toHaveAttribute('title', 'Flagged');
+        expect(pill).toHaveClass('has-icon');
+    });
+
     it('hides the interview pipeline pills from Include and Exclude sections', async () => {
         await renderAndWait(<Filters filters={mockFilters} onFiltersChange={onFiltersChangeMock} configCount={0} />);
         const sections = screen.getAllByText(/Include:|Exclude:/)
@@ -67,7 +84,7 @@ describe('Filters - Pills', () => {
         
         it(`toggles ${pillName} include pill correctly`, async () => {
             await renderAndWait(<Filters filters={mockFilters} onFiltersChange={onFiltersChangeMock} configCount={0} />);
-            const pills = screen.getAllByText(pillName);
+            const pills = screen.getAllByText(pillName).map(element => element.closest('button') as HTMLElement);
             const includePill = pills[0];
             fireEvent.click(includePill);
             expect(onFiltersChangeMock).toHaveBeenCalledWith({ [filterKey]: true });
@@ -75,7 +92,7 @@ describe('Filters - Pills', () => {
 
         it(`toggles ${pillName} exclude pill correctly`, async () => {
             await renderAndWait(<Filters filters={mockFilters} onFiltersChange={onFiltersChangeMock} configCount={0} />);
-            const pills = screen.getAllByText(pillName);
+            const pills = screen.getAllByText(pillName).map(element => element.closest('button') as HTMLElement);
             const excludePill = pills[1];
             fireEvent.click(excludePill);
             expect(onFiltersChangeMock).toHaveBeenCalledWith({ [filterKey]: false });
@@ -87,7 +104,7 @@ describe('Filters - Pills', () => {
                 [filterKey]: true,
             };
             await renderAndWait(<Filters filters={filtersWithInclude} onFiltersChange={onFiltersChangeMock} configCount={0} />);
-            const includePill = screen.getAllByText(pillName)[0];
+            const includePill = screen.getAllByText(pillName)[0].closest('button') as HTMLElement;
             expect(includePill).toHaveClass('active-true');
         });
 
@@ -97,7 +114,7 @@ describe('Filters - Pills', () => {
                 [filterKey]: false,
             };
             await renderAndWait(<Filters filters={filtersWithExclude} onFiltersChange={onFiltersChangeMock} configCount={0} />);
-            const excludePill = screen.getAllByText(pillName)[1];
+            const excludePill = screen.getAllByText(pillName)[1].closest('button') as HTMLElement;
             expect(excludePill).toHaveClass('active-false');
         });
 
@@ -107,7 +124,7 @@ describe('Filters - Pills', () => {
                 [filterKey]: true,
             };
             await renderAndWait(<Filters filters={filtersWithActive} onFiltersChange={onFiltersChangeMock} configCount={0} />);
-            const includePill = screen.getAllByText(pillName)[0];
+            const includePill = screen.getAllByText(pillName)[0].closest('button') as HTMLElement;
             fireEvent.click(includePill);
             expect(onFiltersChangeMock).toHaveBeenCalledWith({ [filterKey]: undefined });
         });
@@ -125,6 +142,13 @@ describe('Filters - Pills', () => {
             expect(modalityGroup!.compareDocumentPosition(pill) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         });
 
+        it('shows an icon so the pill can collapse to icon-only on small screens', async () => {
+            await renderAndWait(<Filters filters={mockFilters} onFiltersChange={onFiltersChangeMock} configCount={0} />);
+            const pill = screen.getByText('Auto select all').closest('button') as HTMLElement;
+            expect(pill).toHaveClass('has-icon');
+            expect(pill.querySelector('.filter-pill-icon')?.textContent).toBe('☑️');
+        });
+
         it('enables the flag when clicked', async () => {
             await renderAndWait(<Filters filters={mockFilters} onFiltersChange={onFiltersChangeMock} configCount={0} />);
             fireEvent.click(screen.getByText('Auto select all'));
@@ -133,7 +157,7 @@ describe('Filters - Pills', () => {
 
         it('shows the active state when the flag is set', async () => {
             await renderAndWait(<Filters filters={{ ...mockFilters, auto_select_all: true }} onFiltersChange={onFiltersChangeMock} configCount={0} />);
-            expect(screen.getByText('Auto select all')).toHaveClass('active-true');
+            expect(screen.getByText('Auto select all').closest('button')).toHaveClass('active-true');
         });
 
         it('disables the flag when clicked again, persisting null as unselected', async () => {
@@ -144,12 +168,12 @@ describe('Filters - Pills', () => {
 
         it('treats null as unselected', async () => {
             await renderAndWait(<Filters filters={{ ...mockFilters, auto_select_all: null }} onFiltersChange={onFiltersChangeMock} configCount={0} />);
-            expect(screen.getByText('Auto select all')).not.toHaveClass('active-true');
+            expect(screen.getByText('Auto select all').closest('button')).not.toHaveClass('active-true');
         });
 
         it('explains that it selects the whole filter, not only the loaded pages', async () => {
             await renderAndWait(<Filters filters={mockFilters} onFiltersChange={onFiltersChangeMock} configCount={0} />);
-            expect(screen.getByText('Auto select all')).toHaveAttribute(
+            expect(screen.getByText('Auto select all').closest('button')).toHaveAttribute(
                 'title',
                 'Auto select all jobs in the filter, including pages that are not loaded');
         });
@@ -172,7 +196,7 @@ describe('Filters - Pills', () => {
 
         it('shows the active state when the flag is set', async () => {
             await renderAndWait(<Filters filters={{ ...mockFilters, filter_expanded: true }} onFiltersChange={onFiltersChangeMock} configCount={0} />);
-            expect(screen.getByText('Filter expanded')).toHaveClass('active-true');
+            expect(screen.getByText('Filter expanded').closest('button')).toHaveClass('active-true');
         });
 
         it('disables the flag and collapses the panel when clicked again, persisting null', async () => {
@@ -184,12 +208,12 @@ describe('Filters - Pills', () => {
 
         it('treats null as unselected', async () => {
             await renderAndWait(<Filters filters={{ ...mockFilters, filter_expanded: null }} onFiltersChange={onFiltersChangeMock} configCount={0} />);
-            expect(screen.getByText('Filter expanded')).not.toHaveClass('active-true');
+            expect(screen.getByText('Filter expanded').closest('button')).not.toHaveClass('active-true');
         });
 
         it('explains that it expands the panel when the configuration is loaded', async () => {
             await renderAndWait(<Filters filters={mockFilters} onFiltersChange={onFiltersChangeMock} configCount={0} />);
-            expect(screen.getByText('Filter expanded')).toHaveAttribute(
+            expect(screen.getByText('Filter expanded').closest('button')).toHaveAttribute(
                 'title',
                 'Expand the filters panel when this configuration is loaded');
         });
