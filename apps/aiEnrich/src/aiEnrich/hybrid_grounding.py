@@ -8,6 +8,7 @@ whole value is discarded when it cannot be anchored:
 
 * an arrangement side the value names (office or remote) must be mentioned by the offer;
 * every number in the value must appear in the offer;
+* every day count must name the side it applies to (an unanchored "2 days a week" is an invention);
 * office days plus remote days cannot exceed a working week.
 
 Translation is allowed through synonym groups (`oficina`/`office`, `teletrabajo`/`remote`),
@@ -17,7 +18,7 @@ import re
 
 from .technology_grounding import _normalize
 
-OFFICE_WORDS = ("office", "oficina", "on site", "onsite", "on-site", "presencial", "escritorio", "in person", "in-person", "lugar de trabajo")
+OFFICE_WORDS = ("office", "oficina", "on site", "onsite", "on-site", "presencial", "escritorio", "in person", "in-person", "lugar de trabajo", "sitio de trabajo", "centro de trabajo")
 REMOTE_WORDS = ("remote", "remoto", "teletrabajo", "work from home", "wfh", "home", "casa", "desde casa")
 _ARRANGEMENT_SIDES = (("office", OFFICE_WORDS), ("remote", REMOTE_WORDS))
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
@@ -55,12 +56,18 @@ def _last_side(segment: str) -> str | None:
     return nearest[1] if nearest else None
 
 
-def _day_counts(value: str) -> dict[str, int]:
+def _day_count_sides(value: str) -> list[str | None]:
     matches = list(_DAY_COUNT.finditer(value))
-    counts: dict[str, int] = {}
+    sides = []
     for index, match in enumerate(matches):
         segment = value[match.end():matches[index + 1].start() if index + 1 < len(matches) else len(value)]
-        side = _first_side(segment) or _last_side(value[max(0, match.start() - _WINDOW):match.start()])
+        sides.append(_first_side(segment) or _last_side(value[max(0, match.start() - _WINDOW):match.start()]))
+    return sides
+
+
+def _day_counts(value: str) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for match, side in zip(_DAY_COUNT.finditer(value), _day_count_sides(value), strict=True):
         if side:
             counts[side] = counts.get(side, 0) + int(match.group(1))
     return counts
@@ -74,6 +81,8 @@ def _ungrounded_reasons(value: str, offer: str) -> list[str]:
     reasons = [f"{side}_not_in_offer" for side, words in _ARRANGEMENT_SIDES if _mentions(value, words) and not _mentions(offer, words)]
     if _numbers_not_in_offer(value, offer):
         reasons.append("numbers_not_in_offer")
+    if any(side is None for side in _day_count_sides(value)):
+        reasons.append("unanchored_day_count")
     days = _day_counts(value)
     if days.get("office") and days.get("remote") and days["office"] + days["remote"] > 5:
         reasons.append("more_days_than_week")
