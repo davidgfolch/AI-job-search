@@ -75,9 +75,17 @@ def test_update_enrichment():
     mock_mysql, repo = mockRepo()
     repo.update_enrichment(1, "100k", "python", "java", ["REMOTE"], "2 days office")
     assert mock_mysql.update_called
-    assert "COALESCE" in mock_mysql.last_query
+    assert "salary=%s" in mock_mysql.last_query
+    assert "hybrid_info=%s" in mock_mysql.last_query
+    assert "required_technologies=COALESCE(%s, required_technologies)" in mock_mysql.last_query
+    assert "modality=COALESCE(%s, modality)" in mock_mysql.last_query
     assert mock_mysql.last_params[3] == "REMOTE"
     assert mock_mysql.last_params[4] == "2 days office"
+
+def test_update_enrichment_clears_rejected_salary_and_hybrid_info():
+    mock_mysql, repo = mockRepo()
+    repo.update_enrichment(1, None, None, None, None, None)
+    assert mock_mysql.last_params == (None, None, None, None, None, 1)
 
 def test_update_enrichment_error():
     mock_mysql, repo = mockRepo()

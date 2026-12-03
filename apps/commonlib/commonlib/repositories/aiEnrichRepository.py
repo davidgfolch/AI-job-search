@@ -89,13 +89,15 @@ class AiEnrichRepository:
         return self.mysql.fetchOne(query, id)
 
     def update_enrichment(self, id: int, salary, required_tech, optional_tech, modality, hybrid_info):
+        """Save enrichment: salary/hybrid_info are assigned directly so grounding can clear stale bad values;
+        technologies/modality keep COALESCE because they are merged or may be unavailable."""
         query = """
             UPDATE jobs SET
-                salary=COALESCE(%s, salary),
+                salary=%s,
                 required_technologies=COALESCE(%s, required_technologies),
                 optional_technologies=COALESCE(%s, optional_technologies),
                 modality=COALESCE(%s, modality),
-                hybrid_info=COALESCE(%s, hybrid_info),
+                hybrid_info=%s,
                 ai_enriched=1,
                 ai_enrich_error=NULL
             WHERE id=%s"""
