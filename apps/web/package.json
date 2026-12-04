@@ -20,7 +20,7 @@
     "react-markdown": "^10.1.0",
     "react-router-dom": "^7.18.7",
     "react-simple-code-editor": "^0.14.1",
-    "recharts": "^3.11.2"
+    "recharts": "^3.11.3"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
@@ -33,7 +33,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "@vitest/coverage-v8": "^5.1.2",
-    "baseline-browser-mapping": "^2.11.40",
+    "baseline-browser-mapping": "^2.11.41",
     "coverage-badges-cli": "^2.2.0",
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",
