@@ -1,24 +1,22 @@
-.hover-tooltip-anchor {
-    display: inline-flex;
-}
-
+/*
+ * Card skin shared by every hover tooltip (job list comment badges, job detail skill pills).
+ * Position, visibility and z-index are set inline by HoverTooltip once the card is measured.
+ */
 .hover-tooltip {
     position: fixed;
-    z-index: 1000;
-    max-width: 20rem;
-    max-height: 40vh;
-    /* Not interactive (pointer-events: none), so a scrollbar would be unreachable. */
-    overflow: hidden;
-    padding: 0.5rem 0.625rem;
-    border: 1px solid var(--border-color-light, #4b5563);
-    border-radius: 6px;
-    background: var(--bg-secondary, #1f2937);
-    color: var(--text-primary, #e5e7eb);
-    font-size: 0.75rem;
-    line-height: 1.35;
-    /* The content is plain text: keep the typed newlines and wrap very long words. */
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-    pointer-events: none;
+    width: fit-content;
+    min-width: 20rem;
+    max-width: 40rem;
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 12px;
+    border: 1px solid #374151;
+    border-radius: 8px;
+    background-color: #1f2937;
+    color: var(--text-primary);
+    line-height: 1.5;
+    text-align: left;
+    box-shadow: var(--shadow-xl);
+    /* Interactive: links inside the card stay clickable and long cards can be scrolled. */
+    pointer-events: auto;
 }

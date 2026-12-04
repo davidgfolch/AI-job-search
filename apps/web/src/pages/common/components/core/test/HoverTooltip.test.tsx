@@ -1,27 +1,30 @@
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import type { ComponentProps } from 'react';
 import HoverTooltip from '../HoverTooltip';
 
 const CONTENT = 'Called the recruiter\nAsked about the salary range';
 
-const openTooltip = () => {
-    fireEvent.mouseEnter(screen.getByText('📝'));
-    act(() => { vi.advanceTimersByTime(150); });
+const trigger = () => screen.getByText('📝');
+
+const openTooltip = (showDelay = 150) => {
+    fireEvent.mouseEnter(trigger());
+    act(() => { vi.advanceTimersByTime(showDelay); });
 };
 
 describe('HoverTooltip', () => {
     beforeEach(() => vi.useFakeTimers());
     afterEach(() => vi.useRealTimers());
 
-    const renderTooltip = () => render(
-        <HoverTooltip content={CONTENT}>
+    const renderTooltip = (props: Partial<ComponentProps<typeof HoverTooltip>> = {}) => render(
+        <HoverTooltip content={CONTENT} showDelay={150} preserveWhitespace {...props}>
             <span>📝</span>
         </HoverTooltip>
     );
 
-    it('keeps the content hidden until the pointer rests on the anchor', () => {
+    it('keeps the card hidden until the pointer rests on the trigger', () => {
         renderTooltip();
-        fireEvent.mouseEnter(screen.getByText('📝'));
+        fireEvent.mouseEnter(trigger());
         act(() => { vi.advanceTimersByTime(149); });
         expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
 
@@ -33,39 +36,69 @@ describe('HoverTooltip', () => {
         renderTooltip();
         openTooltip();
         expect(screen.getByRole('tooltip').textContent).toBe(CONTENT);
+        expect(screen.getByRole('tooltip').style.whiteSpace).toBe('pre-wrap');
     });
 
-    it('renders the bubble in a portal, outside the clipping ancestors', () => {
+    it('renders the card in a portal, outside any clipping ancestor', () => {
         renderTooltip();
         openTooltip();
         expect(document.body).toContainElement(screen.getByRole('tooltip'));
     });
 
-    it('describes the anchor while the bubble is open', () => {
+    it('describes the trigger while the card is open', () => {
         renderTooltip();
         openTooltip();
-        const anchor = screen.getByText('📝').parentElement!;
-        expect(anchor).toHaveAttribute('aria-describedby', screen.getByRole('tooltip').id);
+        expect(trigger().parentElement).toHaveAttribute('aria-describedby', screen.getByRole('tooltip').id);
     });
 
-    it('hides the bubble when the pointer leaves the anchor', () => {
+    it('closes on mouse leave after the grace period', () => {
         renderTooltip();
         openTooltip();
-        fireEvent.mouseLeave(screen.getByText('📝'));
+        fireEvent.mouseLeave(trigger());
+        expect(screen.getByRole('tooltip')).toBeInTheDocument();
+        act(() => { vi.advanceTimersByTime(150); });
         expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
     });
 
-    it('hides the bubble when the page scrolls under the pointer', () => {
+    it('stays open while the pointer moves onto the card', () => {
+        renderTooltip();
+        openTooltip();
+        fireEvent.mouseLeave(trigger());
+        fireEvent.mouseEnter(screen.getByRole('tooltip'));
+        act(() => { vi.advanceTimersByTime(150); });
+        expect(screen.getByRole('tooltip')).toBeInTheDocument();
+    });
+
+    it('closes when the page scrolls under the trigger', () => {
         renderTooltip();
         openTooltip();
         fireEvent.scroll(window);
         expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
     });
 
-    it('hides the bubble on Escape', () => {
+    it('closes on Escape', () => {
         renderTooltip();
         openTooltip();
         fireEvent.keyDown(document, { key: 'Escape' });
         expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    });
+
+    it('renders the trigger alone when there is no content', () => {
+        renderTooltip({ content: null });
+        fireEvent.mouseEnter(trigger());
+        act(() => { vi.advanceTimersByTime(500); });
+        expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+        expect(trigger()).not.toHaveAttribute('aria-describedby');
+    });
+
+    it('keeps the trigger own handlers working', () => {
+        const onMouseEnter = vi.fn();
+        render(
+            <HoverTooltip content="details">
+                <span onMouseEnter={onMouseEnter}>📝</span>
+            </HoverTooltip>
+        );
+        fireEvent.mouseEnter(trigger());
+        expect(onMouseEnter).toHaveBeenCalledTimes(1);
     });
 });

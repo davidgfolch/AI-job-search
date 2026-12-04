@@ -12,11 +12,11 @@ const setViewport = (width: number, height: number) => {
     Object.defineProperty(window, 'innerHeight', { value: height, configurable: true });
 };
 
-/** The layout effect measures the trigger button and the portal card separately. */
+/** The shared tooltip measures its trigger wrapper and the portal card separately. */
 const mockRects = (button: RectInput, card: RectInput) => {
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
         const cls = typeof this.className === 'string' ? this.className : '';
-        if (cls.includes('skill-detail-btn')) return rect(button);
+        if (cls.includes('hover-tooltip-anchor') || cls.includes('skill-detail-btn')) return rect(button);
         if (cls.includes('skill-description-card')) return rect(card);
         return rect({ top: 0, left: 0, width: 0, height: 0 });
     });

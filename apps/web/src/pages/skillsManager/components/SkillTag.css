@@ -64,26 +64,8 @@
   align-items: center;
 }
 
-.skill-description-card {
-  /* Position, top, left are set via inline styles for dynamic positioning */
-  color: var(--text-primary);
-  background-color: #1f2937;
-  border: 1px solid #374151;
-  border-radius: 8px;
-  padding: 12px;
-  width: fit-content;
-  max-width: 40rem;
-  min-width: 20rem;
-  max-height: 60vh;
-  overflow-y: auto;
-  box-shadow: var(--shadow-xl);
-  z-index: 99999;
-  line-height: 1.5;
-  text-align: left;
-  pointer-events: auto;
-  visibility: hidden; /* Hidden by default until JS calculates position */
-}
-
+/* The card skin (background, border, padding, size, position) comes from the shared
+ * HoverTooltip.css; these rules only format the skill-specific content inside it. */
 .skill-description-card p {
   margin: 0 0 8px 0;
 }

@@ -117,7 +117,7 @@ export default function JobTable({
                             <td className="status-column text-no-wrap">
                                 <div className="status-badges">
                                     {job.comments && (
-                                        <HoverTooltip content={job.comments}>
+                                        <HoverTooltip content={job.comments} placement="top" showDelay={150} preserveWhitespace>
                                             <span className="status-badge status-comments">📝</span>
                                         </HoverTooltip>
                                     )}
