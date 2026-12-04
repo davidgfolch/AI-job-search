@@ -27,9 +27,9 @@ test.describe('Salary History E2E', () => {
         });
         await page.goto(BASE_URL);
         await page.locator('#job-row-1').click();
-        await expect(page.locator('.job-info')).toContainText('Company salary history');
-        await expect(page.locator('.job-info')).toContainText('120k');
-        await page.getByTitle('View full history').click();
+        await expect(page.locator('.job-info')).toContainText('Salary📊 History');
+        await expect(page.locator('.job-info')).toContainText('120k | 140k');
+        await page.getByTitle('View company salary history').click();
         await expect(page.locator('.modal-content')).toContainText('Salary History');
         await expect(page.locator('.modal-content')).toContainText('Senior Frontend Engineer');
     });

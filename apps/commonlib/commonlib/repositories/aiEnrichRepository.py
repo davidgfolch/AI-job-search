@@ -15,7 +15,7 @@ class AiEnrichRepository:
                    FROM jobs
                    WHERE (ai_enriched IS NULL OR not ai_enriched) and
                    (ai_enrich_error IS NULL OR ai_enrich_error = '') and
-                   not (ignored or discarded or closed)
+                   not (COALESCE(ignored,0) or COALESCE(discarded,0) or COALESCE(closed,0))
                    ORDER BY created desc"""
 
     def __init__(self, mysql: MysqlUtil):
@@ -28,7 +28,7 @@ class AiEnrichRepository:
                    FROM jobs
                    WHERE (ai_enriched IS NULL OR not ai_enriched) and
                    (ai_enrich_error IS NULL OR ai_enrich_error = '') and
-                   not (ignored or discarded or closed)
+                   not (COALESCE(ignored,0) or COALESCE(discarded,0) or COALESCE(closed,0))
                    ORDER BY created desc"""
         return self.mysql.count(query)
 
@@ -62,11 +62,11 @@ class AiEnrichRepository:
         fc_totals = [{"config": config["name"], "matched": len(selector.match_ids(config["filters"]))} for config in configs] if configs else []
         logger.info("job.filter_config", job_id=id, config=self._job_configs.get(id) or "NONE", fc_totals=fc_totals)
         query = """
-            SELECT id, title, markdown, company
+            SELECT id, title, markdown, company, salary, location
             FROM jobs
             WHERE id=%s and (ai_enriched IS NULL OR not ai_enriched)
             and (ai_enrich_error IS NULL OR ai_enrich_error = '')
-            and not (ignored or discarded or closed)
+            and not (COALESCE(ignored,0) or COALESCE(discarded,0) or COALESCE(closed,0))
             ORDER BY created desc"""
         return self.mysql.fetchOne(query, id)
 
@@ -83,19 +83,21 @@ class AiEnrichRepository:
 
     def get_job_to_retry(self, id: int):
         query = """
-            SELECT id, title, markdown, company
+            SELECT id, title, markdown, company, salary, location
             FROM jobs
             WHERE id=%s"""
         return self.mysql.fetchOne(query, id)
 
     def update_enrichment(self, id: int, salary, required_tech, optional_tech, modality, hybrid_info):
+        """Save enrichment: salary/hybrid_info are assigned directly so grounding can clear stale bad values;
+        technologies/modality keep COALESCE because they are merged or may be unavailable."""
         query = """
             UPDATE jobs SET
-                salary=COALESCE(%s, salary),
+                salary=%s,
                 required_technologies=COALESCE(%s, required_technologies),
                 optional_technologies=COALESCE(%s, optional_technologies),
                 modality=COALESCE(%s, modality),
-                hybrid_info=COALESCE(%s, hybrid_info),
+                hybrid_info=%s,
                 ai_enriched=1,
                 ai_enrich_error=NULL
             WHERE id=%s"""
@@ -140,14 +142,14 @@ class AiEnrichRepository:
     def count_pending_cv_match(self) -> int:
         query = """SELECT count(id) 
                    FROM jobs
-                   WHERE cv_match_percentage is null and not (ignored or discarded or closed)
+                   WHERE cv_match_percentage is null and not (COALESCE(ignored,0) or COALESCE(discarded,0) or COALESCE(closed,0))
                    ORDER BY created desc"""
         return self.mysql.count(query)
 
     def get_pending_cv_match_ids(self, limit: int) -> list[int]:
         query = f"""SELECT id 
                    FROM jobs
-                   WHERE cv_match_percentage is null and not (ignored or discarded or closed)
+                   WHERE cv_match_percentage is null and not (COALESCE(ignored,0) or COALESCE(discarded,0) or COALESCE(closed,0))
                    ORDER BY created desc LIMIT {limit}"""
         return [row[0] for row in self.mysql.fetchAll(query)]
 
@@ -155,7 +157,7 @@ class AiEnrichRepository:
         query = """
             SELECT id, title, markdown, company
             FROM jobs
-            WHERE id=%s and cv_match_percentage is null and not (ignored or discarded or closed)
+            WHERE id=%s and cv_match_percentage is null and not (COALESCE(ignored,0) or COALESCE(discarded,0) or COALESCE(closed,0))
             ORDER BY created desc 
             """
         return self.mysql.fetchOne(query, id)

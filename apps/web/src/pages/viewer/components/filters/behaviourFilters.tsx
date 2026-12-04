@@ -17,16 +17,18 @@ export function BehaviourFilters({ filters, onFiltersChange, onExpandChange }: B
             <div className="filter-pills-row">
                 <div className="pills-section">
                     <button
-                        className={`filter-pill ${filters.auto_select_all === true ? 'active-true' : ''}`}
+                        className={`filter-pill has-icon ${filters.auto_select_all === true ? 'active-true' : ''}`}
                         title="Auto select all jobs in the filter, including pages that are not loaded"
                         onClick={() => onFiltersChange({ auto_select_all: filters.auto_select_all === true ? null : true })}>
-                        Auto select all
+                        <span className="filter-pill-icon" aria-hidden="true">☑️</span>
+                        <span className="filter-pill-label">Auto select all</span>
                     </button>
                     <button
-                        className={`filter-pill ${filters.filter_expanded === true ? 'active-true' : ''}`}
+                        className={`filter-pill has-icon ${filters.filter_expanded === true ? 'active-true' : ''}`}
                         title="Expand the filters panel when this configuration is loaded"
                         onClick={handleFilterExpandedClick}>
-                        Filter expanded
+                        <span className="filter-pill-icon" aria-hidden="true">📂</span>
+                        <span className="filter-pill-label">Filter expanded</span>
                     </button>
                 </div>
             </div>

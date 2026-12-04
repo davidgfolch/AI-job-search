@@ -43,7 +43,7 @@ Agentic workflows require **Docker**, **CodeGraph** (the default code-intelligen
 
 ## CodeGraph (code intelligence)
 
-CodeGraph is the default way to explore the repository. It indexes the checkout into `.codegraph/` (local, gitignored) and exposes a CLI plus MCP tools (`codegraph_explore`, `codegraph_node`) that `codegraph install --yes` wires into the detected agents. The daemon watches the repo and auto-syncs changed files.
+CodeGraph is the default way to explore the repository. It indexes the checkout into `.codegraph/` (local, gitignored) and exposes a CLI plus MCP tools (`codegraph_explore`, `codegraph_node`) that `codegraph install --yes` wires into the detected agents. `codegraph install` does not detect Kilo, so the CodeGraph MCP server is committed in the project `kilo.json` (`mcp.codegraph`) and picked up by every Kilo session; `scripts/uninstall.*` still remove the CLI and the `.codegraph/` index. The daemon watches the repo and auto-syncs changed files.
 
 Agents should query CodeGraph before grepping or reading source files: use `codegraph_explore` (or `codegraph explore "<question>"`) for an area, `codegraph_node` / `codegraph node <symbol>` for one symbol, and `callers`/`callees`/`impact`/`affected` for relationships. Read raw files only for the lines the graph or an earlier read already located.
 

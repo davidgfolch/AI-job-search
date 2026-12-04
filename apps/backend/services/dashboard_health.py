@@ -1,5 +1,6 @@
 from datetime import datetime
 
+from commonlib.envFileUtil import getEnvInt
 from commonlib.environmentUtil import getEnv
 from commonlib.mongo_config import resolve_mongo_uri
 from commonlib.systemUtil import isDocker
@@ -15,7 +16,6 @@ GRAFANA_URL = getEnv("GRAFANA_URL", "http://host.docker.internal:3000").strip().
 BACKEND_URL = getEnv("DASHBOARD_BACKEND_URL", "http://backend:8000" if _IN_DOCKER else "http://localhost:8000").strip().rstrip("/")
 WEB_URL = getEnv("DASHBOARD_WEB_URL", "http://web:5173" if _IN_DOCKER else "http://localhost:5173").strip().rstrip("/")
 FORM_FILLER_URL = getEnv("DASHBOARD_FORM_FILLER_URL", "http://aiformfiller:8080" if _IN_DOCKER else "http://localhost:8080").strip().rstrip("/")
-OLLAMA_ERROR_WINDOW_SECONDS = 1800
 ACTIVITY_WINDOW_SECONDS = int(getEnv("DASHBOARD_ACTIVITY_WINDOW_SECONDS", "86400"))
 
 
@@ -52,7 +52,7 @@ def _ollama_entry(repo: DashboardRepository) -> dict:
         "serverUrl": info.get("serverUrl"),
         "serverIp": info.get("serverIp"),
         "isLan": info.get("isLan", False),
-        "recentErrors": repo.check_ollama_errors(3, within_seconds=OLLAMA_ERROR_WINDOW_SECONDS),
+        "recentErrors": repo.check_ollama_errors(3, within_seconds=getEnvInt("DASHBOARD_OLLAMA_ERROR_WINDOW_SECONDS")),
     }
 
 

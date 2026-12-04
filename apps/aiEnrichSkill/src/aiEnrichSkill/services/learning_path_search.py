@@ -4,19 +4,12 @@ from urllib.parse import parse_qs, urlparse
 
 import requests
 
+from commonlib.envFileUtil import getEnvFile
 from commonlib.observability import get_logger
 
-from ..domain.url_relevance import DOC_TIER, TUTORIAL_TIER, VIDEO_TIER
+from ..domain.url_relevance import is_search_page
 
 logger = get_logger("aiEnrichSkill.learning_path_search")
-
-DDG_HTML_URL = "https://html.duckduckgo.com/html/"
-USER_AGENT = "Mozilla/5.0 (compatible; AiJobSearch/1.0)"
-QUERY_BY_TIER = {
-    DOC_TIER: "{skill} official documentation",
-    TUTORIAL_TIER: "{skill} hands-on tutorial",
-    VIDEO_TIER: "{skill} video tutorial",
-}
 
 SearchFetchFn = Callable[[str, int], str]
 
@@ -38,15 +31,14 @@ def _decode_link(href: str) -> str | None:
     parsed = urlparse(href if href.startswith("http") else f"https:{href}")
     if not parsed.hostname:
         return None
-    if "duckduckgo.com" in parsed.hostname:
-        targets = parse_qs(parsed.query).get("uddg", [])
-        return targets[0] if targets else None
+    if is_search_page(href) and (targets := parse_qs(parsed.query).get("uddg", [])):
+        return targets[0]
     return href if parsed.scheme in ("http", "https") else None
 
 
 def fetch_search_page(query: str, timeout: int) -> str:
     try:
-        response = requests.get(DDG_HTML_URL, params={"q": query}, timeout=timeout, headers={"User-Agent": USER_AGENT})
+        response = requests.get(getEnvFile("AI_ENRICHSKILL_SEARCH_URL"), params={"q": query}, timeout=timeout, headers={"User-Agent": getEnvFile("AI_ENRICHSKILL_USER_AGENT")})
         response.raise_for_status()
         html = response.text
         if response.status_code != 200 or "challenge-form" in html or "anomaly.js" in html:
@@ -82,7 +74,7 @@ def search_learning_candidates(skill_name: str, tiers: list[str], timeout: int, 
         return []
     candidates: list[str] = []
     for tier in tiers:
-        query = QUERY_BY_TIER.get(tier)
+        query = getEnvFile(f"AI_ENRICHSKILL_SEARCH_QUERY_{tier.upper()}")
         if not query:
             continue
         for url in search(query.format(skill=name), timeout, limit, fetch):

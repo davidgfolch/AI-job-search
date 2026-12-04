@@ -8,6 +8,7 @@ import os
 import socket
 from urllib.parse import urlsplit
 
+from commonlib.envFileUtil import getEnvList
 from commonlib.observability import get_logger
 
 logger = get_logger("commonlib.ollama_server_registry")
@@ -17,7 +18,12 @@ OLLAMA_DISCOVERY_PORT = 11434
 AUTO_URL_SPECS = ("auto", "discover")
 
 _LAST_OLLAMA_SERVER: dict = {"url": None, "ip": None, "is_lan": False}
-_OLLAMA_LOCAL_HOSTS = {"localhost", "127.0.0.1", "host.docker.internal", "ollama"}
+_DEFAULT_LOCAL_HOSTS = ("localhost", "127.0.0.1", "host.docker.internal", "ollama")
+
+
+def local_hosts() -> tuple[str, ...]:
+    """Hosts that never count as LAN; read per call so Settings edits apply without a restart."""
+    return getEnvList("OLLAMA_LOCAL_HOSTS") or _DEFAULT_LOCAL_HOSTS
 
 
 def get_last_ollama_server() -> dict:
@@ -40,7 +46,7 @@ def _host_ip(url: str) -> str:
 
 def _is_lan_url(url: str) -> bool:
     host = (urlsplit(url).hostname or "").lower()
-    if host in _OLLAMA_LOCAL_HOSTS:
+    if host in local_hosts():
         return False
     ip = _host_ip(url)
     return bool(ip) and not ip.startswith("127.")

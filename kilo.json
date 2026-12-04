@@ -1,0 +1,23 @@
+{
+  "$schema": "https://app.kilo.ai/config.json",
+  "instructions": [".claude/rules/*.md"],
+  "skills": { "paths": ["./.claude/skills"] },
+  "permission": {
+    "bash": {
+      "dir *": "allow",
+      "uv run pytest *": "allow",
+      "poetry run pytest *": "allow",
+      "wc *": "allow",
+      "xargs *": "allow",
+      "find apps *": "allow",
+      "npx vitest *": "allow"
+    }
+  },
+  "mcp": {
+    "codegraph": {
+      "type": "local",
+      "command": ["codegraph", "serve", "--mcp"],
+      "enabled": true
+    }
+  }
+}

@@ -190,6 +190,9 @@ class IndeedNavigator(BaseNavigator):
         modality = self._extract_job_modality()
         if modality:
             html = "Modalidad de trabajo: " + modality + "\n\n" + (html or "")
+        # Pay lives in the structured summary, outside the description block, so it is prepended to keep it in the text.
+        if salary:
+            html = "Salario: " + salary + "\n\n" + (html or "")
         return title, company, location, salary, url, html
 
     def check_easy_apply(self):

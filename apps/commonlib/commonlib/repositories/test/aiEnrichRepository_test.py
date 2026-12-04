@@ -1,7 +1,20 @@
 
+import pytest
+
 from commonlib.company_normalizer import UNSPECIFIED_COMPANY
 from commonlib.ai_helpers import RETRY_ERROR_PREFIX, TOO_LONG_CONTEXT_REASON
 from commonlib.repositories.test.aiEnrichRepository_fixtures import mockRepo
+
+
+@pytest.mark.parametrize("call", [
+    lambda repo: repo.count_pending_enrichment(),
+    lambda repo: repo.get_job_to_enrich(1),
+    lambda repo: list(repo.iter_pending_enrichment_batches()),
+])
+def test_pending_queries_treat_null_flags_as_unset(call):
+    mock_mysql, repo = mockRepo()
+    call(repo)
+    assert "COALESCE(ignored,0)" in mock_mysql.last_query
 
 
 def test_count_pending_enrichment():
@@ -51,8 +64,10 @@ def test_config_for_job_exposes_priority_config():
 
 def test_get_job_to_enrich():
     mock_mysql, repo = mockRepo()
-    mock_mysql.fetch_one_result = (1, "Title", "Markdown", "Company")
-    assert repo.get_job_to_enrich(1) == (1, "Title", "Markdown", "Company")
+    mock_mysql.fetch_one_result = (1, "Title", "Markdown", "Company", "18.000€/año", "Remote")
+    assert repo.get_job_to_enrich(1) == (1, "Title", "Markdown", "Company", "18.000€/año", "Remote")
+    assert "salary" in mock_mysql.last_query
+    assert "location" in mock_mysql.last_query
 
 def test_get_enrichment_error_id_retry():
     mock_mysql, repo = mockRepo()
@@ -64,16 +79,26 @@ def test_get_enrichment_error_id_retry():
 
 def test_get_job_to_retry():
     mock_mysql, repo = mockRepo()
-    mock_mysql.fetch_one_result = (1, "Title", "MD", "Co")
-    assert repo.get_job_to_retry(1) == (1, "Title", "MD", "Co")
+    mock_mysql.fetch_one_result = (1, "Title", "MD", "Co", None, "Híbrido")
+    assert repo.get_job_to_retry(1) == (1, "Title", "MD", "Co", None, "Híbrido")
+    assert "salary" in mock_mysql.last_query
+    assert "location" in mock_mysql.last_query
 
 def test_update_enrichment():
     mock_mysql, repo = mockRepo()
     repo.update_enrichment(1, "100k", "python", "java", ["REMOTE"], "2 days office")
     assert mock_mysql.update_called
-    assert "COALESCE" in mock_mysql.last_query
+    assert "salary=%s" in mock_mysql.last_query
+    assert "hybrid_info=%s" in mock_mysql.last_query
+    assert "required_technologies=COALESCE(%s, required_technologies)" in mock_mysql.last_query
+    assert "modality=COALESCE(%s, modality)" in mock_mysql.last_query
     assert mock_mysql.last_params[3] == "REMOTE"
     assert mock_mysql.last_params[4] == "2 days office"
+
+def test_update_enrichment_clears_rejected_salary_and_hybrid_info():
+    mock_mysql, repo = mockRepo()
+    repo.update_enrichment(1, None, None, None, None, None)
+    assert mock_mysql.last_params == (None, None, None, None, None, 1)
 
 def test_update_enrichment_error():
     mock_mysql, repo = mockRepo()

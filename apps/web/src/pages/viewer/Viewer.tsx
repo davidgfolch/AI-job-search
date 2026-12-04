@@ -146,6 +146,7 @@ const handleMessage = useCallback((text: string, type: 'success' | 'error') => {
                                                 onToggleSelectJob={actions.toggleSelectJob}
                                                 onToggleSelectAll={actions.toggleSelectAll}
                                                 containerRef={jobListRef}
+                                                filters={state.filters}
                                             />
                                             <ShortcutBadge display={shortcuts.listFocus.display} visible={modifierPressed} />
                                         </div>
@@ -164,16 +165,21 @@ const handleMessage = useCallback((text: string, type: 'success' | 'error') => {
                                     </div>
                                 </div>
                             </div>
-                            <PanelDivider {...dividerProps} onReset={resetPanels} />
+                            {/* The duplicated panels fill the width, so the list/detail divider has nothing to resize. */}
+                            {!state.duplicatedJob && <PanelDivider {...dividerProps} onReset={resetPanels} />}
                                 <JobDetailPanels
                                     mobileHidden={!detailVisibleMobile}
                                     selectedJob={state.selectedJob}
                                     duplicatedJob={state.duplicatedJob}
+                                    leftJob={state.leftJob}
                                     collapsedPanel={collapsedPanel}
                                     detailScrollRef={detailScrollRef}
                                     onUpdate={actions.updateJob}
+                                    duplicatedHistory={state.duplicatedHistory}
                                     onOpenDuplicated={actions.openDuplicatedJob}
                                     onCloseDuplicated={actions.closeDuplicatedJob}
+                                    onSelectDuplicated={actions.selectDuplicatedHistory}
+                                    onSelectLeftVersion={actions.selectLeftVersion}
                                 />
                         </div>
                     </div>

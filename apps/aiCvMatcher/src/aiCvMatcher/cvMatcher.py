@@ -4,12 +4,11 @@ from sklearn.metrics.pairwise import cosine_similarity
 from commonlib.sql.mysqlUtil import MysqlUtil
 from commonlib.stopWatch import StopWatch
 from commonlib.environmentUtil import getEnv, getEnvBool
+from commonlib.envFileUtil import getEnvFile
 from commonlib.stringUtil import removeExtraEmptyLines
 from commonlib.cv_loader import CVLoader
 from commonlib.repositories.aiEnrichRepository import AiEnrichRepository
 from commonlib.observability import get_logger, job_log_context
-
-CV_LOCATION = './cv/cv.txt'
 
 logger = get_logger("aiCvMatcher.cvMatcher")
 
@@ -35,7 +34,8 @@ class FastCVMatcher:
         logger.info("model.loading", model='all-MiniLM-L6-v2')
         self._model = SentenceTransformer('all-MiniLM-L6-v2') 
         logger.info("model.loaded", model='all-MiniLM-L6-v2')
-        self._cv_loader = CVLoader(cv_location=CV_LOCATION, enabled=getEnvBool('AI_CVMATCHER_ENABLED'))
+        self._cv_location = getEnvFile('AI_CVMATCHER_CV_PATH')
+        self._cv_loader = CVLoader(cv_location=self._cv_location, enabled=getEnvBool('AI_CVMATCHER_ENABLED'))
 
     @classmethod
     def instance(cls):
@@ -83,7 +83,7 @@ class FastCVMatcher:
         if self._cv_loader.load_cv_content():
             self._cv_content = self._cv_loader.get_content()
             self._cv_embedding = self._model.encode([self._cv_content])
-            logger.info("cv.context_loaded", location=CV_LOCATION, chars=len(self._cv_content))
+            logger.info("cv.context_loaded", location=self._cv_location, chars=len(self._cv_content))
             return True
         return False
 

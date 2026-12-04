@@ -3,9 +3,12 @@ from unittest.mock import MagicMock, patch
 import pytest
 import requests
 
-from ..page_verifier import MAX_PAGE_BYTES, MAX_SIGNAL_CHARS, Page, fetch_page, verify_learning_url, verify_page, verify_video
+from commonlib.envFileUtil import getEnvInt
 
+from ..page_verifier import Page, fetch_page, verify_learning_url, verify_page, verify_video
 
+MAX_PAGE_BYTES = getEnvInt("AI_ENRICHSKILL_PAGE_MAX_BYTES")
+MAX_SIGNAL_CHARS = getEnvInt("AI_ENRICHSKILL_PAGE_SIGNAL_CHARS")
 HEADLINE = "Acunetix Official Documentation Acunetix scanner docs"
 TEXT = "Learn how to scan your web applications with Acunetix. This guide covers setting up targets, running scans and reading the vulnerability reports produced by the scanner."
 DOCS_URL = "https://www.acunetix.com/support/docs/introduction/"

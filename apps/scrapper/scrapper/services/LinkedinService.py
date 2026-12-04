@@ -1,4 +1,5 @@
 import re
+from commonlib.envFileUtil import getEnvList
 from commonlib.sql.mysqlUtil import QRY_UPDATE_JOB_DIRECT_URL, MysqlUtil
 from commonlib.findLastDuplicated import find_last_duplicated
 from commonlib.observability import get_logger
@@ -14,8 +15,6 @@ logger = get_logger("scrapper.LinkedinService")
 # section, but a future DOM shift would leak the chrome again, so the markdown is trimmed defensively.
 # Prefix: the fit card between the fit-preferences line ("Hybrid, Full-time") and the description heading.
 # Suffix: the premium upsell and everything after it (company blurb, trending posts, "Show more").
-MARKDOWN_PREFIX_MARKERS = ('Your profile and resume match', 'See recent hiring trends', 'Use AI to assess how you fit', 'Reactivate Premium')
-MARKDOWN_SUFFIX_MARKERS = ('Job search faster with Premium', 'Trending employee content', '[Show more](https://www.linkedin.com/company/')
 ABOUT_THE_JOB_HEADING_RE = re.compile(r'^About the job\n-{3,}[ \t]*$', re.M)
 # LinkedIn ships the full description in the DOM: the "… more" affordance only lifts a CSS line clamp. The reader
 # strips the button node, so a label reaching the markdown means the DOM moved again (or the box was already
@@ -66,11 +65,11 @@ class LinkedinService(BaseService):
         heading = ABOUT_THE_JOB_HEADING_RE.search(md)
         if not heading:
             return md
-        starts = [i for i in (md.find(marker) for marker in MARKDOWN_PREFIX_MARKERS) if 0 <= i < heading.start()]
+        starts = [i for i in (md.find(marker) for marker in getEnvList("SCRAPPER_LINKEDIN_PREFIX_MARKERS")) if 0 <= i < heading.start()]
         return md[:min(starts)] + md[heading.start():] if starts else md
 
     def _cut_suffix(self, md: str) -> str:
-        cuts = [i for i in (md.find(marker) for marker in MARKDOWN_SUFFIX_MARKERS) if i != -1]
+        cuts = [i for i in (md.find(marker) for marker in getEnvList("SCRAPPER_LINKEDIN_SUFFIX_MARKERS")) if i != -1]
         return md[:min(cuts)] if cuts else md
 
     def print_job(self, title, company, location, url, jobId, html, md):

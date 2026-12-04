@@ -97,7 +97,7 @@ class TestIndeedScraplingNavigator:
             assert location == "Remote"
             assert salary == "60k - 70k"
             assert url == "https://example.com/job"
-            assert html == "<b>Description</b>"
+            assert html == "Salario: 60k - 70k\n\n<b>Description</b>"
 
     @pytest.mark.parametrize("pay", [
         pytest.param("De 25.000 € a 40.000 € al año", id="euro-range"),

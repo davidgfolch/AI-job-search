@@ -1,26 +1,12 @@
 import re
 from urllib.parse import unquote_plus, urlparse
 
+from commonlib.envFileUtil import getEnvList, getEnvPairs
+
 DOC_TIER = "docs"
 TUTORIAL_TIER = "tutorial"
 VIDEO_TIER = "video"
 TIER_ORDER = {DOC_TIER: 0, TUTORIAL_TIER: 1, VIDEO_TIER: 2}
-
-SEARCH_HOSTS = ("duckduckgo.com", "google.com", "bing.com")
-VIDEO_HOSTS = ("youtube.com", "youtu.be", "vimeo.com", "twitch.tv")
-COURSE_HOSTS = ("coursera.org", "udemy.com", "edx.org", "udacity.com", "freecodecamp.org", "roadmap.sh", "classcentral.com")
-GENERIC_TOKENS = {"api", "docs", "doc", "learn", "tutorial", "course", "guide", "official", "free", "full", "intro", "introduction", "the", "and", "for", "with", "of", "in"}
-ALIASES = {"c++": "cpp", "c#": "csharp", "node.js": "nodejs", ".net": "dotnet", "asp.net": "aspnet"}
-SOFT_404_MARKERS = ("page not found", "404 not found", "404 error", "video unavailable", "playlist does not exist", "playlist not found", "no longer available", "content not found")
-ERROR_PAGE_MARKERS = SOFT_404_MARKERS + (
-    "access denied", "403 forbidden", "service unavailable", "just a moment",
-    "checking your browser", "enable javascript", "are you a robot", "verifying you are human",
-    "attention required", "request blocked", "you have been blocked", "sign in to continue",
-    "please enable cookies", "captcha", "unusual traffic",
-)
-DOC_PATH_MARKERS = ("docs", "documentation", "reference", "manual", "guide", "api", "tutorial", "getting-started")
-DOCS_SIGNAL_MARKERS = ("documentation", "docs", "reference", "manual", "user guide", "getting started", "api reference", "tutorial")
-GENERIC_PATH_SEGMENTS = {"search", "searches", "results", "suche", "buscar", "tag", "tags", "category", "categories", "sitemap", "home", "index", "login", "signin", "signup", "register", "error", "404", "500", "preview", "amp"}
 
 
 def _host(url: str) -> str:
@@ -38,22 +24,23 @@ def _compact(text: str) -> str:
 def is_generic_path(url: str) -> bool:
     """Listing, auth and error paths are never a concrete learning resource."""
     segments = [segment for segment in urlparse(url).path.lower().split("/") if segment]
-    return any(segment in GENERIC_PATH_SEGMENTS for segment in segments)
+    generic_segments = getEnvList("AI_ENRICHSKILL_URL_GENERIC_PATH_SEGMENTS")
+    return any(segment in generic_segments for segment in segments)
 
 
 def is_generic_url(url: str) -> bool:
     """Homepages, search-result and listing pages are never a learning resource for a specific skill."""
-    if _matches(_host(url), SEARCH_HOSTS) or is_generic_path(url):
+    if _matches(_host(url), getEnvList("AI_ENRICHSKILL_URL_SEARCH_HOSTS")) or is_generic_path(url):
         return True
     return not urlparse(url).path.strip("/")
 
 
 def is_search_page(url: str) -> bool:
     """Search-result URLs, including YouTube's scoped search, are never a stored resource."""
-    if _matches(_host(url), SEARCH_HOSTS):
+    if _matches(_host(url), getEnvList("AI_ENRICHSKILL_URL_SEARCH_HOSTS")):
         return True
     path = urlparse(url).path.rstrip("/").lower()
-    return _matches(_host(url), VIDEO_HOSTS) and path in ("/results", "/search")
+    return _matches(_host(url), getEnvList("AI_ENRICHSKILL_URL_VIDEO_HOSTS")) and path in ("/results", "/search")
 
 
 def is_video_watch_url(url: str) -> bool:
@@ -65,22 +52,24 @@ def is_video_watch_url(url: str) -> bool:
 
 def is_video_page(url: str) -> bool:
     """Any video-host URL (playlist, channel, watch) — used to drop non-watch pages early."""
-    return _matches(_host(url), VIDEO_HOSTS)
+    return _matches(_host(url), getEnvList("AI_ENRICHSKILL_URL_VIDEO_HOSTS"))
 
 
 def looks_like_docs(url: str) -> bool:
     """Rank documentation-style URLs ahead of generic pages within the same tier."""
-    return _host(url).startswith("docs.") or any(marker in urlparse(url).path.lower() for marker in DOC_PATH_MARKERS)
+    return _host(url).startswith("docs.") or any(marker in urlparse(url).path.lower() for marker in getEnvList("AI_ENRICHSKILL_URL_DOC_PATH_MARKERS"))
 
 
 def has_docs_signal(url: str, headline: str) -> bool:
     """A docs-tier candidate must look like documentation in either its path or its headings."""
-    return looks_like_docs(url) or any(marker in headline.lower() for marker in DOCS_SIGNAL_MARKERS)
+    return looks_like_docs(url) or any(marker in headline.lower() for marker in getEnvList("AI_ENRICHSKILL_URL_DOCS_SIGNAL_MARKERS"))
 
 
 def skill_tokens(skill_name: str) -> list[str]:
-    normalized = ALIASES.get(skill_name.strip().lower(), skill_name.strip().lower())
-    return [token for token in re.findall(r"[a-z0-9]+", normalized) if len(token) > 1 and token not in GENERIC_TOKENS]
+    aliases = getEnvPairs("AI_ENRICHSKILL_URL_ALIASES")
+    normalized = aliases.get(skill_name.strip().lower(), skill_name.strip().lower())
+    generic_tokens = getEnvList("AI_ENRICHSKILL_URL_GENERIC_TOKENS")
+    return [token for token in re.findall(r"[a-z0-9]+", normalized) if len(token) > 1 and token not in generic_tokens]
 
 
 def _text_mentions(text: str, tokens: list[str]) -> bool:
@@ -119,13 +108,13 @@ def has_skill_evidence(headline: str, text: str, skill_name: str) -> bool:
 def looks_like_error_page(text: str) -> bool:
     """Catch soft-404s, bot challenges, interstitials and login walls that still answer 200."""
     compact = " ".join(unquote_plus(text).lower().split())
-    return any(marker in compact for marker in ERROR_PAGE_MARKERS)
+    return any(marker in compact for marker in getEnvList("AI_ENRICHSKILL_URL_ERROR_PAGE_MARKERS"))
 
 
 def url_tier(url: str) -> str:
     host = _host(url)
-    if _matches(host, VIDEO_HOSTS):
+    if _matches(host, getEnvList("AI_ENRICHSKILL_URL_VIDEO_HOSTS")):
         return VIDEO_TIER
-    if _matches(host, COURSE_HOSTS):
+    if _matches(host, getEnvList("AI_ENRICHSKILL_URL_COURSE_HOSTS")):
         return TUTORIAL_TIER
     return DOC_TIER

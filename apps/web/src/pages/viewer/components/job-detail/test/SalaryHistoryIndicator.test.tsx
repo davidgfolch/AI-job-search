@@ -34,46 +34,47 @@ describe('SalaryHistoryIndicator', () => {
         expect(container.querySelector('.info-row')).toBeNull();
     });
 
-    it('lists up to three distinct salaries and the company count', () => {
+    it('lists up to three distinct salaries', () => {
         mockUseHistory.mockReturnValue({
             data: [
-                { salary: 10, company_raw: 'Acme' },
-                { salary: 20, company_raw: 'Acme Inc' },
+                { salary: '10', company_raw: 'Acme' },
+                { salary: '20', company_raw: 'Acme Inc' },
             ],
             isLoading: false,
         });
         render(<SalaryHistoryIndicator job={job} />);
         expect(screen.getByText('10 | 20')).toBeInTheDocument();
-        expect(screen.getByText('(2 companies)')).toBeInTheDocument();
+        expect(screen.getByTitle('View company salary history')).toBeInTheDocument();
     });
 
-    it('collapses distinct salaries to one entry and omits the company count', () => {
+    it('collapses distinct salaries to one entry', () => {
         mockUseHistory.mockReturnValue({
             data: [
-                { salary: 10, company_raw: 'Acme' },
-                { salary: 10, company_raw: 'Acme' },
+                { salary: '10', company_raw: 'Acme' },
+                { salary: '10', company_raw: 'Acme' },
             ],
             isLoading: false,
         });
         render(<SalaryHistoryIndicator job={job} />);
         expect(screen.getByText('10')).toBeInTheDocument();
-        expect(screen.queryByText(/companies/)).not.toBeInTheDocument();
+        expect(screen.getByTitle('View company salary history')).toBeInTheDocument();
     });
 
     it('appends an ellipsis when there are more than three distinct salaries', () => {
         mockUseHistory.mockReturnValue({
-            data: [10, 20, 30, 40].map(salary => ({ salary, company_raw: 'Acme' })),
+            data: ['10', '20', '30', '40'].map(salary => ({ salary, company_raw: 'Acme' })),
             isLoading: false,
         });
         render(<SalaryHistoryIndicator job={job} />);
-        expect(screen.getByText(/^10 \| 20 \| 30\.\.\.$/)).toBeInTheDocument();
+        expect(screen.getByText('10 | 20 | 30...')).toBeInTheDocument();
+        expect(screen.getByTitle('View company salary history')).toBeInTheDocument();
     });
 
     it('opens and closes the modal from the history button', () => {
-        mockUseHistory.mockReturnValue({ data: [{ salary: 10, company_raw: 'Acme' }], isLoading: false });
+        mockUseHistory.mockReturnValue({ data: [{ salary: '10', company_raw: 'Acme' }], isLoading: false });
         render(<SalaryHistoryIndicator job={job} />);
         expect(screen.queryByTestId('salary-modal')).not.toBeInTheDocument();
-        fireEvent.click(screen.getByTitle('View full history'));
+        fireEvent.click(screen.getByTitle('View company salary history'));
         expect(screen.getByTestId('salary-modal')).toHaveAttribute('data-records', '1');
         fireEvent.click(screen.getByRole('button', { name: 'close-modal' }));
         expect(screen.queryByTestId('salary-modal')).not.toBeInTheDocument();

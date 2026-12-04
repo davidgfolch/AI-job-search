@@ -146,6 +146,9 @@ class IndeedScraplingNavigator(BaseNavigator):
         if badge:
             html = ("Modalidad de trabajo: " + badge + "\n\n" + (html or "")).strip()
         salary = _extract_text(self.current_page, CSS_SEL_JOB_SALARY)
+        # Pay lives in the structured summary, outside the description block, so it is prepended on top to keep it in the text.
+        if salary:
+            html = ("Salario: " + salary + "\n\n" + (html or "")).strip()
         url = self.get_current_job_url()
         if not title or not company:
             query = parse_qs(urlparse(url).query)

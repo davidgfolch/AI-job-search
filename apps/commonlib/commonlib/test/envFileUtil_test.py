@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 import pytest
 
-from commonlib.envFileUtil import getEnvFile
+from commonlib.envFileUtil import getEnvFile, getEnvInt, getEnvList, getEnvPairs
 
 
 @pytest.mark.parametrize("file_val, expected", [
@@ -48,3 +48,32 @@ def test_getEnvFile_local_wins_over_main_file():
         env_path.exists.return_value, local_path.exists.return_value, secrets_path.exists.return_value = True, True, True
         assert getEnvFile('KEY', 'default') == 'local'
         assert values.call_count == 3
+
+
+@pytest.mark.parametrize("raw, expected", [
+    ('one, two,, three ', ('one', 'two', 'three')),
+    ('', ()),
+    (None, ()),
+])
+def test_getEnvList(raw, expected):
+    values = {'KEY': raw} if raw is not None else {}
+    with patch('commonlib.envFileUtil.dotenv_values', return_value=values), patch.dict(os.environ, {}, clear=True):
+        assert getEnvList('KEY') == expected
+
+
+def test_getEnvPairs():
+    with patch('commonlib.envFileUtil.dotenv_values', return_value={'KEY': 'c++=cpp, node.js=nodejs, invalid'}), patch.dict(os.environ, {}, clear=True):
+        assert getEnvPairs('KEY') == {'c++': 'cpp', 'node.js': 'nodejs'}
+
+
+def test_getEnvInt():
+    with patch('commonlib.envFileUtil.dotenv_values', return_value={'KEY': '42'}), patch.dict(os.environ, {}, clear=True):
+        assert getEnvInt('KEY') == 42
+
+
+@pytest.mark.parametrize("raw", [None, '', '  '])
+def test_getEnvInt_requires_a_value(raw):
+    values = {'KEY': raw} if raw is not None else {}
+    with patch('commonlib.envFileUtil.dotenv_values', return_value=values), patch.dict(os.environ, {}, clear=True):
+        with pytest.raises(ValueError):
+            getEnvInt('KEY')

@@ -4,18 +4,12 @@ from urllib.parse import urlparse
 
 import requests
 
+from commonlib.envFileUtil import getEnvFile, getEnvInt
 from commonlib.observability import get_logger
 
 from ..domain.url_relevance import DOC_TIER, has_docs_signal, has_skill_evidence, is_generic_path, is_search_page, is_video_page, is_video_watch_url, looks_like_error_page, url_tier
 
 logger = get_logger("aiEnrichSkill.page_verifier")
-
-MAX_PAGE_BYTES = 200_000
-MAX_SIGNAL_CHARS = 20_000
-ERROR_SCAN_CHARS = 2_000
-MIN_CONTENT_CHARS = 100
-USER_AGENT = "Mozilla/5.0 (compatible; AiJobSearch/1.0)"
-OEMBED_URL = "https://www.youtube.com/oembed"
 
 
 class Page(NamedTuple):
@@ -79,10 +73,11 @@ class _PageParser(HTMLParser):
         return " ".join(self.title + self.headings + self.description)
 
 
-def fetch_page(url: str, timeout: int, max_bytes: int = MAX_PAGE_BYTES) -> Page:
+def fetch_page(url: str, timeout: int, max_bytes: int | None = None) -> Page:
     """GET a bounded amount of HTML so relevance is judged from content, not just a status code."""
+    max_bytes = max_bytes if max_bytes is not None else getEnvInt("AI_ENRICHSKILL_PAGE_MAX_BYTES")
     try:
-        response = requests.get(url, timeout=timeout, allow_redirects=True, stream=True, headers={"User-Agent": USER_AGENT})
+        response = requests.get(url, timeout=timeout, allow_redirects=True, stream=True, headers={"User-Agent": getEnvFile("AI_ENRICHSKILL_USER_AGENT")})
         try:
             if response.status_code >= 400:
                 return Page(response.status_code, "", "", response.url)
@@ -100,13 +95,13 @@ def fetch_page(url: str, timeout: int, max_bytes: int = MAX_PAGE_BYTES) -> Page:
         return Page(0, "", "", url)
     parser = _PageParser()
     parser.feed(text)
-    return Page(200, parser.headline, " ".join(parser.text)[:MAX_SIGNAL_CHARS], final_url)
+    return Page(200, parser.headline, " ".join(parser.text)[:getEnvInt("AI_ENRICHSKILL_PAGE_SIGNAL_CHARS")], final_url)
 
 
 def verify_video(url: str, skill_name: str, timeout: int) -> bool:
     """oEmbed 404s for dead videos/playlists and returns the real title for a live video."""
     try:
-        response = requests.get(OEMBED_URL, params={"url": url, "format": "json"}, timeout=timeout, headers={"User-Agent": USER_AGENT})
+        response = requests.get(getEnvFile("AI_ENRICHSKILL_OEMBED_URL"), params={"url": url, "format": "json"}, timeout=timeout, headers={"User-Agent": getEnvFile("AI_ENRICHSKILL_USER_AGENT")})
         try:
             if response.status_code >= 400:
                 return False
@@ -121,10 +116,10 @@ def verify_video(url: str, skill_name: str, timeout: int) -> bool:
 
 def verify_page(url: str, skill_name: str, timeout: int, fetch: FetchFn = fetch_page) -> bool:
     """Accept a page only when it is a real, substantive page about this exact skill."""
-    page = fetch(url, timeout, MAX_PAGE_BYTES)
-    if not 200 <= page.status < 300 or len(page.text) < MIN_CONTENT_CHARS:
+    page = fetch(url, timeout, getEnvInt("AI_ENRICHSKILL_PAGE_MAX_BYTES"))
+    if not 200 <= page.status < 300 or len(page.text) < getEnvInt("AI_ENRICHSKILL_PAGE_MIN_CONTENT_CHARS"):
         return False
-    if looks_like_error_page(f"{page.headline} {page.text[:ERROR_SCAN_CHARS]}"):
+    if looks_like_error_page(f"{page.headline} {page.text[:getEnvInt('AI_ENRICHSKILL_PAGE_ERROR_SCAN_CHARS')]}"):
         return False
     final_url = page.url or url
     if is_generic_path(final_url) or not urlparse(final_url).path.strip("/"):
