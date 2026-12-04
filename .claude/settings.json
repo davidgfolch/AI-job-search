@@ -32,6 +32,11 @@
           {
             "type": "command",
             "command": "python",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/env-keys.py"]
+          },
+          {
+            "type": "command",
+            "command": "python",
             "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/test-enforce.py"]
           }
         ]

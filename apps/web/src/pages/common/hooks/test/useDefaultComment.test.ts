@@ -31,7 +31,7 @@ describe('useDefaultComment', () => {
     it('should load default comment from settingsApi on mount', async () => {
         const mockStoredComment = '- custom applied text';
         vi.mocked(useEnvSettings).mockReturnValue({
-            data: { UI_APPLY_MODAL_DEFAULT_TEXT: mockStoredComment },
+            data: { WEB_UI_APPLY_MODAL_DEFAULT_TEXT: mockStoredComment },
             isLoading: false,
         } as unknown as ReturnType<typeof useEnvSettings>);
 
@@ -43,7 +43,7 @@ describe('useDefaultComment', () => {
 
     it('should save comment to settingsApi', async () => {
         vi.mocked(useEnvSettings).mockReturnValue({
-            data: { UI_APPLY_MODAL_DEFAULT_TEXT: '' },
+            data: { WEB_UI_APPLY_MODAL_DEFAULT_TEXT: '' },
             isLoading: false,
         } as unknown as ReturnType<typeof useEnvSettings>);
         vi.mocked(settingsApi.updateEnvSetting).mockResolvedValue(undefined as unknown as Record<string, string>);
@@ -55,7 +55,7 @@ describe('useDefaultComment', () => {
         const newComment = '- new custom comment';
         await result.current.saveComment(newComment);
 
-        expect(settingsApi.updateEnvSetting).toHaveBeenCalledWith('UI_APPLY_MODAL_DEFAULT_TEXT', newComment);
+        expect(settingsApi.updateEnvSetting).toHaveBeenCalledWith('WEB_UI_APPLY_MODAL_DEFAULT_TEXT', newComment);
         await waitFor(() => {
             expect(result.current.comment).toBe(newComment);
         });
@@ -63,7 +63,7 @@ describe('useDefaultComment', () => {
 
     it('should not save empty comment', async () => {
         vi.mocked(useEnvSettings).mockReturnValue({
-            data: { UI_APPLY_MODAL_DEFAULT_TEXT: '' },
+            data: { WEB_UI_APPLY_MODAL_DEFAULT_TEXT: '' },
             isLoading: false,
         } as unknown as ReturnType<typeof useEnvSettings>);
 

@@ -17,19 +17,19 @@ def get_hf_model() -> str:
 
 
 def get_openai_api_key() -> str | None:
-    return getEnvFile("OPENAI_API_KEY")
+    return getEnvFile("COMMONLIB_OPENAI_API_KEY")
 
 
 def get_openai_model() -> str:
-    return getEnv("OPENAI_MODEL", "gpt-4o-mini")
+    return getEnv("AI_FORM_OPENAI_MODEL", "gpt-4o-mini")
 
 
 def get_openrouter_api_key() -> str | None:
-    return getEnvFile("OPENROUTER_API_KEY")
+    return getEnvFile("COMMONLIB_OPENROUTER_API_KEY")
 
 
 def get_openrouter_model() -> str:
-    return getEnv("OPENROUTER_MODEL", "openrouter/free")
+    return getEnv("AI_FORM_OPENROUTER_MODEL", "openrouter/free")
 
 
 def get_module_model(provider: str) -> str:

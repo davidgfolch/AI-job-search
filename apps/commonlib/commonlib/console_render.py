@@ -20,7 +20,7 @@ implementation.
 The raw text never reaches the file. `split_console_text` runs before the JSONL writer,
 stores the ANSI-stripped text as `message` and hands the untouched text to the renderer
 under the private `RAW_CONSOLE_KEY`, which `commonlib.log_writer` drops. With
-`LOG_COLOR=False` the console text is stripped as well.
+`COMMONLIB_LOG_COLOR=False` the console text is stripped as well.
 
 `end=""` reproduces a `print(..., end="")` progress prefix, so a line the old console
 built from several records still reads the same while every part of it stays in the
@@ -70,17 +70,13 @@ _CONSOLE_RENDERER = structlog.dev.ConsoleRenderer(columns=[_DEFAULT_COLUMN, *_PR
 _JSON_RENDERER = structlog.processors.JSONRenderer()
 
 
-def _env(primary: str, legacy: str, default: str) -> str:
-    return getEnv(primary, None) or getEnv(legacy, None) or default
-
-
 def color_enabled() -> bool:
-    return getEnvBool("LOG_COLOR", getEnvBool("AI_ENRICH_LOG_COLOR", True))
+    return getEnvBool("COMMONLIB_LOG_COLOR", True)
 
 
 def console_mode() -> str:
     """Return the console mode in effect: `CONSOLE_RECORD` or `CONSOLE_MESSAGE`."""
-    return _console_mode or _env("LOG_CONSOLE_MODE", "AI_ENRICH_LOG_CONSOLE_MODE", DEFAULT_CONSOLE_MODE)
+    return _console_mode or getEnv("COMMONLIB_LOG_CONSOLE_MODE", None) or DEFAULT_CONSOLE_MODE
 
 
 def set_console_mode(mode: str | None) -> None:

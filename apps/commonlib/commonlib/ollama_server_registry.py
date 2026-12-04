@@ -23,7 +23,7 @@ _DEFAULT_LOCAL_HOSTS = ("localhost", "127.0.0.1", "host.docker.internal", "ollam
 
 def local_hosts() -> tuple[str, ...]:
     """Hosts that never count as LAN; read per call so Settings edits apply without a restart."""
-    return getEnvList("OLLAMA_LOCAL_HOSTS") or _DEFAULT_LOCAL_HOSTS
+    return getEnvList("COMMONLIB_OLLAMA_LOCAL_HOSTS") or _DEFAULT_LOCAL_HOSTS
 
 
 def get_last_ollama_server() -> dict:

@@ -23,7 +23,7 @@ TOO_LONG_CONTEXT_REASON = "too long context"
 
 def get_max_ai_input_chars() -> int:
     """Read per call so a .env edit applies without a restart."""
-    return int(getEnv("AI_ENRICH_INPUT_MAX_LEN", str(MAX_AI_INPUT_CHARS)))
+    return int(getEnv("COMMONLIB_AI_INPUT_MAX_LEN", str(MAX_AI_INPUT_CHARS)))
 
 
 def is_context_too_long(text: str) -> bool:

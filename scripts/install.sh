@@ -40,7 +40,7 @@ ollama_host_name() {
 # chain instead of guessing, so the models land on the host that will serve them.
 # An OLLAMA_HOST already set in the shell is offered as the primary candidate.
 ollama_resolve_url() {
-    (cd apps/commonlib && LOG_LEVEL=50 poetry run python - <<'PY' 2>/dev/null | sed -n 's/^OLLAMA_URL=//p' | tail -n 1
+    (cd apps/commonlib && COMMONLIB_LOG_LEVEL=50 poetry run python - <<'PY' 2>/dev/null | sed -n 's/^OLLAMA_URL=//p' | tail -n 1
 import os
 from commonlib.ollama_client import resolve_ollama_url
 from commonlib.ollama_config import get_configured_ollama_url

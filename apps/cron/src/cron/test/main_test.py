@@ -14,7 +14,7 @@ class _StopLoop(Exception):
 
 @pytest.fixture
 def log_dir(tmp_path, monkeypatch):
-    monkeypatch.setenv("LOG_DIR", str(tmp_path))
+    monkeypatch.setenv("COMMONLIB_LOG_DIR", str(tmp_path))
     return tmp_path
 
 

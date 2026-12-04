@@ -51,17 +51,17 @@ describe('backendSettings', () => {
   });
 
   it('reads the environment overrides', () => {
-    const settings = backendSettings({ BACKEND_PORT: '9000', BACKEND_WAIT_TIMEOUT_SECONDS: '5', BACKEND_CHECK_INTERVAL_SECONDS: '2', BACKEND_MAX_RETRIES: '7' });
+    const settings = backendSettings({ COMMONLIB_BACKEND_PORT: '9000', WEB_BACKEND_WAIT_TIMEOUT_SECONDS: '5', WEB_BACKEND_CHECK_INTERVAL_SECONDS: '2', WEB_BACKEND_MAX_RETRIES: '7' });
     expect(settings).toEqual({ port: 9000, waitTimeoutMs: 5000, checkIntervalMs: 2000, maxRetries: 7 });
   });
 
   it('ignores invalid values', () => {
-    const settings = backendSettings({ BACKEND_PORT: 'abc', BACKEND_MAX_RETRIES: '-1', BACKEND_CHECK_INTERVAL_SECONDS: 'x' });
+    const settings = backendSettings({ COMMONLIB_BACKEND_PORT: 'abc', WEB_BACKEND_MAX_RETRIES: '-1', WEB_BACKEND_CHECK_INTERVAL_SECONDS: 'x' });
     expect(settings).toEqual({ port: 8000, waitTimeoutMs: 120000, checkIntervalMs: 10000, maxRetries: 3 });
   });
 
   it('allows disabling the startup wait', () => {
-    expect(backendSettings({ BACKEND_WAIT_TIMEOUT_SECONDS: '0' }).waitTimeoutMs).toBe(0);
+    expect(backendSettings({ WEB_BACKEND_WAIT_TIMEOUT_SECONDS: '0' }).waitTimeoutMs).toBe(0);
   });
 });
 
@@ -74,8 +74,8 @@ describe('backendUrlCandidates', () => {
     expect(backendUrlCandidates(false)).toEqual(['http://localhost:8000', 'http://host.docker.internal:8000', 'http://backend:8000']);
   });
 
-  it('honours an explicit BACKEND_URL', () => {
-    expect(backendUrlCandidates(true, { BACKEND_URL: 'http://my-backend:9999' })).toEqual(['http://my-backend:9999']);
+  it('honours an explicit COMMONLIB_BACKEND_URL', () => {
+    expect(backendUrlCandidates(true, { COMMONLIB_BACKEND_URL: 'http://my-backend:9999' })).toEqual(['http://my-backend:9999']);
   });
 
   it('honours the configured port', () => {
@@ -85,11 +85,11 @@ describe('backendUrlCandidates', () => {
 
 describe('lanScanEnabled', () => {
   it.each(['True', 'true', '1', 'yes'])('is enabled for %s', (value) => {
-    expect(lanScanEnabled({ BACKEND_DISCOVERY: value })).toBe(true);
+    expect(lanScanEnabled({ COMMONLIB_BACKEND_DISCOVERY: value })).toBe(true);
   });
 
   it.each([undefined, 'False', 'false', '0', 'no'])('is disabled for %s', (value) => {
-    expect(lanScanEnabled({ BACKEND_DISCOVERY: value })).toBe(false);
+    expect(lanScanEnabled({ COMMONLIB_BACKEND_DISCOVERY: value })).toBe(false);
   });
 });
 

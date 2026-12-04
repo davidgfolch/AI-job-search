@@ -30,14 +30,14 @@ def _start_holder(priority):
 
 
 def test_activity_dir_defaults_next_to_the_metrics_file(monkeypatch, tmp_path):
-    monkeypatch.delenv("AI_ENRICH_OLLAMA_ACTIVITY_DIR", raising=False)
-    monkeypatch.setenv("AI_ENRICH_METRICS_FILE", str(tmp_path / "metrics" / "enrichment_metrics.json"))
+    monkeypatch.delenv("COMMONLIB_OLLAMA_ACTIVITY_DIR", raising=False)
+    monkeypatch.setenv("COMMONLIB_METRICS_FILE", str(tmp_path / "metrics" / "enrichment_metrics.json"))
     assert activity_dir() == tmp_path / "metrics" / "ollama_activity"
 
 
 def test_activity_dir_honours_the_override(monkeypatch, tmp_path):
     target = tmp_path / "custom"
-    monkeypatch.setenv("AI_ENRICH_OLLAMA_ACTIVITY_DIR", str(target))
+    monkeypatch.setenv("COMMONLIB_OLLAMA_ACTIVITY_DIR", str(target))
     assert activity_dir() == target
 
 

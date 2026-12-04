@@ -2,7 +2,7 @@ import net from 'net';
 import http from 'http';
 import fs from 'fs';
 
-export const BACKEND_PORT = 8000;
+export const COMMONLIB_BACKEND_PORT = 8000;
 export const DEFAULT_WAIT_TIMEOUT_SECONDS = 120;
 export const DEFAULT_CHECK_INTERVAL_SECONDS = 10;
 export const DEFAULT_MAX_RETRIES = 3;
@@ -32,10 +32,10 @@ function toInt(value: string | undefined, fallback: number, min = 1): number {
 
 export function backendSettings(env: BackendEnv = {}): BackendSettings {
   return {
-    port: toInt(env.BACKEND_PORT, BACKEND_PORT),
-    waitTimeoutMs: toInt(env.BACKEND_WAIT_TIMEOUT_SECONDS, DEFAULT_WAIT_TIMEOUT_SECONDS, 0) * 1000,
-    checkIntervalMs: toInt(env.BACKEND_CHECK_INTERVAL_SECONDS, DEFAULT_CHECK_INTERVAL_SECONDS) * 1000,
-    maxRetries: toInt(env.BACKEND_MAX_RETRIES, DEFAULT_MAX_RETRIES),
+    port: toInt(env.COMMONLIB_BACKEND_PORT, COMMONLIB_BACKEND_PORT),
+    waitTimeoutMs: toInt(env.WEB_BACKEND_WAIT_TIMEOUT_SECONDS, DEFAULT_WAIT_TIMEOUT_SECONDS, 0) * 1000,
+    checkIntervalMs: toInt(env.WEB_BACKEND_CHECK_INTERVAL_SECONDS, DEFAULT_CHECK_INTERVAL_SECONDS) * 1000,
+    maxRetries: toInt(env.WEB_BACKEND_MAX_RETRIES, DEFAULT_MAX_RETRIES),
   };
 }
 
@@ -48,8 +48,8 @@ export function isDockerEnvironment(): boolean {
  * Ordered candidates for the backend API, covering every web/backend topology:
  * web in Docker or on the host, backend in Docker or on the host.
  */
-export function backendUrlCandidates(isDocker: boolean, env: BackendEnv = {}, port = BACKEND_PORT): string[] {
-  const configured = env.BACKEND_URL?.trim();
+export function backendUrlCandidates(isDocker: boolean, env: BackendEnv = {}, port = COMMONLIB_BACKEND_PORT): string[] {
+  const configured = env.COMMONLIB_BACKEND_URL?.trim();
   if (configured) return [configured];
   const dockerUrl = `http://backend:${port}`;
   const hostUrl = `http://host.docker.internal:${port}`;
@@ -59,7 +59,7 @@ export function backendUrlCandidates(isDocker: boolean, env: BackendEnv = {}, po
 
 /** The LAN scan is the last resort, used when no direct candidate answers. */
 export function lanScanEnabled(env: BackendEnv = {}): boolean {
-  const value = (env.BACKEND_DISCOVERY ?? '').trim().toLowerCase();
+  const value = (env.COMMONLIB_BACKEND_DISCOVERY ?? '').trim().toLowerCase();
   return value === 'true' || value === '1' || value === 'yes';
 }
 
@@ -128,7 +128,7 @@ export function probeBackend(url: string): Promise<boolean> {
 }
 
 /** Returns the LAN hosts that answer on the backend port. */
-export async function scanLanForBackend(port = BACKEND_PORT, log: (message: string) => void = console.log): Promise<string[]> {
+export async function scanLanForBackend(port = COMMONLIB_BACKEND_PORT, log: (message: string) => void = console.log): Promise<string[]> {
   const subnets = detectLocalSubnets();
   log(`[backendDiscovery] Scanning subnets: ${subnets.join(', ')}`);
   const hosts = subnets.flatMap(cidrToHosts);

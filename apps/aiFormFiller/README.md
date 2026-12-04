@@ -105,7 +105,7 @@ The panel is tab-specific: it opens only on tabs where you used "Answer with AI"
 
 ## AI Providers
 
-Configure via `.env` or the web **Settings → LLM Providers → aiFormFiller** selector, which writes `AI_FORM_PROVIDER` immediately and applies to the next request. API keys are editable in that section too: `OPENAI_API_KEY` and `OPENROUTER_MODEL` sit with aiFormFiller, while the shared cloud keys sit beside all three selectors. Changes apply to the next request without a restart. Besides `local`, `openai` and `openrouter`, the selector supports `gemini`, `groq`, `cerebras` and `hf-inference`; see [LLM providers](../../READMEs/LLM_PROVIDERS.md).
+Configure via `.env` or the web **Settings → LLM Providers → aiFormFiller** selector, which writes `AI_FORM_PROVIDER` immediately and applies to the next request. API keys are editable in that section too: `COMMONLIB_OPENAI_API_KEY` and `AI_FORM_OPENROUTER_MODEL` sit with aiFormFiller, while the shared cloud keys sit beside all three selectors. Changes apply to the next request without a restart. Besides `local`, `openai` and `openrouter`, the selector supports `gemini`, `groq`, `cerebras` and `hf-inference`; see [LLM providers](../../READMEs/LLM_PROVIDERS.md).
 
 The side panel **Provider** dropdown overrides the backend default for that browser profile; **Auto (backend)** follows `AI_FORM_PROVIDER`. The selection is stored locally in the browser and applies to answer, batch and follow-up requests.
 
@@ -113,10 +113,10 @@ The side panel **Provider** dropdown overrides the backend default for that brow
 |----------|---------|-------------|
 | `AI_FORM_PROVIDER` | `local` | `local`, `openai`, `openrouter`, `gemini`, `groq`, `cerebras`, `hf-inference` |
 | `AI_FORM_HF_MODEL` | `Qwen/Qwen2.5-1.5B-Instruct` | Local HuggingFace model |
-| `OPENAI_API_KEY` | — | OpenAI API key |
-| `OPENAI_MODEL` | `gpt-4o-mini` | OpenAI model name |
-| `OPENROUTER_API_KEY` | — | OpenRouter API key |
-| `OPENROUTER_MODEL` | `openrouter/free` | OpenRouter model (e.g. `nvidia/nemotron-3.5-lightning:free`) |
+| `COMMONLIB_OPENAI_API_KEY` | — | OpenAI API key |
+| `AI_FORM_OPENAI_MODEL` | `gpt-4o-mini` | OpenAI model name |
+| `COMMONLIB_OPENROUTER_API_KEY` | — | OpenRouter API key |
+| `AI_FORM_OPENROUTER_MODEL` | `openrouter/free` | OpenRouter model (e.g. `nvidia/nemotron-3.5-lightning:free`) |
 | `AI_FORM_PORT` | `8080` | Backend port |
 | `AI_FORM_TIMEOUT` | `30` | API timeout in seconds |
 | `AI_FORM_TEMPERATURE` | `0.1` | LLM temperature (lower = more deterministic) |
@@ -127,12 +127,12 @@ The side panel **Provider** dropdown overrides the backend default for that brow
 ### Provider selection logic
 
 - `local` — Uses HuggingFace transformers with the model from `AI_FORM_HF_MODEL`. Works offline, no API key needed.
-- `openai` — Uses OpenAI API. Requires `OPENAI_API_KEY`.
-- `openrouter` — Uses OpenRouter API. Requires `OPENROUTER_API_KEY`. Supports many models (Claude, Gemini, GPT, etc.).
+- `openai` — Uses OpenAI API. Requires `COMMONLIB_OPENAI_API_KEY`.
+- `openrouter` — Uses OpenRouter API. Requires `COMMONLIB_OPENROUTER_API_KEY`. Supports many models (Claude, Gemini, GPT, etc.).
 - `gemini`, `groq`, `cerebras`, `hf-inference` — OpenAI-compatible cloud providers; each needs its own key and optional `<PROVIDER>_MODEL` from [LLM providers](../../READMEs/LLM_PROVIDERS.md).
 - `auto` — Side-panel option that follows the backend default; no fallback chain.
 
-For low-latency inference without a local model, set `AI_FORM_PROVIDER=openrouter` and `OPENROUTER_MODEL=<model>:free` (e.g. `nvidia/nemotron-3.5-lightning:free`); reasoning is disabled automatically for `:free` models so the response is a plain answer. Free providers may rate-limit requests.
+For low-latency inference without a local model, set `AI_FORM_PROVIDER=openrouter` and `AI_FORM_OPENROUTER_MODEL=<model>:free` (e.g. `nvidia/nemotron-3.5-lightning:free`); reasoning is disabled automatically for `:free` models so the response is a plain answer. Free providers may rate-limit requests.
 
 ## API Endpoints
 

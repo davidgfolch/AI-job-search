@@ -33,7 +33,7 @@ def log_records(tmp_path, monkeypatch):
     """
     from commonlib.observability import log_file_path
 
-    monkeypatch.setenv("LOG_DIR", str(tmp_path))
+    monkeypatch.setenv("COMMONLIB_LOG_DIR", str(tmp_path))
     path = Path(log_file_path())
 
     def read(event=None, level=None, module=None):

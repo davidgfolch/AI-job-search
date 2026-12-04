@@ -1,7 +1,7 @@
 import { renderHook, act, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { useJobShortcuts } from '../useJobShortcuts';
-import { UI_SHORTCUTS_STORAGE_KEY } from '../../shortcutsConfig';
+import { WEB_UI_SHORTCUTS_STORAGE_KEY } from '../../shortcutsConfig';
 
 const mockUseEnvSettings = vi.fn();
 vi.mock('../../../common/hooks/useEnvSettings', () => ({
@@ -28,7 +28,7 @@ describe('useJobShortcuts', () => {
     });
 
     it('uses env-defined ctrl combos', () => {
-        mockUseEnvSettings.mockReturnValue({ data: { UI_SHORTCUTS_IGNORE: 'ctrl+i' } });
+        mockUseEnvSettings.mockReturnValue({ data: { WEB_UI_SHORTCUTS_IGNORE: 'ctrl+i' } });
         render();
         fireEvent.keyDown(window, { key: 'i', ctrlKey: true });
         expect(onAction).toHaveBeenCalledWith('ignore');
@@ -91,13 +91,13 @@ describe('useJobShortcuts', () => {
     it('persists the toggle in localStorage', () => {
         const { result } = render();
         act(() => result.current.toggleEnabled());
-        expect(localStorage.getItem(UI_SHORTCUTS_STORAGE_KEY)).toBe('false');
+        expect(localStorage.getItem(WEB_UI_SHORTCUTS_STORAGE_KEY)).toBe('false');
         act(() => result.current.toggleEnabled());
-        expect(localStorage.getItem(UI_SHORTCUTS_STORAGE_KEY)).toBe('true');
+        expect(localStorage.getItem(WEB_UI_SHORTCUTS_STORAGE_KEY)).toBe('true');
     });
 
     it('initializes disabled from localStorage', () => {
-        localStorage.setItem(UI_SHORTCUTS_STORAGE_KEY, 'false');
+        localStorage.setItem(WEB_UI_SHORTCUTS_STORAGE_KEY, 'false');
         const { result } = render();
         expect(result.current.enabled).toBe(false);
         fireEvent.keyDown(window, { key: 'i', altKey: true });
@@ -141,8 +141,8 @@ describe('useJobShortcuts', () => {
         expect(onPinnedConfigShortcut).not.toHaveBeenCalled();
     });
 
-    it('respects env UI_SHORTCUTS_ENABLED default when nothing stored', () => {
-        mockUseEnvSettings.mockReturnValue({ data: { UI_SHORTCUTS_ENABLED: 'false' } });
+    it('respects env WEB_UI_SHORTCUTS_ENABLED default when nothing stored', () => {
+        mockUseEnvSettings.mockReturnValue({ data: { WEB_UI_SHORTCUTS_ENABLED: 'false' } });
         const { result } = render();
         expect(result.current.enabled).toBe(false);
         fireEvent.keyDown(window, { key: 'i', altKey: true });
@@ -150,7 +150,7 @@ describe('useJobShortcuts', () => {
     });
 
     it('returns resolved shortcuts from env settings', () => {
-        mockUseEnvSettings.mockReturnValue({ data: { UI_SHORTCUTS_APPLY: 'ctrl+a' } });
+        mockUseEnvSettings.mockReturnValue({ data: { WEB_UI_SHORTCUTS_APPLY: 'ctrl+a' } });
         const { result } = render();
         expect(result.current.shortcuts.apply).toEqual({ ctrl: true, alt: false, key: 'a', display: 'Ctrl+A' });
         expect(result.current.shortcuts.ignore.display).toBe('Alt+I');

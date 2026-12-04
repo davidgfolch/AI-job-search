@@ -6,11 +6,11 @@ Put every key in `.env.secrets` (template: [`scripts/.env.secrets.example`](../s
 
 | Provider | Selector value | Base URL | Key | Default model |
 |---|---|---|---|---|
-| OpenRouter | `openrouter` | `https://openrouter.ai/api/v1` | `OPENROUTER_API_KEY` | `openrouter/free` (fallback `nex-agi/nex-n2.5-pro:free`) |
-| Google Gemini | `gemini` | `https://generativelanguage.googleapis.com/v1beta/openai` | `GEMINI_API_KEY` | `gemini-2.5-flash-lite` |
-| Groq | `groq` | `https://api.groq.com/openai/v1` | `GROQ_API_KEY` | `openai/gpt-oss-20b` |
-| Cerebras | `cerebras` | `https://api.cerebras.ai/v1` | `CEREBRAS_API_KEY` | `llama-3.3-70b` |
-| HuggingFace Inference | `hf-inference` | `https://router.huggingface.co/v1` | `HF_TOKEN` | `Qwen/Qwen2.5-1.5B-Instruct` |
+| OpenRouter | `openrouter` | `https://openrouter.ai/api/v1` | `COMMONLIB_OPENROUTER_API_KEY` | `openrouter/free` (fallback `nex-agi/nex-n2.5-pro:free`) |
+| Google Gemini | `gemini` | `https://generativelanguage.googleapis.com/v1beta/openai` | `COMMONLIB_GEMINI_API_KEY` | `gemini-2.5-flash-lite` |
+| Groq | `groq` | `https://api.groq.com/openai/v1` | `COMMONLIB_GROQ_API_KEY` | `openai/gpt-oss-20b` |
+| Cerebras | `cerebras` | `https://api.cerebras.ai/v1` | `COMMONLIB_CEREBRAS_API_KEY` | `llama-3.3-70b` |
+| HuggingFace Inference | `hf-inference` | `https://router.huggingface.co/v1` | `COMMONLIB_HF_TOKEN` | `Qwen/Qwen2.5-1.5B-Instruct` |
 
 Local values are `ollama` (aiEnrich/aiEnrichSkill), `huggingface` (aiEnrichSkill) and `local` (aiFormFiller). These do not need a cloud key.
 
@@ -24,7 +24,7 @@ Local values are `ollama` (aiEnrich/aiEnrichSkill), `huggingface` (aiEnrichSkill
 
 ## Model selection
 
-**Settings → LLM Providers** has one provider selector and one model selector per worker. The model lists are fetched live from each provider's `/models` endpoint (Ollama uses its local `/api/tags`); free models are listed first and a search box filters the options. Lists are cached for `LLM_MODELS_CACHE_TTL_SECONDS` (default 7 days) and the ↻ button forces a reload. When the provider cannot be reached, a small suggested list is shown instead. Each API key field links to where the key can be created.
+**Settings → LLM Providers** has one provider selector and one model selector per worker. The model lists are fetched live from each provider's `/models` endpoint (Ollama uses its local `/api/tags`); free models are listed first and a search box filters the options. Lists are cached for `BACKEND_LLM_MODELS_CACHE_TTL_SECONDS` (default 7 days) and the ↻ button forces a reload. When the provider cannot be reached, a small suggested list is shown instead. Each API key field links to where the key can be created.
 
 Cloud model overrides are **per worker** (`AI_ENRICH_<PROVIDER>_MODEL`, `AI_ENRICHSKILL_<PROVIDER>_MODEL`, `AI_FORM_<PROVIDER>_MODEL`), so the same provider can use a different model in each module. Workers read them every cycle, so Settings edits apply without a restart. Provider `<PROVIDER>_BASE_URL` overrides still apply to cloud endpoints. Local models keep their existing keys (`AI_ENRICH_OLLAMA_MODEL`, `AI_ENRICHSKILL_OLLAMA_MODEL`, `AI_ENRICHSKILL_HF_MODEL_ID`, `AI_FORM_HF_MODEL`); aiEnrich also honors `AI_ENRICH_OPENROUTER_BASE_URL` and `AI_ENRICH_OPENROUTER_FALLBACK_MODEL`.
 

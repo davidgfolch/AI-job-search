@@ -39,10 +39,10 @@ _local = threading.local()
 
 
 def activity_dir() -> Path:
-    configured = getEnv("AI_ENRICH_OLLAMA_ACTIVITY_DIR", "")
+    configured = getEnv("COMMONLIB_OLLAMA_ACTIVITY_DIR", "")
     if configured.strip():
         return Path(configured)
-    metrics_file = getEnv("AI_ENRICH_METRICS_FILE", os.path.join("data", "metrics", "enrichment_metrics.json"))
+    metrics_file = getEnv("COMMONLIB_METRICS_FILE", os.path.join("data", "metrics", "enrichment_metrics.json"))
     return Path(metrics_file).parent / "ollama_activity"
 
 

@@ -19,7 +19,7 @@ def run():
 
     wait_for_db(log=logger)
     provider = get_mongo_provider(
-        resolve_mongo_uri(config.MONGO_READ_URI), resolve_mongo_uri(config.MONGO_WRITE_URI), config.MONGO_DATABASE
+        resolve_mongo_uri(config.COMMONLIB_MONGO_READ_URI), resolve_mongo_uri(config.COMMONLIB_MONGO_WRITE_URI), config.COMMONLIB_MONGO_DATABASE
     )
 
     cron_state = CronStateRepository(provider)

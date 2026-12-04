@@ -114,10 +114,10 @@ class TestApiRoutes(unittest.TestCase):
     @patch("aiFormFiller.api.routes.logger")
     @patch("aiFormFiller.api.routes._service")
     def test_answer_logs_rejected_provider(self, mock_service, mock_logger):
-        mock_service.answer.side_effect = ValueError("OPENAI_API_KEY not configured")
+        mock_service.answer.side_effect = ValueError("COMMONLIB_OPENAI_API_KEY not configured")
         response = self.client.post("/api/answer", json={"question": "Q?", "provider": "openai"})
         self.assertEqual(response.status_code, 400)
-        mock_logger.warning.assert_called_once_with("provider.rejected", endpoint="answer", provider="openai", error="OPENAI_API_KEY not configured")
+        mock_logger.warning.assert_called_once_with("provider.rejected", endpoint="answer", provider="openai", error="COMMONLIB_OPENAI_API_KEY not configured")
 
     @patch("aiFormFiller.api.routes.logger")
     @patch("aiFormFiller.api.routes._service")

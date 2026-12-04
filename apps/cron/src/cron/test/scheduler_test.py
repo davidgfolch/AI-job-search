@@ -134,7 +134,7 @@ def _log_events():
 
 
 def test_scheduler_logs_error_level_event_with_traceback_on_failure(tmp_path, monkeypatch):
-    monkeypatch.setenv("LOG_DIR", str(tmp_path))
+    monkeypatch.setenv("COMMONLIB_LOG_DIR", str(tmp_path))
     cron_state = MagicMock()
     cron_state.get_state.return_value = None
     job = _MockJob(name="fail_job")
@@ -153,7 +153,7 @@ def test_scheduler_logs_error_level_event_with_traceback_on_failure(tmp_path, mo
     assert failed["module"] == "cron.scheduler"
 
 def test_scheduler_logs_lifecycle_events_for_successful_job(tmp_path, monkeypatch):
-    monkeypatch.setenv("LOG_DIR", str(tmp_path))
+    monkeypatch.setenv("COMMONLIB_LOG_DIR", str(tmp_path))
     cron_state = MagicMock()
     cron_state.get_state.return_value = None
     sut = Scheduler(cron_state, [_MockJob(name="ok_job")])

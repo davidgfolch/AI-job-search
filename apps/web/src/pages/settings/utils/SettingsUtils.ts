@@ -13,11 +13,11 @@ export const groupSettingsByKey = (envSettings: Record<string, string>) => {
         
         if (k.startsWith('SCRAPPER_')) {
             group = 'Scrapper';
-        } else if (k === 'GLOBAL_TZ' || k.startsWith('GMAIL_')) {
+        } else if (k.startsWith('COMMONLIB_')) {
             group = 'System & Base';
         } else if (/^(AI|CLEAN|WHERE|SALARY|SKILL)/.test(k)) {
             group = 'AI Enrichment';
-        } else if (/^(APPLY|GROSS|VITE|UI_)/.test(k)) {
+        } else if (/^(VITE|WEB_UI_)/.test(k)) {
             group = 'UI Frontend';
         }
 

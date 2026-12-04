@@ -25,7 +25,7 @@ This package provides utility modules for:
 `environmentUtil.py` loads configuration from two dotenv files at the repo root: `.env` (non-sensitive settings) and `.env.secrets` (credentials). The files are re-read when they change.
 
 Values already present in the **process environment** (Docker Compose `environment:`, shell exports, systemd units) outrank the
-dotenv files, so an edited `.env` can never clobber an injected key such as `COMMONLIB_DB_HOST` or `MONGO_URI`.
+dotenv files, so an edited `.env` can never clobber an injected key such as `COMMONLIB_DB_HOST` or `COMMONLIB_MONGO_URI`.
 
 The Settings UI feed merges `scripts/.env.secrets.example` defaults with the actual files, where `.env` wins over `.env.secrets` and both win over the example.
 
@@ -66,7 +66,7 @@ MySQL, MongoDB and Ollama share a discovery cache, so containers starting togeth
 - `COMMONLIB_DISCOVERY_MAX_HOSTS` — cap hosts per scan (default 0 = no cap).
 - `COMMONLIB_DISCOVERY_LOCK_SECONDS` / `COMMONLIB_DISCOVERY_LOCK_STALE_SECONDS` — cross-process scan lock timeout and stale takeover.
 
-MongoDB uses `MONGO_URI` and the backend uses `BACKEND_URL` / `BACKEND_PORT` / `BACKEND_DISCOVERY`; Ollama's chain and knobs are
+MongoDB uses `COMMONLIB_MONGO_URI` and the backend uses `COMMONLIB_BACKEND_URL` / `COMMONLIB_BACKEND_PORT` / `COMMONLIB_BACKEND_DISCOVERY`; Ollama's chain and knobs are
 documented in [Distributed execution](../../READMEs/DISTRIBUTED_EXECUTION.md#ollama-host-container-or-another-lan-machine).
 Remote scrapper log shipping reuses the backend discovery — see [Scrapper logs on a remote backend](../../READMEs/DISTRIBUTED_EXECUTION.md#scrapper-logs-on-a-remote-backend).
 
@@ -80,7 +80,7 @@ selection is shared with the backend, so every enrichment cycle uses the same fi
 
 The shared implementation, event/level/console conventions, `LOG_*` variables and output layout are documented once in
 [Structured Logging](../../READMEs/README_DEVELOPMENT.md#structured-logging); runtime metrics are in [Metrics](../../READMEs/README_METRICS.md).
-The metrics snapshot file is set with `AI_ENRICH_METRICS_FILE`.
+The metrics snapshot file is set with `COMMONLIB_METRICS_FILE`.
 
 ```python
 from commonlib.observability import get_logger

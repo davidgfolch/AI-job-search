@@ -163,7 +163,7 @@ def test_remove_url_parameter(url, param, expected_not_in, expected_in):
 
 class TestValidateMarkdownTooLong:
     def test_warns_over_cap_but_still_inserts(self, monkeypatch):
-        monkeypatch.setenv("AI_ENRICH_INPUT_MAX_LEN", "10")
+        monkeypatch.setenv("COMMONLIB_AI_INPUT_MAX_LEN", "10")
         with captured_records(baseScrapper, "scrapper.baseScrapper") as records:
             assert validate('Title', 'http://url.com', 'Company', 'x' * 11, False) is True
         warning = [r for r in records if r["event"] == "job.markdown_too_long"]
@@ -174,7 +174,7 @@ class TestValidateMarkdownTooLong:
         assert warning[0]["limit"] == 10
 
     def test_silent_at_or_under_cap(self, monkeypatch):
-        monkeypatch.setenv("AI_ENRICH_INPUT_MAX_LEN", "10")
+        monkeypatch.setenv("COMMONLIB_AI_INPUT_MAX_LEN", "10")
         with captured_records(baseScrapper, "scrapper.baseScrapper") as records:
             assert validate('Title', 'http://url.com', 'Company', 'x' * 10, False) is True
         assert [r for r in records if r["event"] == "job.markdown_too_long"] == []

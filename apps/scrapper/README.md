@@ -58,8 +58,8 @@ See `.env` and `scripts/.env.secrets.example`.
 - `SCRAPPER_JOBS_SEARCH`: Comma-separated job search terms.
 - `SCRAPPER_USE_UNDETECTED_CHROMEDRIVER=true`: Enable undetected ChromeDriver (recommended for Infojobs/Glassdoor).
 - `SCRAPPER_INDEED_EMAIL`: Indeed/Glassdoor login email.
-- `GMAIL_EMAIL`: Gmail address for 2FA verification (required for Indeed and Glassdoor OTP).
-- `GMAIL_APP_PASSWORD`: 16-digit Gmail app password (required for Indeed and Glassdoor OTP).
+- `SCRAPPER_GMAIL_EMAIL`: Gmail address for 2FA verification (required for Indeed and Glassdoor OTP).
+- `SCRAPPER_GMAIL_APP_PASSWORD`: 16-digit Gmail app password (required for Indeed and Glassdoor OTP).
 - `SCRAPPER_INDEED_SCRAPLING=true`: Use the Cloudflare-bypassing Scrapling implementation for Indeed.
 - `SCRAPPER_INDEED_PROXIES`: Comma-separated proxy list (e.g., `http://username:pass@ip:port,http://...`).
 - `SCRAPPER_LINKEDIN_QUERY_MODE`: `keywords` (default) uses plain search terms; `ai` uses a natural-language remote query (higher remote precision, lower recall).
@@ -91,8 +91,8 @@ Remote scrappers send the same records to the backend; see [Distributed executio
 
 3. **Set Environment Variables**:
    ```bash
-   GMAIL_EMAIL=your-gmail@gmail.com
-   GMAIL_APP_PASSWORD=your-16-digit-app-password
+   SCRAPPER_GMAIL_EMAIL=your-gmail@gmail.com
+   SCRAPPER_GMAIL_APP_PASSWORD=your-16-digit-app-password
    SCRAPPER_INDEED_EMAIL=your-indeed-email@example.com  
    ```
 

@@ -23,7 +23,7 @@ def get_provider_models(provider: str, refresh: bool = False) -> dict:
         return _empty_models(provider)
     base = (get_configured_ollama_url() or "ollama") if provider == "ollama" else get_base_url(provider)
     cache_key = f"{provider}:{base}"
-    ttl = int(getEnv("LLM_MODELS_CACHE_TTL_SECONDS", "604800"))
+    ttl = int(getEnv("BACKEND_LLM_MODELS_CACHE_TTL_SECONDS", "604800"))
     cached = _models_cache.get(cache_key)
     if cached and not refresh and time.time() - cached[0] < ttl:
         return {**cached[1], "cached": True}

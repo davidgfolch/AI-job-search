@@ -49,18 +49,18 @@ class TestTimeFunctions:
 
 
 class TestGetTz:
-    @patch.dict("os.environ", {"GLOBAL_TZ": "Europe/Madrid"})
+    @patch.dict("os.environ", {"COMMONLIB_TZ": "Europe/Madrid"})
     def test_get_tz_valid(self):
         tz = get_tz()
         assert tz is not None
         assert str(tz) == "Europe/Madrid"
 
-    @patch.dict("os.environ", {"GLOBAL_TZ": ""})
+    @patch.dict("os.environ", {"COMMONLIB_TZ": ""})
     def test_get_tz_empty(self):
         tz = get_tz()
         assert tz is None
 
-    @patch.dict("os.environ", {"GLOBAL_TZ": "Invalid/Zone"})
+    @patch.dict("os.environ", {"COMMONLIB_TZ": "Invalid/Zone"})
     def test_get_tz_invalid(self):
         tz = get_tz()
         assert tz is None
@@ -68,7 +68,7 @@ class TestGetTz:
     @patch.dict("os.environ", {}, clear=False)
     def test_get_tz_not_set(self):
         import os
-        os.environ.pop("GLOBAL_TZ", None)
+        os.environ.pop("COMMONLIB_TZ", None)
         tz = get_tz()
         assert tz is None
 

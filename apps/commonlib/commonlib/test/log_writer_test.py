@@ -11,8 +11,7 @@ from commonlib.log_writer import append_jsonl, file_backup_count, file_max_bytes
 
 @pytest.fixture
 def log_dir(tmp_path, monkeypatch):
-    monkeypatch.setenv("LOG_DIR", str(tmp_path))
-    monkeypatch.delenv("AI_ENRICH_LOG_DIR", raising=False)
+    monkeypatch.setenv("COMMONLIB_LOG_DIR", str(tmp_path))
     # structlog must be configured first for capture_logs to see the failure warning.
     observability.configure_logging()
     yield tmp_path
@@ -31,33 +30,23 @@ def _events(path):
 
 class TestEnvironmentResolution:
     def test_default_log_dir(self, log_dir, monkeypatch):
-        monkeypatch.delenv("LOG_DIR", raising=False)
+        monkeypatch.delenv("COMMONLIB_LOG_DIR", raising=False)
         assert get_log_dir() == log_writer.DEFAULT_LOG_DIR
 
-    def test_legacy_log_dir_used_as_fallback(self, log_dir, monkeypatch):
-        monkeypatch.delenv("LOG_DIR", raising=False)
-        monkeypatch.setenv("AI_ENRICH_LOG_DIR", "/legacy/dir")
-        assert get_log_dir() == "/legacy/dir"
-
-    def test_primary_log_dir_wins_over_legacy(self, log_dir, monkeypatch):
-        monkeypatch.setenv("AI_ENRICH_LOG_DIR", "/legacy")
-        assert get_log_dir() == str(log_dir)
-
-    def test_legacy_size_and_count_aliases(self, log_dir, monkeypatch):
-        monkeypatch.setenv("AI_ENRICH_LOG_FILE_MAX_BYTES", "4242")
-        monkeypatch.setenv("AI_ENRICH_LOG_FILE_BACKUP_COUNT", "3")
+    def test_size_and_count(self, log_dir, monkeypatch):
+        monkeypatch.setenv("COMMONLIB_LOG_FILE_MAX_BYTES", "4242")
+        monkeypatch.setenv("COMMONLIB_LOG_FILE_BACKUP_COUNT", "3")
         assert file_max_bytes() == 4242
         assert file_backup_count() == 3
 
     def test_empty_value_falls_back_to_default(self, log_dir, monkeypatch):
-        monkeypatch.setenv("LOG_DIR", "")
-        monkeypatch.setenv("AI_ENRICH_LOG_DIR", "")
+        monkeypatch.setenv("COMMONLIB_LOG_DIR", "")
         assert get_log_dir() == log_writer.DEFAULT_LOG_DIR
 
 
 class TestRotation:
     def test_rotates_once_over_max_bytes(self, log_dir, monkeypatch):
-        monkeypatch.setenv("LOG_FILE_MAX_BYTES", "100")
+        monkeypatch.setenv("COMMONLIB_LOG_FILE_MAX_BYTES", "100")
         path = str(log_dir / "rot.jsonl")
         _seed(path, 101)
         rotate_if_needed(path)
@@ -65,7 +54,7 @@ class TestRotation:
         assert not os.path.exists(path)
 
     def test_keeps_under_max_bytes_untouched(self, log_dir, monkeypatch):
-        monkeypatch.setenv("LOG_FILE_MAX_BYTES", "100")
+        monkeypatch.setenv("COMMONLIB_LOG_FILE_MAX_BYTES", "100")
         path = str(log_dir / "rot.jsonl")
         _seed(path, 50)
         rotate_if_needed(path)
@@ -78,8 +67,8 @@ class TestRotation:
             rotate_if_needed(path)
 
     def test_backup_count_limits_rotations(self, log_dir, monkeypatch):
-        monkeypatch.setenv("LOG_FILE_MAX_BYTES", "10")
-        monkeypatch.setenv("LOG_FILE_BACKUP_COUNT", "2")
+        monkeypatch.setenv("COMMONLIB_LOG_FILE_MAX_BYTES", "10")
+        monkeypatch.setenv("COMMONLIB_LOG_FILE_BACKUP_COUNT", "2")
         path = str(log_dir / "rot.jsonl")
         for _ in range(3):
             _seed(path, 20)
@@ -96,8 +85,8 @@ class TestRotation:
         assert os.path.exists(path)
 
     def test_shift_survives_oserror(self, log_dir, monkeypatch):
-        monkeypatch.setenv("LOG_FILE_MAX_BYTES", "10")
-        monkeypatch.setenv("LOG_FILE_BACKUP_COUNT", "5")
+        monkeypatch.setenv("COMMONLIB_LOG_FILE_MAX_BYTES", "10")
+        monkeypatch.setenv("COMMONLIB_LOG_FILE_BACKUP_COUNT", "5")
         path = str(log_dir / "rot.jsonl")
         _seed(path, 20)
         _seed(f"{path}.1", 5)
@@ -162,7 +151,7 @@ class TestWriterFactory:
         assert _events(str(log_dir / "b.jsonl")) == [{"event": "second"}]
 
     def test_rotates_before_writing(self, log_dir, monkeypatch):
-        monkeypatch.setenv("LOG_FILE_MAX_BYTES", "50")
+        monkeypatch.setenv("COMMONLIB_LOG_FILE_MAX_BYTES", "50")
         path = str(log_dir / "w.jsonl")
         _seed(path, 60)
         writer = make_jsonl_writer(lambda: path, lambda record: None)

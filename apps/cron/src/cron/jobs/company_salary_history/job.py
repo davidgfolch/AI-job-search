@@ -18,7 +18,7 @@ class CompanySalaryHistoryJob(CronJob):
         self.cadency = cadency
 
     def run(self, cron_state: CronStateRepository):
-        provider = get_mongo_provider(resolve_mongo_uri(config.MONGO_READ_URI), resolve_mongo_uri(config.MONGO_WRITE_URI), config.MONGO_DATABASE)
+        provider = get_mongo_provider(resolve_mongo_uri(config.COMMONLIB_MONGO_READ_URI), resolve_mongo_uri(config.COMMONLIB_MONGO_WRITE_URI), config.COMMONLIB_MONGO_DATABASE)
         salary_repo = SalaryHistoryRepository(provider)
         scanner = CompanySalaryHistoryScanner(salary_repo, JobSalaryRepository())
 

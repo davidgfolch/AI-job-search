@@ -15,6 +15,7 @@
     "./plugins/db-mutation.js",
     "./plugins/docker-build.js",
     "./plugins/docs-sync.js",
+    "./plugins/env-keys.js",
     "./plugins/test-enforce.js",
     "@dietrichgebert/ponytail"
   ]

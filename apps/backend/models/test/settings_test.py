@@ -4,7 +4,7 @@ from models.settings import SettingsEnvUpdateDto, SettingsEnvBulkUpdateDto, Scra
 
 @pytest.mark.parametrize("key,value", [
     ("ENV_KEY", "some_value"),
-    ("OPENAI_API_KEY", "sk-abc123"),
+    ("COMMONLIB_OPENAI_API_KEY", "sk-abc123"),
 ], ids=["generic_key", "openai_key"])
 def test_settings_env_update_dto(key, value):
     sut = SettingsEnvUpdateDto(key=key, value=value)

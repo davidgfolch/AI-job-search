@@ -55,7 +55,7 @@ class DashboardProbeRepository:
 
     @staticmethod
     def display_url(name: str, uri: str) -> str:
-        """Show where a datastore lives without leaking credentials from MONGO_URI."""
+        """Show where a datastore lives without leaking credentials from COMMONLIB_MONGO_URI."""
         if name == "mongo":
             try:
                 nodes = parse_uri(uri).get("nodelist", [])

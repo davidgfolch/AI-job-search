@@ -49,16 +49,16 @@ describe('Settings LLM provider selectors', () => {
     it('shows the API keys in one masked block with setup links', async () => {
         await renderSelectors();
         const section = screen.getByText('LLM Providers').closest('.llm-providers-section') as HTMLElement;
-        const keys = ['OPENROUTER_API_KEY', 'GEMINI_API_KEY', 'GROQ_API_KEY', 'CEREBRAS_API_KEY', 'HF_TOKEN', 'OPENAI_API_KEY'];
+        const keys = ['COMMONLIB_OPENROUTER_API_KEY', 'COMMONLIB_GEMINI_API_KEY', 'COMMONLIB_GROQ_API_KEY', 'COMMONLIB_CEREBRAS_API_KEY', 'COMMONLIB_HF_TOKEN', 'COMMONLIB_OPENAI_API_KEY'];
         for (const key of keys) {
             const input = document.getElementById(`env-${key}`) as HTMLInputElement;
             expect(section).toContainElement(input);
             expect(input).toHaveAttribute('type', 'password');
             expect(document.querySelectorAll(`#env-${key}`)).toHaveLength(1);
         }
-        const geminiField = document.getElementById('env-GEMINI_API_KEY')!.closest('.env-item') as HTMLElement;
+        const geminiField = document.getElementById('env-COMMONLIB_GEMINI_API_KEY')!.closest('.env-item') as HTMLElement;
         expect(within(geminiField).getByRole('link', { name: /get a key/i })).toHaveAttribute('href', 'https://aistudio.google.com/apikey');
-        expect(card('aiFormFiller')).not.toContainElement(document.getElementById('env-OPENAI_API_KEY')!);
+        expect(card('aiFormFiller')).not.toContainElement(document.getElementById('env-COMMONLIB_OPENAI_API_KEY')!);
     });
 
     it.each([

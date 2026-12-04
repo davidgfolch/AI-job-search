@@ -17,12 +17,12 @@ describe('SettingsUtils', () => {
             const result = groupSettingsByKey({
                 'SCRAPPER_INFOJOBS_KEY': '123',
                 'SCRAPPER_LINKEDIN_URL': 'abc',
-                'GMAIL_EMAIL': 'email@test.com',
-                'GLOBAL_TZ': 'UTC',
+                'SCRAPPER_GMAIL_EMAIL': 'email@test.com',
+                'COMMONLIB_TZ': 'UTC',
                 'OTHER_VAR': '000'
             });
-            expect(result['Scrapper']).toEqual(['SCRAPPER_INFOJOBS_KEY', 'SCRAPPER_LINKEDIN_URL']);
-            expect(result['System & Base']).toEqual(['GMAIL_EMAIL', 'GLOBAL_TZ']);
+            expect(result['Scrapper']).toEqual(['SCRAPPER_INFOJOBS_KEY', 'SCRAPPER_LINKEDIN_URL', 'SCRAPPER_GMAIL_EMAIL']);
+            expect(result['System & Base']).toEqual(['COMMONLIB_TZ']);
             expect(result['Other']).toEqual(['OTHER_VAR']);
         });
 
@@ -32,8 +32,8 @@ describe('SettingsUtils', () => {
         });
 
         it('should group UI Frontend settings', () => {
-            const result = groupSettingsByKey({ 'VITE_URL': 'localhost', 'UI_APPLY': 'test' });
-            expect(result['UI Frontend']).toEqual(['VITE_URL', 'UI_APPLY']);
+            const result = groupSettingsByKey({ 'VITE_URL': 'localhost', 'WEB_UI_APPLY': 'test' });
+            expect(result['UI Frontend']).toEqual(['VITE_URL', 'WEB_UI_APPLY']);
         });
     });
 });

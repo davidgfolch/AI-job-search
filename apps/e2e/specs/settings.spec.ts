@@ -68,12 +68,12 @@ test.describe('Settings E2E', () => {
         await expect(page.locator('#llm-model-AI_ENRICH_LLM_BACKEND')).toHaveValue('ollama/qwen2.5:3b');
         await expect(page.locator('#llm-model-AI_FORM_PROVIDER')).toHaveValue('Qwen/Qwen2.5-1.5B-Instruct');
         await expect(page.locator('.llm-provider-group:has(#llm-provider-AI_FORM_PROVIDER)')).toContainText('AI_FORM_HF_MODEL');
-        for (const key of ['OPENROUTER_API_KEY', 'GEMINI_API_KEY', 'GROQ_API_KEY', 'CEREBRAS_API_KEY', 'HF_TOKEN', 'OPENAI_API_KEY']) {
+        for (const key of ['COMMONLIB_OPENROUTER_API_KEY', 'COMMONLIB_GEMINI_API_KEY', 'COMMONLIB_GROQ_API_KEY', 'COMMONLIB_CEREBRAS_API_KEY', 'COMMONLIB_HF_TOKEN', 'COMMONLIB_OPENAI_API_KEY']) {
             await expect(page.locator(`.llm-providers-section #env-${key}`)).toHaveCount(1);
             await expect(page.locator(`.env-variables-section #env-${key}`)).toHaveCount(0);
         }
-        await expect(page.locator('.llm-provider-group:has(#llm-provider-AI_FORM_PROVIDER) #env-OPENAI_API_KEY')).toHaveCount(0);
-        await expect(page.locator('.llm-provider-group:has(#llm-provider-AI_ENRICH_LLM_BACKEND) #env-GEMINI_API_KEY')).toHaveCount(0);
+        await expect(page.locator('.llm-provider-group:has(#llm-provider-AI_FORM_PROVIDER) #env-COMMONLIB_OPENAI_API_KEY')).toHaveCount(0);
+        await expect(page.locator('.llm-provider-group:has(#llm-provider-AI_ENRICH_LLM_BACKEND) #env-COMMONLIB_GEMINI_API_KEY')).toHaveCount(0);
         await expect(page.locator('.llm-providers-section a[href="https://aistudio.google.com/apikey"]')).toBeVisible();
     });
 
@@ -99,10 +99,10 @@ test.describe('Settings E2E', () => {
 
     test('should save the OpenAI API key from the provider section', async ({ page }) => {
         await page.goto(`${BASE_URL}/settings`);
-        await page.locator('#env-OPENAI_API_KEY').fill('sk-new-key');
+        await page.locator('#env-COMMONLIB_OPENAI_API_KEY').fill('sk-new-key');
         const postRequest = page.waitForRequest(ENV_BULK_POST);
         await page.locator('.env-section-footer .env-save-btn').click();
-        expect((await postRequest).postDataJSON().updates.OPENAI_API_KEY).toBe('sk-new-key');
+        expect((await postRequest).postDataJSON().updates.COMMONLIB_OPENAI_API_KEY).toBe('sk-new-key');
     });
 
     test('should save scrapper state', async ({ page }) => {

@@ -151,7 +151,7 @@ class TestIdleWait:
 
 class TestAiInputLimit:
     def test_default_limit(self, monkeypatch):
-        monkeypatch.delenv("AI_ENRICH_INPUT_MAX_LEN", raising=False)
+        monkeypatch.delenv("COMMONLIB_AI_INPUT_MAX_LEN", raising=False)
         assert get_max_ai_input_chars() == 30000
 
     @pytest.mark.parametrize("length, expected", [
@@ -160,11 +160,11 @@ class TestAiInputLimit:
         (0, False),
     ], ids=["at_limit", "over_limit", "empty"])
     def test_boundary(self, monkeypatch, length, expected):
-        monkeypatch.delenv("AI_ENRICH_INPUT_MAX_LEN", raising=False)
+        monkeypatch.delenv("COMMONLIB_AI_INPUT_MAX_LEN", raising=False)
         assert is_context_too_long("x" * length) is expected
 
     def test_env_override(self, monkeypatch):
-        monkeypatch.setenv("AI_ENRICH_INPUT_MAX_LEN", "10")
+        monkeypatch.setenv("COMMONLIB_AI_INPUT_MAX_LEN", "10")
         assert get_max_ai_input_chars() == 10
         assert is_context_too_long("x" * 10) is False
         assert is_context_too_long("x" * 11) is True

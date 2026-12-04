@@ -66,14 +66,14 @@ describe('BackendResolver', () => {
   it('scans the LAN as a last resort when discovery is enabled', async () => {
     const probe = vi.fn(async (url: string) => url === 'http://192.168.1.77:8000/health');
     const scanLan = vi.fn(async () => ['192.168.1.77']);
-    const resolver = new BackendResolver({ isDocker: false, env: { BACKEND_DISCOVERY: 'True' }, probe, scanLan });
+    const resolver = new BackendResolver({ isDocker: false, env: { COMMONLIB_BACKEND_DISCOVERY: 'True' }, probe, scanLan });
     expect(await resolver.resolveOnce()).toBe('http://192.168.1.77:8000');
     expect(scanLan).toHaveBeenCalled();
   });
 
   it('does not scan the LAN when discovery is disabled', async () => {
     const scanLan = vi.fn(async () => ['192.168.1.77']);
-    const resolver = new BackendResolver({ isDocker: false, env: { BACKEND_DISCOVERY: 'False' }, probe: async () => false, scanLan });
+    const resolver = new BackendResolver({ isDocker: false, env: { COMMONLIB_BACKEND_DISCOVERY: 'False' }, probe: async () => false, scanLan });
     expect(await resolver.resolveOnce()).toBeNull();
     expect(scanLan).not.toHaveBeenCalled();
   });
@@ -99,7 +99,7 @@ describe('BackendResolver', () => {
   });
 
   it('exposes the effective settings', () => {
-    const resolver = new BackendResolver({ isDocker: true, env: { BACKEND_CHECK_INTERVAL_SECONDS: '4', BACKEND_MAX_RETRIES: '2' } });
+    const resolver = new BackendResolver({ isDocker: true, env: { WEB_BACKEND_CHECK_INTERVAL_SECONDS: '4', WEB_BACKEND_MAX_RETRIES: '2' } });
     expect(resolver.config.checkIntervalMs).toBe(4000);
     expect(resolver.config.maxRetries).toBe(2);
   });

@@ -13,10 +13,10 @@ from .dashboard_utils import _parse_local
 _IN_DOCKER = isDocker()
 PROMETHEUS_URL = getEnv("PROMETHEUS_URL", "http://host.docker.internal:9090").strip().rstrip("/")
 GRAFANA_URL = getEnv("GRAFANA_URL", "http://host.docker.internal:3000").strip().rstrip("/")
-BACKEND_URL = getEnv("DASHBOARD_BACKEND_URL", "http://backend:8000" if _IN_DOCKER else "http://localhost:8000").strip().rstrip("/")
-WEB_URL = getEnv("DASHBOARD_WEB_URL", "http://web:5173" if _IN_DOCKER else "http://localhost:5173").strip().rstrip("/")
-FORM_FILLER_URL = getEnv("DASHBOARD_FORM_FILLER_URL", "http://aiformfiller:8080" if _IN_DOCKER else "http://localhost:8080").strip().rstrip("/")
-ACTIVITY_WINDOW_SECONDS = int(getEnv("DASHBOARD_ACTIVITY_WINDOW_SECONDS", "86400"))
+BACKEND_URL = getEnv("BACKEND_DASHBOARD_BACKEND_URL", "http://backend:8000" if _IN_DOCKER else "http://localhost:8000").strip().rstrip("/")
+WEB_URL = getEnv("BACKEND_DASHBOARD_WEB_URL", "http://web:5173" if _IN_DOCKER else "http://localhost:5173").strip().rstrip("/")
+FORM_FILLER_URL = getEnv("BACKEND_DASHBOARD_FORM_FILLER_URL", "http://aiformfiller:8080" if _IN_DOCKER else "http://localhost:8080").strip().rstrip("/")
+ACTIVITY_WINDOW_SECONDS = int(getEnv("BACKEND_DASHBOARD_ACTIVITY_WINDOW_SECONDS", "86400"))
 
 
 def get_infrastructure_status(repo: DashboardRepository) -> list[dict]:
@@ -52,7 +52,7 @@ def _ollama_entry(repo: DashboardRepository) -> dict:
         "serverUrl": info.get("serverUrl"),
         "serverIp": info.get("serverIp"),
         "isLan": info.get("isLan", False),
-        "recentErrors": repo.check_ollama_errors(3, within_seconds=getEnvInt("DASHBOARD_OLLAMA_ERROR_WINDOW_SECONDS")),
+        "recentErrors": repo.check_ollama_errors(3, within_seconds=getEnvInt("BACKEND_DASHBOARD_OLLAMA_ERROR_WINDOW_SECONDS")),
     }
 
 

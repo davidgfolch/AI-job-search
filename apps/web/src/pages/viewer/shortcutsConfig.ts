@@ -34,17 +34,17 @@ export const DEFAULT_SHORTCUTS: Record<ShortcutAction, string> = {
 };
 
 export const SHORTCUT_ENV_KEYS: Record<ShortcutAction, string> = {
-    ignore: 'UI_SHORTCUTS_IGNORE',
-    apply: 'UI_SHORTCUTS_APPLY',
-    next: 'UI_SHORTCUTS_NEXT',
-    previous: 'UI_SHORTCUTS_PREVIOUS',
-    openUrl: 'UI_SHORTCUTS_OPEN_URL',
-    listFocus: 'UI_SHORTCUTS_LIST_FOCUS',
-    detailFocus: 'UI_SHORTCUTS_DETAIL_FOCUS',
+    ignore: 'WEB_UI_SHORTCUTS_IGNORE',
+    apply: 'WEB_UI_SHORTCUTS_APPLY',
+    next: 'WEB_UI_SHORTCUTS_NEXT',
+    previous: 'WEB_UI_SHORTCUTS_PREVIOUS',
+    openUrl: 'WEB_UI_SHORTCUTS_OPEN_URL',
+    listFocus: 'WEB_UI_SHORTCUTS_LIST_FOCUS',
+    detailFocus: 'WEB_UI_SHORTCUTS_DETAIL_FOCUS',
 };
 
-export const UI_SHORTCUTS_ENABLED_KEY = 'UI_SHORTCUTS_ENABLED';
-export const UI_SHORTCUTS_STORAGE_KEY = 'ui_shortcuts_enabled';
+export const WEB_UI_SHORTCUTS_ENABLED_KEY = 'WEB_UI_SHORTCUTS_ENABLED';
+export const WEB_UI_SHORTCUTS_STORAGE_KEY = 'ui_shortcuts_enabled';
 
 const PINNED_SHORTCUT_TENTH_KEY = '0';
 

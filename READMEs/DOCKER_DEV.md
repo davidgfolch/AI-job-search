@@ -23,7 +23,7 @@ docker-compose logs -f
 docker-compose down
 ```
 
-> **Service discovery:** in-container clients are pinned to their compose service names (`COMMONLIB_DB_HOST=mysql_db`, `MONGO_URI=mongodb://mongo_db:27017/`, `COMMONLIB_DB_DISCOVERY=False`), so a container start never triggers a LAN scan; host-native apps and other machines use the shared fallback chain. The scan result is cached in `./data/discovery/cache.json`, which every service mounts. Workers call `wait_for_db()` at startup instead of exiting when MySQL is not up yet (compose only gates the first start). Chains, `.env` pins and subnets: [Distributed execution & LAN service auto-discovery](DISTRIBUTED_EXECUTION.md).
+> **Service discovery:** in-container clients are pinned to their compose service names (`COMMONLIB_DB_HOST=mysql_db`, `COMMONLIB_MONGO_URI=mongodb://mongo_db:27017/`, `COMMONLIB_DB_DISCOVERY=False`), so a container start never triggers a LAN scan; host-native apps and other machines use the shared fallback chain. The scan result is cached in `./data/discovery/cache.json`, which every service mounts. Workers call `wait_for_db()` at startup instead of exiting when MySQL is not up yet (compose only gates the first start). Chains, `.env` pins and subnets: [Distributed execution & LAN service auto-discovery](DISTRIBUTED_EXECUTION.md).
 
 ## Distributed execution
 
@@ -98,9 +98,9 @@ docker-compose --profile aienrich --profile aiEnrichSkill up -d
 ## Web: backend discovery and reconnects
 The `web` service resolves the backend API when it starts and keeps watching it:
 
-- It waits for the backend to answer `/health` before serving (bounded by `BACKEND_WAIT_TIMEOUT_SECONDS`, default 120). After a host reboot every container starts in parallel, so this wait is what keeps the API proxy from pointing at a dead target.
-- Candidates: `http://backend:8000` → `http://host.docker.internal:8000` → `http://localhost:8000`. Compose pins the first one in Docker (`BACKEND_URL=http://backend:8000`, `BACKEND_DISCOVERY=False`), so the container never scans the LAN. The `host.docker.internal` alias is mapped through `extra_hosts: host.docker.internal=host-gateway`, so the containerized web also reaches a backend running on the host.
-- A watchdog probes the current target every `BACKEND_CHECK_INTERVAL_SECONDS` (default 10) and, after `BACKEND_MAX_RETRIES` (default 3) failures, resolves the backend again and retargets the live proxy.
+- It waits for the backend to answer `/health` before serving (bounded by `WEB_BACKEND_WAIT_TIMEOUT_SECONDS`, default 120). After a host reboot every container starts in parallel, so this wait is what keeps the API proxy from pointing at a dead target.
+- Candidates: `http://backend:8000` → `http://host.docker.internal:8000` → `http://localhost:8000`. Compose pins the first one in Docker (`COMMONLIB_BACKEND_URL=http://backend:8000`, `COMMONLIB_BACKEND_DISCOVERY=False`), so the container never scans the LAN. The `host.docker.internal` alias is mapped through `extra_hosts: host.docker.internal=host-gateway`, so the containerized web also reaches a backend running on the host.
+- A watchdog probes the current target every `WEB_BACKEND_CHECK_INTERVAL_SECONDS` (default 10) and, after `WEB_BACKEND_MAX_RETRIES` (default 3) failures, resolves the backend again and retargets the live proxy.
 - The web healthcheck asserts the API through the proxy (`/api/system/timezone`), so a broken proxy reports the container as unhealthy instead of healthy.
 
 ## Troubleshooting

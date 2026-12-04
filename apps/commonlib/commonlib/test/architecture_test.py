@@ -9,6 +9,7 @@ from commonlib.test.architecture.architecture_structure import get_files_without
 from commonlib.test.architecture.architecture_naming import get_test_naming_violations
 from commonlib.test.architecture.architecture_logging import get_console_violations, get_print_violations
 from commonlib.test.architecture.architecture_scripts import get_non_executable_scripts
+from commonlib.test.architecture.architecture_env_keys import get_env_key_violations
 from commonlib.test.architecture.architecture_services import get_misplaced_layer_symbols
 from commonlib.terminalColor import YELLOW, RED, ORANGE, RESET
 
@@ -28,6 +29,32 @@ def test_files_exceed_200_lines():
             
         message = "\nFound files with more than 200 lines:\n" + "\n".join(format_line(f) for f in files)
         warnings.warn(UserWarning(message), stacklevel=2)
+
+def test_env_keys_use_module_prefixes():
+    violations = get_env_key_violations()
+    if violations:
+        message = f"\n{YELLOW}Found environment keys without a module prefix:{RESET}\n"
+        for violation in violations:
+            message += f"{RED}{violation}{RESET}\n"
+        pytest.fail(message)
+
+def test_env_key_check_rejects_unprefixed_keys(tmp_path):
+    (tmp_path / ".env").write_text("BAD_KEY=1\nCOMMONLIB_OK=1\n", encoding="utf-8")
+    assert get_env_key_violations(tmp_path) == [".env:1: BAD_KEY must start with a module prefix or COMMONLIB_"]
+
+def test_env_key_check_rejects_keys_shared_across_modules(tmp_path):
+    for module in ("backend", "aienrich"):
+        app = tmp_path / "apps" / module
+        app.mkdir(parents=True)
+        (app / "worker.py").write_text("from commonlib.environmentUtil import getEnv\ngetEnv('SHARED_KEY')\n", encoding="utf-8")
+    assert any("SHARED_KEY is read by aienrich, backend" in violation for violation in get_env_key_violations(tmp_path))
+
+def test_env_key_check_resolves_module_constant_keys(tmp_path):
+    for module in ("backend", "aienrich"):
+        app = tmp_path / "apps" / module
+        app.mkdir(parents=True)
+        (app / "worker.py").write_text("from commonlib.environmentUtil import getEnv\nSHARED = 'SHARED_KEY'\ngetEnv(SHARED)\n", encoding="utf-8")
+    assert any("SHARED_KEY is read by aienrich, backend" in violation for violation in get_env_key_violations(tmp_path))
 
 def test_shell_scripts_are_executable():
     violations = get_non_executable_scripts()

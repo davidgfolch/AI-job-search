@@ -21,8 +21,8 @@ Mongo URIs and other env values are never logged.
 
 | Variable | Default | Description |
 |---|---|---|
-| `MONGO_URI` | `mongodb://root:rootPass@localhost:27017/` | MongoDB URI |
-| `MONGO_DATABASE` | `jobs` | MongoDB database name |
+| `COMMONLIB_MONGO_URI` | `mongodb://root:rootPass@localhost:27017/` | MongoDB URI |
+| `COMMONLIB_MONGO_DATABASE` | `jobs` | MongoDB database name |
 | `CRON_SALARY_CADENCY` | `1h` | Run interval for the salary history scanner; accepts `1h`, `30m`, `3600s` |
 | `COMMONLIB_DB_HOST` | `127.0.0.1` | MySQL host for job data |
 

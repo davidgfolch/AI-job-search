@@ -29,13 +29,13 @@ describe('resolveShortcuts', () => {
     });
 
     it('overrides defaults from env settings', () => {
-        const resolved = resolveShortcuts({ UI_SHORTCUTS_IGNORE: 'ctrl+i' });
+        const resolved = resolveShortcuts({ WEB_UI_SHORTCUTS_IGNORE: 'ctrl+i' });
         expect(resolved.ignore).toEqual({ ctrl: true, alt: false, key: 'i', display: 'Ctrl+I' });
         expect(resolved.apply).toEqual(parseShortcut(DEFAULT_SHORTCUTS.apply));
     });
 
     it('falls back to default when env value is invalid', () => {
-        const resolved = resolveShortcuts({ UI_SHORTCUTS_NEXT: 'shift+n' });
+        const resolved = resolveShortcuts({ WEB_UI_SHORTCUTS_NEXT: 'shift+n' });
         expect(resolved.next).toEqual(parseShortcut(DEFAULT_SHORTCUTS.next));
     });
 

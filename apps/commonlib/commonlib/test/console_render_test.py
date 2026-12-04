@@ -16,7 +16,7 @@ class TestConsoleModeResolution:
         configure_logging("scrapper", console=CONSOLE_MESSAGE)
         assert console_mode() == CONSOLE_MESSAGE
 
-    @pytest.mark.parametrize("env", ["LOG_CONSOLE_MODE", "AI_ENRICH_LOG_CONSOLE_MODE"])
+    @pytest.mark.parametrize("env", ["COMMONLIB_LOG_CONSOLE_MODE"])
     def test_env_selects_mode(self, console, monkeypatch, env):
         monkeypatch.setenv(env, CONSOLE_MESSAGE)
         assert console_mode() == CONSOLE_MESSAGE
@@ -47,7 +47,7 @@ class TestConsoleField:
         assert green("RUNNING Linkedin") in capsys.readouterr().out
 
     def test_console_text_is_stripped_without_color(self, console, capsys, monkeypatch):
-        monkeypatch.setenv("LOG_COLOR", "False")
+        monkeypatch.setenv("COMMONLIB_LOG_COLOR", "False")
         configure_logging("plain", console=CONSOLE_MESSAGE)
         get_logger("plain.case").info("scraper.started", console=green("RUNNING Linkedin"))
         assert capsys.readouterr().out == "RUNNING Linkedin\n"
@@ -150,7 +150,7 @@ class TestFileOnlyRecords:
         assert "rows=1" in out
 
     def test_record_mode_falls_back_to_json_without_color(self, console, capsys, monkeypatch):
-        monkeypatch.setenv("LOG_COLOR", "False")
+        monkeypatch.setenv("COMMONLIB_LOG_COLOR", "False")
         configure_logging("json", console=CONSOLE_RECORD)
         get_logger("json.case").info("sql.query_executed", rows=1)
         assert json.loads(capsys.readouterr().out)["event"] == "sql.query_executed"

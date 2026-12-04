@@ -30,7 +30,7 @@ describe('useJobShortcuts modifierPressed', () => {
     });
 
     it('tracks modifierPressed while ctrl is held when shortcuts use ctrl', () => {
-        mockUseEnvSettings.mockReturnValue({ data: { UI_SHORTCUTS_IGNORE: 'ctrl+i' } });
+        mockUseEnvSettings.mockReturnValue({ data: { WEB_UI_SHORTCUTS_IGNORE: 'ctrl+i' } });
         const { result } = render();
         fireEvent.keyDown(window, { key: 'Control' });
         expect(result.current.modifierPressed).toBe(true);

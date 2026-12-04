@@ -6,14 +6,14 @@ structlog already writes and POSTs them in batches to the backend, which appends
 to the same JSONL file the statistics endpoint reads.
 
 The backend is resolved by ``commonlib.backend_discovery`` using the shared
-``BACKEND_URL`` / ``BACKEND_PORT`` / ``BACKEND_DISCOVERY`` settings. Shipping is
+``COMMONLIB_BACKEND_URL`` / ``COMMONLIB_BACKEND_PORT`` / ``COMMONLIB_BACKEND_DISCOVERY`` settings. Shipping is
 skipped for a loopback target: a local backend already shares the log directory
 through Compose, so shipping would duplicate every record.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `SCRAPPER_LOG_BATCH_SIZE` | `200` | Records per POST |
-| `SCRAPPER_LOG_FLUSH_SECONDS` | `5` | Background flush interval |
+| `COMMONLIB_LOG_BATCH_SIZE` | `200` | Records per POST |
+| `COMMONLIB_LOG_FLUSH_SECONDS` | `5` | Background flush interval |
 """
 import atexit
 import json
@@ -25,8 +25,8 @@ from commonlib.direct_http import session as direct_session
 from commonlib.environmentUtil import getEnv
 from commonlib.log_writer import public_record
 
-BATCH_SIZE_ENV = "SCRAPPER_LOG_BATCH_SIZE"
-FLUSH_SECONDS_ENV = "SCRAPPER_LOG_FLUSH_SECONDS"
+BATCH_SIZE_ENV = "COMMONLIB_LOG_BATCH_SIZE"
+FLUSH_SECONDS_ENV = "COMMONLIB_LOG_FLUSH_SECONDS"
 INGEST_PATH = "/api/scrapper/logs"
 LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 OWN_EVENT_PREFIX = "remote_logs."

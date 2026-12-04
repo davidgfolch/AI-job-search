@@ -7,7 +7,7 @@ import pytest
 
 from commonlib import observability
 from commonlib.observability import configure_logging, get_app_name, get_logger, log_file_path
-from commonlib.test.observability_fixtures import APP_NAME_ENV, LEGACY_APP_NAME_ENV, _events, _read, fake_app, log_dir  # noqa: F401 - the fixtures register by being imported here
+from commonlib.test.observability_fixtures import APP_NAME_ENV, _events, _read, fake_app, log_dir  # noqa: F401 - the fixtures register by being imported here
 
 
 def test_observability_imports_without_cycle():
@@ -42,7 +42,7 @@ class TestConfiguration:
         assert any("add_log_level" in str(p) for p in processors)
         assert any(isinstance(p, structlog.processors.ExceptionRenderer) for p in processors)
 
-    @pytest.mark.parametrize("env, expected", [(None, True), ("LOG_COLOR", False), ("AI_ENRICH_LOG_COLOR", False)])
+    @pytest.mark.parametrize("env, expected", [(None, True), ("COMMONLIB_LOG_COLOR", False)])
     def test_color_enabled(self, log_dir, monkeypatch, env, expected):
         if env:
             monkeypatch.setenv(env, "False")
@@ -50,15 +50,13 @@ class TestConfiguration:
 
     @pytest.mark.parametrize("env, value, expected", [
         (None, None, 20),
-        ("LOG_LEVEL", "30", "30"),
-        ("AI_ENRICH_LOG_LEVEL", "40", "40"),
+        ("COMMONLIB_LOG_LEVEL", "30", "30"),
     ])
     def test_log_level(self, log_dir, monkeypatch, env, value, expected):
-        monkeypatch.delenv("LOG_LEVEL", raising=False)
-        monkeypatch.delenv("AI_ENRICH_LOG_LEVEL", raising=False)
+        monkeypatch.delenv("COMMONLIB_LOG_LEVEL", raising=False)
         if env:
             monkeypatch.setenv(env, value)
-        assert observability._env("LOG_LEVEL", "AI_ENRICH_LOG_LEVEL", 20) == expected
+        assert observability._env("COMMONLIB_LOG_LEVEL", 20) == expected
 
 
 class TestAppNameResolution:
@@ -69,7 +67,7 @@ class TestAppNameResolution:
     def test_default_app_name_without_configuration(self, log_dir):
         assert configure_logging() == "app"
 
-    @pytest.mark.parametrize("env, value", [(APP_NAME_ENV, "fromenv"), (LEGACY_APP_NAME_ENV, "legacy")])
+    @pytest.mark.parametrize("env, value", [(APP_NAME_ENV, "fromenv")])
     def test_env_app_name_is_read(self, log_dir, monkeypatch, env, value):
         monkeypatch.setenv(env, value)
         observability._app_name = None

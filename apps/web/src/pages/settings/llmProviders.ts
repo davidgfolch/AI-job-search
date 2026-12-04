@@ -32,15 +32,15 @@ export const LLM_PROVIDERS: LlmProviderGroup[] = [
     } },
 ];
 
-export const API_KEY_FIELDS = ['OPENROUTER_API_KEY', 'GEMINI_API_KEY', 'GROQ_API_KEY', 'CEREBRAS_API_KEY', 'HF_TOKEN', 'OPENAI_API_KEY'];
+export const API_KEY_FIELDS = ['COMMONLIB_OPENROUTER_API_KEY', 'COMMONLIB_GEMINI_API_KEY', 'COMMONLIB_GROQ_API_KEY', 'COMMONLIB_CEREBRAS_API_KEY', 'COMMONLIB_HF_TOKEN', 'COMMONLIB_OPENAI_API_KEY'];
 
 export const PROVIDER_KEY_LINKS: Record<string, ProviderKeyLink> = {
-    OPENROUTER_API_KEY: { label: 'Get a key', url: 'https://openrouter.ai/keys' },
-    GEMINI_API_KEY: { label: 'Get a key', url: 'https://aistudio.google.com/apikey' },
-    GROQ_API_KEY: { label: 'Get a key', url: 'https://console.groq.com/keys' },
-    CEREBRAS_API_KEY: { label: 'Get a key', url: 'https://cloud.cerebras.ai/' },
-    HF_TOKEN: { label: 'Get a token', url: 'https://huggingface.co/settings/tokens' },
-    OPENAI_API_KEY: { label: 'Get a key', url: 'https://platform.openai.com/api-keys' },
+    COMMONLIB_OPENROUTER_API_KEY: { label: 'Get a key', url: 'https://openrouter.ai/keys' },
+    COMMONLIB_GEMINI_API_KEY: { label: 'Get a key', url: 'https://aistudio.google.com/apikey' },
+    COMMONLIB_GROQ_API_KEY: { label: 'Get a key', url: 'https://console.groq.com/keys' },
+    COMMONLIB_CEREBRAS_API_KEY: { label: 'Get a key', url: 'https://cloud.cerebras.ai/' },
+    COMMONLIB_HF_TOKEN: { label: 'Get a token', url: 'https://huggingface.co/settings/tokens' },
+    COMMONLIB_OPENAI_API_KEY: { label: 'Get a key', url: 'https://platform.openai.com/api-keys' },
 };
 
 export const MODEL_OPTIONS: Record<string, string[]> = {

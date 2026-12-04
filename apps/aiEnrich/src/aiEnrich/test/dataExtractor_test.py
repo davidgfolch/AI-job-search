@@ -109,7 +109,7 @@ class TestNotifyWatcherBackend:
 
 class TestProcessJobSafeTooLongContext:
     def test_oversized_context_is_marked_without_calling_the_model(self, monkeypatch):
-        monkeypatch.setenv("AI_ENRICH_INPUT_MAX_LEN", "10")
+        monkeypatch.setenv("COMMONLIB_AI_INPUT_MAX_LEN", "10")
         repo = enrich_repo()
         with process_job_patches() as deps, patch("aiEnrich.dataExtractor.footer") as footer:
             _process_job_safe(repo, 1, 1, 0, "enrich")
@@ -145,7 +145,7 @@ class TestProcessJobSafeTooLongContext:
         deps.save.assert_called_once()
 
     def test_short_context_still_calls_the_model(self, monkeypatch):
-        monkeypatch.setenv("AI_ENRICH_INPUT_MAX_LEN", "100000")
+        monkeypatch.setenv("COMMONLIB_AI_INPUT_MAX_LEN", "100000")
         repo = enrich_repo()
         with process_job_patches() as deps:
             deps.ollama.return_value = ollama_response()

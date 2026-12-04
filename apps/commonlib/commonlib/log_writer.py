@@ -14,9 +14,9 @@ worker, but the failure must not be invisible either.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `LOG_DIR` | `data/logs` | Directory holding the JSONL files |
-| `LOG_FILE_MAX_BYTES` | `10485760` | Rotate the file once it grows past this |
-| `LOG_FILE_BACKUP_COUNT` | `5` | Rotated files to keep |
+| `COMMONLIB_LOG_DIR` | `data/logs` | Directory holding the JSONL files |
+| `COMMONLIB_LOG_FILE_MAX_BYTES` | `10485760` | Rotate the file once it grows past this |
+| `COMMONLIB_LOG_FILE_BACKUP_COUNT` | `5` | Rotated files to keep |
 """
 import json
 import os
@@ -45,23 +45,19 @@ def resolve_read_path(path: str) -> str | None:
     return legacy if os.path.isfile(legacy) else None
 
 
-def _env(primary: str, legacy: str, default):
-    value = getEnv(primary, None)
-    if value is None:
-        value = getEnv(legacy, None)
-    return default if value is None or value == "" else value
-
-
 def get_log_dir() -> str:
-    return _env("LOG_DIR", "AI_ENRICH_LOG_DIR", DEFAULT_LOG_DIR)
+    value = getEnv("COMMONLIB_LOG_DIR", None)
+    return DEFAULT_LOG_DIR if value is None or value == "" else value
 
 
 def file_max_bytes() -> int:
-    return int(_env("LOG_FILE_MAX_BYTES", "AI_ENRICH_LOG_FILE_MAX_BYTES", DEFAULT_LOG_FILE_MAX_BYTES))
+    value = getEnv("COMMONLIB_LOG_FILE_MAX_BYTES", None)
+    return DEFAULT_LOG_FILE_MAX_BYTES if value is None or value == "" else int(value)
 
 
 def file_backup_count() -> int:
-    return int(_env("LOG_FILE_BACKUP_COUNT", "AI_ENRICH_LOG_FILE_BACKUP_COUNT", DEFAULT_LOG_FILE_BACKUP_COUNT))
+    value = getEnv("COMMONLIB_LOG_FILE_BACKUP_COUNT", None)
+    return DEFAULT_LOG_FILE_BACKUP_COUNT if value is None or value == "" else int(value)
 
 
 def rotate_if_needed(filepath: str) -> None:

@@ -8,7 +8,7 @@ from commonlib.environmentUtil import getEnv
 from commonlib.systemUtil import isDocker
 
 METRICS_FILE = getEnv(
-    "AI_ENRICH_METRICS_FILE",
+    "COMMONLIB_METRICS_FILE",
     os.path.join("data", "metrics", "enrichment_metrics.json"),
 )
 

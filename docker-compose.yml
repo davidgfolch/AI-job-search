@@ -21,7 +21,7 @@ services:
       MYSQL_DATABASE: jobs
       MYSQL_USER: user
       MYSQL_PASSWORD: userPass
-      TZ: ${GLOBAL_TZ}
+      TZ: ${COMMONLIB_TZ}
     ports:
       - "3306:3306"
     healthcheck:
@@ -72,10 +72,10 @@ services:
       - COMMONLIB_DB_HOST=mysql_db
       - COMMONLIB_DB_DISCOVERY=False
       - SCRAPPER_LOG_DIR=/logs/scrapper
-      - MONGO_URI=mongodb://mongo_db:27017/
+      - COMMONLIB_MONGO_URI=mongodb://mongo_db:27017/
       - COMMONLIB_DISCOVERY_CACHE=/app/data/discovery/cache.json
-      - TZ=${GLOBAL_TZ}
-      - AI_ENRICH_METRICS_FILE=/app/data/metrics/enrichment_metrics.json
+      - TZ=${COMMONLIB_TZ}
+      - COMMONLIB_METRICS_FILE=/app/data/metrics/enrichment_metrics.json
     depends_on:
       mysql_db:
         condition: service_healthy
@@ -117,11 +117,10 @@ services:
     ports:
       - "5173:5173"
     environment:
-      - VITE_API_URL=http://localhost:8000
       # In-container backend address; .env enables LAN discovery (host-run apps only).
-      - BACKEND_DISCOVERY=False
-      - BACKEND_URL=http://backend:8000
-      - TZ=${GLOBAL_TZ}
+      - COMMONLIB_BACKEND_DISCOVERY=False
+      - COMMONLIB_BACKEND_URL=http://backend:8000
+      - TZ=${COMMONLIB_TZ}
     depends_on:
       backend:
         condition: service_started
@@ -193,13 +192,13 @@ services:
       - COMMONLIB_DB_HOST=mysql_db
       - COMMONLIB_DB_DISCOVERY=False
       - COMMONLIB_DISCOVERY_CACHE=/app/data/discovery/cache.json
-      - TZ=${GLOBAL_TZ}
+      - TZ=${COMMONLIB_TZ}
       # .env wins so the worker can be pointed at a host or LAN Ollama; the containerized
       # service name is only the default (clients still fall back to it when it answers)
       - AI_ENRICH_OLLAMA_BASE_URL=${AI_ENRICH_OLLAMA_BASE_URL:-http://ollama:11434}
       - AI_ENRICH_NUM_CTX=${AI_ENRICH_NUM_CTX:-16384}
       - AI_ENRICH_MAX_VALIDATION_RETRIES=${AI_ENRICH_MAX_VALIDATION_RETRIES:-1}
-      - AI_ENRICH_METRICS_FILE=/app/data/metrics/enrichment_metrics.json
+      - COMMONLIB_METRICS_FILE=/app/data/metrics/enrichment_metrics.json
       - HEALTHCHECK_MODULE=aienrich
     depends_on:
       mysql_db:
@@ -245,9 +244,9 @@ services:
       - COMMONLIB_DB_HOST=mysql_db
       - COMMONLIB_DB_DISCOVERY=False
       - COMMONLIB_DISCOVERY_CACHE=/app/data/discovery/cache.json
-      - TZ=${GLOBAL_TZ}
+      - TZ=${COMMONLIB_TZ}
       - AI_ENRICHSKILL_OLLAMA_BASE_URL=${AI_ENRICHSKILL_OLLAMA_BASE_URL:-http://ollama:11434}
-      - AI_ENRICH_METRICS_FILE=/app/data/metrics/enrichment_metrics.json
+      - COMMONLIB_METRICS_FILE=/app/data/metrics/enrichment_metrics.json
       - HEALTHCHECK_MODULE=aienrichskill
     depends_on:
       mysql_db:
@@ -290,7 +289,7 @@ services:
       - COMMONLIB_DB_HOST=mysql_db
       - COMMONLIB_DB_DISCOVERY=False
       - COMMONLIB_DISCOVERY_CACHE=/app/data/discovery/cache.json
-      - TZ=${GLOBAL_TZ}
+      - TZ=${COMMONLIB_TZ}
     depends_on:
       mysql_db:
         condition: service_healthy
@@ -328,7 +327,7 @@ services:
       - ${HF_HOME:-~/.cache/huggingface}:/root/.cache/huggingface
     environment:
       - PYTHONUNBUFFERED=1
-      - TZ=${GLOBAL_TZ}
+      - TZ=${COMMONLIB_TZ}
     ports:
       - "8080:8080"
     healthcheck:
@@ -348,10 +347,10 @@ services:
     container_name: ai-job-search-mongo
     restart: unless-stopped
     environment:
-      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USERNAME:-root}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:-rootPass}
-      MONGO_INITDB_DATABASE: ${MONGO_DATABASE:-jobs}
-      TZ: ${GLOBAL_TZ}
+      MONGO_INITDB_ROOT_USERNAME: ${COMMONLIB_MONGO_USERNAME:-root}
+      MONGO_INITDB_ROOT_PASSWORD: ${COMMONLIB_MONGO_PASSWORD:-rootPass}
+      MONGO_INITDB_DATABASE: ${COMMONLIB_MONGO_DATABASE:-jobs}
+      TZ: ${COMMONLIB_TZ}
     ports:
       - "27017:27017"
     env_file:
@@ -393,9 +392,9 @@ services:
       - PYTHONUNBUFFERED=1
       - COMMONLIB_DB_HOST=mysql_db
       - COMMONLIB_DB_DISCOVERY=False
-      - MONGO_URI=mongodb://mongo_db:27017/
+      - COMMONLIB_MONGO_URI=mongodb://mongo_db:27017/
       - COMMONLIB_DISCOVERY_CACHE=/app/data/discovery/cache.json
-      - TZ=${GLOBAL_TZ}
+      - TZ=${COMMONLIB_TZ}
     depends_on:
       mysql_db:
         condition: service_healthy

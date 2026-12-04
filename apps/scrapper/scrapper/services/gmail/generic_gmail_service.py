@@ -12,8 +12,8 @@ logger = get_logger("scrapper.generic_gmail_service")
 
 class GmailService:
     def __init__(self, email: str = None, app_password: str = None):
-        self.email = email or getEnv("GMAIL_EMAIL")
-        self.app_password = app_password or getEnv("GMAIL_APP_PASSWORD")
+        self.email = email or getEnv("SCRAPPER_GMAIL_EMAIL")
+        self.app_password = app_password or getEnv("SCRAPPER_GMAIL_APP_PASSWORD")
         self.email_reader = None
         self._is_connected = False
 

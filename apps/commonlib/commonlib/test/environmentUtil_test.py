@@ -211,23 +211,23 @@ class TestEnvironmentUtil:
     @patch('commonlib.environmentUtil.load_dotenv')
     @patch('commonlib.environmentUtil.getEnvModified')
     def test_setEnvBulk_keeps_injected_value(self, mock_get_mod, mock_load, mock_set_key):
-        mock_load.side_effect = lambda *a, **k: os.environ.update(MONGO_URI='mongodb://localhost:27017/')
-        with patch('commonlib.environmentUtil.ENV_LOCAL_PATH') as mock_local_path, patch.object(envUtil, '_processEnvSnapshot', {'MONGO_URI': 'mongodb://mongo_db:27017/'}):
+        mock_load.side_effect = lambda *a, **k: os.environ.update(COMMONLIB_MONGO_URI='mongodb://localhost:27017/')
+        with patch('commonlib.environmentUtil.ENV_LOCAL_PATH') as mock_local_path, patch.object(envUtil, '_processEnvSnapshot', {'COMMONLIB_MONGO_URI': 'mongodb://mongo_db:27017/'}):
             mock_local_path.exists.return_value, mock_get_mod.return_value = True, 500
-            setEnvBulk({'MONGO_URI': 'mongodb://localhost:27017/'})
-        assert os.environ['MONGO_URI'] == 'mongodb://mongo_db:27017/'
+            setEnvBulk({'COMMONLIB_MONGO_URI': 'mongodb://localhost:27017/'})
+        assert os.environ['COMMONLIB_MONGO_URI'] == 'mongodb://mongo_db:27017/'
 
 
 @patch('commonlib.environmentUtil.set_keys')
 @patch('commonlib.environmentUtil.load_dotenv')
 @patch('commonlib.environmentUtil.getEnvModified', return_value=700)
 def test_env_updates_route_secret_keys_to_secrets_file(mock_get_mod, mock_load, mock_set_keys):
-    with patch.object(envUtil, '_secret_env_keys', return_value={'OPENAI_API_KEY'}), \
+    with patch.object(envUtil, '_secret_env_keys', return_value={'COMMONLIB_OPENAI_API_KEY'}), \
          patch('commonlib.environmentUtil.ENV_LOCAL_PATH') as local_path, \
          patch('commonlib.environmentUtil.ENV_SECRETS_PATH') as secrets_path:
         local_path.exists.return_value = secrets_path.exists.return_value = True
-        setEnvBulk({'AI_FORM_PROVIDER': 'openai', 'OPENAI_API_KEY': 'sk-test'})
+        setEnvBulk({'AI_FORM_PROVIDER': 'openai', 'COMMONLIB_OPENAI_API_KEY': 'sk-test'})
         assert [call.args[0] for call in mock_set_keys.call_args_list] == [local_path, secrets_path]
         assert mock_set_keys.call_args_list[0].args[1] == {'AI_FORM_PROVIDER': 'openai'}
-        assert mock_set_keys.call_args_list[1].args[1] == {'OPENAI_API_KEY': 'sk-test'}
+        assert mock_set_keys.call_args_list[1].args[1] == {'COMMONLIB_OPENAI_API_KEY': 'sk-test'}
 

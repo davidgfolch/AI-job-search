@@ -3,8 +3,8 @@ import { setupAppBootstrapMocks, setupTimezoneMock, setupModalityMock } from './
 
 export const MOCK_ENV_SETTINGS = {
     SCRAPPER_JOBS_SEARCH: 'react, python',
-    UI_GROSS_YEAR_URL: 'https://example.com/calculator',
-    GLOBAL_TZ: 'Europe/Madrid',
+    WEB_UI_GROSS_YEAR_URL: 'https://example.com/calculator',
+    COMMONLIB_TZ: 'Europe/Madrid',
     AI_ENRICHSKILL_HF_MODEL_ID: 'Qwen/Qwen2.5-1.5B-Instruct',
     AI_ENRICH_LLM_BACKEND: 'ollama',
     AI_ENRICHSKILL_BACKEND: 'ollama',
@@ -12,8 +12,8 @@ export const MOCK_ENV_SETTINGS = {
     AI_ENRICH_OLLAMA_MODEL: 'ollama/qwen2.5:3b',
     AI_ENRICHSKILL_OLLAMA_MODEL: 'ollama/qwen2.5:3b',
     AI_FORM_HF_MODEL: 'Qwen/Qwen2.5-1.5B-Instruct',
-    OPENAI_API_KEY: 'sk-openai-test',
-    OPENROUTER_API_KEY: 'sk-or-test',
+    COMMONLIB_OPENAI_API_KEY: 'sk-openai-test',
+    COMMONLIB_OPENROUTER_API_KEY: 'sk-or-test',
 };
 
 export const MOCK_SCRAPPER_STATE = {

@@ -15,6 +15,8 @@ from commonlib.ollama_config import get_configured_ollama_url, ollama_probe_urls
 logger = get_logger("commonlib.cloud_llm")
 
 MAX_MODELS = 500
+# Module prefixes a worker-scoped model override may be grouped under.
+MODULE_PREFIXES = ("BACKEND", "SCRAPPER", "AI_ENRICH", "AI_ENRICHSKILL", "AI_CVMATCHER", "AI_FORM", "CRON", "WEB")
 
 OPENROUTER = "openrouter"
 GEMINI = "gemini"
@@ -32,11 +34,11 @@ class ProviderSpec:
 
 
 PROVIDERS = {
-    OPENROUTER: ProviderSpec("https://openrouter.ai/api/v1", "OPENROUTER_API_KEY", "openrouter/free", "nex-agi/nex-n2.5-pro:free"),
-    GEMINI: ProviderSpec("https://generativelanguage.googleapis.com/v1beta/openai", "GEMINI_API_KEY", "gemini-2.5-flash-lite"),
-    GROQ: ProviderSpec("https://api.groq.com/openai/v1", "GROQ_API_KEY", "openai/gpt-oss-20b"),
-    CEREBRAS: ProviderSpec("https://api.cerebras.ai/v1", "CEREBRAS_API_KEY", "llama-3.3-70b"),
-    HF_INFERENCE: ProviderSpec("https://router.huggingface.co/v1", "HF_TOKEN", "Qwen/Qwen2.5-1.5B-Instruct"),
+    OPENROUTER: ProviderSpec("https://openrouter.ai/api/v1", "COMMONLIB_OPENROUTER_API_KEY", "openrouter/free", "nex-agi/nex-n2.5-pro:free"),
+    GEMINI: ProviderSpec("https://generativelanguage.googleapis.com/v1beta/openai", "COMMONLIB_GEMINI_API_KEY", "gemini-2.5-flash-lite"),
+    GROQ: ProviderSpec("https://api.groq.com/openai/v1", "COMMONLIB_GROQ_API_KEY", "openai/gpt-oss-20b"),
+    CEREBRAS: ProviderSpec("https://api.cerebras.ai/v1", "COMMONLIB_CEREBRAS_API_KEY", "llama-3.3-70b"),
+    HF_INFERENCE: ProviderSpec("https://router.huggingface.co/v1", "COMMONLIB_HF_TOKEN", "Qwen/Qwen2.5-1.5B-Instruct"),
 }
 
 
@@ -44,8 +46,12 @@ def is_cloud(provider: str) -> bool:
     return provider in PROVIDERS
 
 
-def _env_prefix(provider: str) -> str:
+def _provider_suffix(provider: str) -> str:
     return provider.upper().replace("-", "_")
+
+
+def _env_prefix(provider: str) -> str:
+    return f"COMMONLIB_{_provider_suffix(provider)}"
 
 
 def get_api_key(provider: str) -> str:
@@ -65,7 +71,9 @@ def get_model(provider: str) -> str:
 
 def get_module_model(module: str, provider: str) -> str:
     """Model override scoped to one worker, e.g. AI_ENRICH_GROQ_MODEL."""
-    return getEnvFile(f"{module}_{_env_prefix(provider)}_MODEL", PROVIDERS[provider].default_model)
+    if module not in MODULE_PREFIXES:
+        raise ValueError(f"get_module_model: {module!r} is not a module prefix ({', '.join(MODULE_PREFIXES)})")
+    return getEnvFile(f"{module}_{_provider_suffix(provider)}_MODEL", PROVIDERS[provider].default_model)
 
 
 def _normalize_model(item: dict) -> dict | None:

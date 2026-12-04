@@ -9,12 +9,12 @@ Agentic configuration and rules are consolidated under `.claude/` as the canonic
 | Directory | Purpose |
 |-----------|---------|
 | `.claude/skills/` | Canonical home for all agent skills |
-| `.claude/rules/` | Shared rule files (`architecture-guidelines.md`, `branch-workflow.md`, `docker-build.md`, `documentation-update.md`, `db-mutation-permission.md`, `test-enforcement.md`); opencode loads them all via `instructions` in `.opencode/opencode.json` |
-| `.claude/hooks/` | Claude Code `PreToolUse` hooks (`docker-build.py`, `docs-sync.py`, `db-mutation.py`, `test-enforce.py`) and their shared logic (`lib/`) |
+| `.claude/rules/` | Shared rule files (`architecture-guidelines.md`, `branch-workflow.md`, `docker-build.md`, `documentation-update.md`, `db-mutation-permission.md`, `env-key-prefixes.md`, `test-enforcement.md`); opencode loads them all via `instructions` in `.opencode/opencode.json` |
+| `.claude/hooks/` | Claude Code `PreToolUse` hooks (`docker-build.py`, `docs-sync.py`, `db-mutation.py`, `env-keys.py`, `test-enforce.py`) and their shared logic (`lib/`) |
 | `.claude/CLAUDE.md` | Agent guidance for Claude Code (repo overview, build/test commands, code style) |
 | `.claude/settings.json` | Project-shared Claude Code settings (hooks) |
 | `.claude/settings.local.json` | Local Claude Code permissions (not committed) |
-| `.opencode/` | opencode-specific config only: `plugins/docker-build.js`, `plugins/docs-sync.js`, `plugins/db-mutation.js`, `plugins/test-enforce.js`, the shared plugin logic in `lib/`, `opencode.json`, and `plans/`. opencode plugins must live here (`issue #8158`) |
+| `.opencode/` | opencode-specific config only: `plugins/docker-build.js`, `plugins/docs-sync.js`, `plugins/db-mutation.js`, `plugins/env-keys.js`, `plugins/test-enforce.js`, the shared plugin logic in `lib/`, `opencode.json`, and `plans/`. opencode plugins must live here (`issue #8158`) |
 
 > Hook commands in `.claude/settings.json` use `${CLAUDE_PROJECT_DIR}` and resolve their repo root from the hook script's location, so a module-level `cd` during a session cannot break them.
 
@@ -123,6 +123,19 @@ A runner invocation with **no** targets is left alone — the script already run
 
 Changes that require the suite: `apps/**/*.py`, `apps/web/src/**` (also runs `e2e`), `apps/e2e/**`, the test runners themselves (`scripts/test.sh`, `scripts/test.bat`, any `test.*`), `.env*`, dependency manifests (`pyproject.toml`, `package.json`, `package-lock.json`, `uv.lock`, `poetry.lock`) and other `scripts/**` files. Changes that do **not** require it: documentation, CI workflows, coverage gates, install/sandbox helpers, agent rules and skills, and generated paths — state that reason in the summary when skipping.
 
+## `.env*` keys are grouped by owning module (enforced guardrail)
+
+Every key declared in a `.env*` file starts with the prefix of the module that owns it, and a key several modules share lives in `COMMONLIB_` and is read from `commonlib`. Renames are hard — declaration, readers, compose interpolation, tests, fixtures and docs change together, with no legacy aliases. The policy is defined once in `.claude/rules/env-key-prefixes.md` and is enforced in two places:
+
+| Mechanism | Harness | What it does |
+|-----------|---------|--------------|
+| `.claude/rules/env-key-prefixes.md` | all | Canonical policy: allowed prefixes, shared→`COMMONLIB_`, allowlisted platform contracts |
+| `apps/commonlib/commonlib/test/architecture/architecture_env_keys.py` + `test_env_keys_use_module_prefixes` | test suite (commonlib) | Fails when a `.env*` key or a literal env reader lacks an allowed prefix |
+| `.claude/hooks/env-keys.py` | Claude Code (`PreToolUse` on `Edit`/`MultiEdit`/`Write`/`NotebookEdit`) | Exits 2 and denies an edit that adds an unprefixed key to a `.env*` file |
+| `.opencode/plugins/env-keys.js` | opencode | Throws from `tool.execute.before`, aborting the same edit |
+
+Platform contracts that cannot be renamed (`TZ`, `HF_HOME`, `VITE_*`, `CI`, `MYSQL_*`/`MONGO_INITDB_*` image vars, …) are allowlisted in the rule; everything else is renamed.
+
 ## Branch workflow (master vs staging)
 
 `master` is the default branch for every non-Dependabot change; `staging` is reserved for the Dependabot gate. The rule is defined once in `.claude/rules/branch-workflow.md` (always-on, loaded by both harnesses):
@@ -151,8 +164,8 @@ Requires Docker and the GitHub CLI (`gh`, see [README_INSTALL.md](README_INSTALL
 Fallback chains, `.env` pins and LAN-scan knobs are documented once in [Distributed Execution & LAN Service Auto-Discovery](DISTRIBUTED_EXECUTION.md). Entry points per concern:
 
 - **MySQL**: `COMMONLIB_DB_HOST` — [commonlib docs](../apps/commonlib/README.md#mysql-connection).
-- **MongoDB**: `MONGO_URI` — [commonlib docs](../apps/commonlib/README.md#service-discovery-mysql--mongodb--ollama).
-- **Web Backend API**: `BACKEND_URL` / `BACKEND_DISCOVERY`, readiness wait and watchdog — [web docs](../apps/web/README.md#backend-discovery).
+- **MongoDB**: `COMMONLIB_MONGO_URI` — [commonlib docs](../apps/commonlib/README.md#service-discovery-mysql--mongodb--ollama).
+- **Web Backend API**: `COMMONLIB_BACKEND_URL` / `COMMONLIB_BACKEND_DISCOVERY`, readiness wait and watchdog — [web docs](../apps/web/README.md#backend-discovery).
 - **Ollama**: `AI_ENRICH_OLLAMA_BASE_URL`, `COMMONLIB_OLLAMA_*` knobs — [commonlib docs](../apps/commonlib/README.md).
 - **Watcher notifications**: `AI_ENRICH_BACKEND_URL`, best-effort delivery — [aiEnrich docs](../apps/aiEnrich/README.md#watcher-notification).
 - **Dashboard health**: `PROMETHEUS_URL` / `GRAFANA_URL` — [DOCKER_DEV.md](DOCKER_DEV.md).

@@ -14,10 +14,10 @@ def clean_resolution_memo(monkeypatch):
 @pytest.fixture
 def mongo_env(monkeypatch):
     values = {
-        "MONGO_USERNAME": "root",
-        "MONGO_PASSWORD": "rootPass",
-        "MONGO_DATABASE": "jobs",
-        "MONGO_URI": "mongodb://root:rootPass@localhost:27017/",
+        "COMMONLIB_MONGO_USERNAME": "root",
+        "COMMONLIB_MONGO_PASSWORD": "rootPass",
+        "COMMONLIB_MONGO_DATABASE": "jobs",
+        "COMMONLIB_MONGO_URI": "mongodb://root:rootPass@localhost:27017/",
     }
     for key, value in values.items():
         monkeypatch.setenv(key, value)
@@ -31,7 +31,7 @@ class TestNormalizeMongoUri:
         ("mongodb://:@localhost:27017/", "mongodb://root:rootPass@localhost:27017/"),
         ("mongodb://localhost:27017/", "mongodb://root:rootPass@localhost:27017/"),
         ("mongodb://root:@localhost:27017/", "mongodb://root:rootPass@localhost:27017/"),
-        ("mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@localhost:27017/", "mongodb://root:rootPass@localhost:27017/"),
+        ("mongodb://${COMMONLIB_MONGO_USERNAME}:${COMMONLIB_MONGO_PASSWORD}@localhost:27017/", "mongodb://root:rootPass@localhost:27017/"),
         ("mongodb://${USER}@mongo_db:27017/jobs?retryWrites=true", "mongodb://root:rootPass@mongo_db:27017/jobs?retryWrites=true"),
     ], ids=[
         "already-valid", "lan-credentials-kept", "empty-user-and-password", "no-userinfo",
@@ -63,15 +63,15 @@ class TestConfiguredMongoUri:
         ("discover", mongo_config.DEFAULT_MONGO_URI),
     ], ids=["configured", "empty", "auto", "discover"])
     def test_env_specs(self, mongo_env, monkeypatch, raw, expected):
-        monkeypatch.setenv("MONGO_URI", raw)
+        monkeypatch.setenv("COMMONLIB_MONGO_URI", raw)
         assert mongo_config.configured_mongo_uri() == expected
 
     def test_unexpanded_template_is_repaired(self, mongo_env, monkeypatch):
-        monkeypatch.setenv("MONGO_URI", "mongodb://${MONGO_USERNAME}:${MONGO_PASSWORD}@localhost:27017/")
+        monkeypatch.setenv("COMMONLIB_MONGO_URI", "mongodb://${COMMONLIB_MONGO_USERNAME}:${COMMONLIB_MONGO_PASSWORD}@localhost:27017/")
         assert mongo_config.configured_mongo_uri() == "mongodb://root:rootPass@localhost:27017/"
 
     def test_missing_env_uses_default(self, mongo_env, monkeypatch):
-        monkeypatch.delenv("MONGO_URI", raising=False)
+        monkeypatch.delenv("COMMONLIB_MONGO_URI", raising=False)
         assert mongo_config.configured_mongo_uri() == mongo_config.DEFAULT_MONGO_URI
 
 
@@ -88,7 +88,7 @@ class TestMongoCandidateUris:
         assert len(set(uris)) == 3
 
     def test_uses_configured_uri_when_none_given(self, mongo_env, monkeypatch):
-        monkeypatch.setenv("MONGO_URI", "mongodb://root:pw@localhost:27017/")
+        monkeypatch.setenv("COMMONLIB_MONGO_URI", "mongodb://root:pw@localhost:27017/")
         assert mongo_config.mongo_candidate_uris()[0] == "mongodb://root:pw@localhost:27017/"
 
 
@@ -150,7 +150,7 @@ class TestResolveMongoUri:
             assert mongo_config.resolve_mongo_uri("mongodb://root:pw@localhost:27017/") == "mongodb://root:pw@localhost:27017/"
 
     def test_auto_spec_skips_the_candidate_chain(self, mongo_env, monkeypatch):
-        monkeypatch.setenv("MONGO_URI", "auto")
+        monkeypatch.setenv("COMMONLIB_MONGO_URI", "auto")
         with patch.object(mongo_config, "verify_mongo") as verify, \
              patch.object(mongo_config, "cached_discover", return_value="10.0.0.9") as discover:
             resolved = mongo_config.resolve_mongo_uri()

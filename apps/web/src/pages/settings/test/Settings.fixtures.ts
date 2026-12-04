@@ -11,13 +11,13 @@ export const mockEnvSettings = {
     'AI_ENRICH_OLLAMA_MODEL': 'ollama/qwen2.5:3b',
     'AI_ENRICHSKILL_OLLAMA_MODEL': 'ollama/qwen2.5:3b',
     'AI_FORM_HF_MODEL': 'Qwen/Qwen2.5-1.5B-Instruct',
-    'OPENAI_API_KEY': 'sk-openai-test',
-    'OPENROUTER_API_KEY': 'sk-or-test'
+    'COMMONLIB_OPENAI_API_KEY': 'sk-openai-test',
+    'COMMONLIB_OPENROUTER_API_KEY': 'sk-or-test'
 };
 
 export const mockGroupedSettings = {
-    'System & Base': ['GLOBAL_TZ'],
-    'UI Frontend': ['UI_KEY'],
+    'System & Base': ['COMMONLIB_TZ'],
+    'UI Frontend': ['WEB_UI_KEY'],
     'Scrapper': ['SCRAPPER_TEST_KEY'],
     'AI Enrichment': ['AI_SKILL_ENABLED'],
     'Other': ['PREFIX_KEY1', 'PREFIX_KEY2', 'OTHER_KEY', 'PASSWORD_KEY']

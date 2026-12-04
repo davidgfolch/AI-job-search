@@ -42,12 +42,12 @@ class QuestionAnsweringService:
         elif provider_name == "openai":
             key = cfg.get_openai_api_key()
             if not key:
-                raise ValueError("OPENAI_API_KEY not configured")
+                raise ValueError("COMMONLIB_OPENAI_API_KEY not configured")
             return OpenAIProvider(key, model)
         elif provider_name == "openrouter":
             key = cfg.get_openrouter_api_key()
             if not key:
-                raise ValueError("OPENROUTER_API_KEY not configured")
+                raise ValueError("COMMONLIB_OPENROUTER_API_KEY not configured")
             return OpenRouterProvider(key, model)
         elif is_cloud(provider_name):
             return CloudProvider(provider_name, get_cloud_api_key(provider_name), model)

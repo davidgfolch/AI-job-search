@@ -105,8 +105,8 @@ Configuration:
   covers non-standard LAN subnets (`COMMONLIB_OLLAMA_DISCOVERY_SUBNETS` is the legacy Ollama-only alias). Discovery is documented in
   [Distributed execution](../../READMEs/DISTRIBUTED_EXECUTION.md#ollama-host-container-or-another-lan-machine).
 - AI backend: `AI_ENRICH_LLM_BACKEND` selects the provider (`"ollama"` or `"openrouter"`, default `"ollama"`).
-- Activity freshness: `DASHBOARD_ACTIVITY_WINDOW_SECONDS` (default `86400`).
-- URL overrides: `DASHBOARD_BACKEND_URL`, `DASHBOARD_WEB_URL`, `DASHBOARD_FORM_FILLER_URL`, `PROMETHEUS_URL`, `GRAFANA_URL`; MongoDB uses `MONGO_URI`. Database URLs never expose credentials.
+- Activity freshness: `BACKEND_DASHBOARD_ACTIVITY_WINDOW_SECONDS` (default `86400`).
+- URL overrides: `BACKEND_DASHBOARD_BACKEND_URL`, `BACKEND_DASHBOARD_WEB_URL`, `BACKEND_DASHBOARD_FORM_FILLER_URL`, `PROMETHEUS_URL`, `GRAFANA_URL`; MongoDB uses `COMMONLIB_MONGO_URI`. Database URLs never expose credentials.
 
 ## Watcher API
 

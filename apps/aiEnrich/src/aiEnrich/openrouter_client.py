@@ -23,9 +23,9 @@ def _get_max_tokens() -> int:
 
 
 def _get_api_key() -> str:
-    key = getEnvFile("OPENROUTER_API_KEY", "")
+    key = getEnvFile("COMMONLIB_OPENROUTER_API_KEY", "")
     if not key:
-        raise ValueError("OPENROUTER_API_KEY is not set")
+        raise ValueError("COMMONLIB_OPENROUTER_API_KEY is not set")
     return key
 
 

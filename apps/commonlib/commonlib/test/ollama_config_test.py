@@ -10,7 +10,7 @@ from commonlib.ollama_config import (
 URLS = [
     "AI_ENRICH_MAX_NEW_TOKENS", "AI_ENRICHSKILL_MAX_NEW_TOKENS",
     "AI_ENRICH_NUM_CTX", "AI_ENRICHSKILL_NUM_CTX",
-    "AI_ENRICH_REPEAT_PENALTY", "AI_ENRICHSKILL_REPEAT_PENALTY",
+    "COMMONLIB_REPEAT_PENALTY", "AI_ENRICHSKILL_REPEAT_PENALTY",
 ]
 
 
@@ -111,7 +111,7 @@ def test_num_ctx_env_override_capped(monkeypatch):
     assert get_num_ctx("x", 50) == 32768
 
 
-@pytest.mark.parametrize("env_name", ["AI_ENRICH_REPEAT_PENALTY", "AI_ENRICHSKILL_REPEAT_PENALTY"])
+@pytest.mark.parametrize("env_name", ["COMMONLIB_REPEAT_PENALTY", "AI_ENRICHSKILL_REPEAT_PENALTY"])
 def test_repeat_penalty_env_override(monkeypatch, env_name):
     monkeypatch.setenv(env_name, "1.5")
     assert get_repeat_penalty() == 1.5

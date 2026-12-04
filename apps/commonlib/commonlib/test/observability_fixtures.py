@@ -6,17 +6,15 @@ import pytest
 
 from commonlib import observability
 
-APP_NAME_ENV = "LOG_APP_NAME"
-LEGACY_APP_NAME_ENV = "AI_ENRICH_LOG_APP_NAME"
+APP_NAME_ENV = "COMMONLIB_LOG_APP_NAME"
 
 
 @pytest.fixture
 def log_dir(tmp_path, monkeypatch):
     """Redirect the JSONL output to a temp dir and reset the app name."""
     target = tmp_path / "logs"
-    monkeypatch.setenv("LOG_DIR", str(target))
+    monkeypatch.setenv("COMMONLIB_LOG_DIR", str(target))
     monkeypatch.delenv(APP_NAME_ENV, raising=False)
-    monkeypatch.delenv(LEGACY_APP_NAME_ENV, raising=False)
     observability._app_name = None
     yield target
     observability._app_name = None

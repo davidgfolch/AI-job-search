@@ -6,7 +6,7 @@ from scrapper.services.gmail.email_exceptions import (
     VerificationCodeExtractionError,
 )
 
-ENV_VARS = {"GMAIL_EMAIL": "test@gmail.com", "GMAIL_APP_PASSWORD": "test_password"}
+ENV_VARS = {"SCRAPPER_GMAIL_EMAIL": "test@gmail.com", "SCRAPPER_GMAIL_APP_PASSWORD": "test_password"}
 
 
 class TestGmailService:

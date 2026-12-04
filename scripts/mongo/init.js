@@ -1,4 +1,4 @@
-db = db.getSiblingDB(process.env.MONGO_DATABASE || 'jobs')
+db = db.getSiblingDB(process.env.COMMONLIB_MONGO_DATABASE || 'jobs')
 
 db.createCollection('company_salary_history')
 db.company_salary_history.createIndex({ job_id: 1 }, { name: 'idx_job_id' })

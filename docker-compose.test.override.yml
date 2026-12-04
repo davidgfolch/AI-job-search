@@ -39,15 +39,15 @@ services:
     environment:
       - COMMONLIB_DB_HOST=mysql_db
       - COMMONLIB_DB_DISCOVERY=False
-      - MONGO_URI=mongodb://root:rootPass@mongo_db:27017/
+      - COMMONLIB_MONGO_URI=mongodb://root:rootPass@mongo_db:27017/
 
   web:
     container_name: ai-job-search-test-web
     ports: !override
       - "15173:5173"
     environment:
-      - BACKEND_DISCOVERY=Disable
-      - BACKEND_URL=http://backend:8000
+      - COMMONLIB_BACKEND_DISCOVERY=Disable
+      - COMMONLIB_BACKEND_URL=http://backend:8000
 
   aienrich:
     container_name: ai-job-search-test-aienrich
@@ -83,7 +83,7 @@ services:
     environment:
       - COMMONLIB_DB_HOST=mysql_db
       - COMMONLIB_DB_DISCOVERY=False
-      - MONGO_URI=mongodb://root:rootPass@mongo_db:27017/
+      - COMMONLIB_MONGO_URI=mongodb://root:rootPass@mongo_db:27017/
 
   aiformfiller:
     container_name: ai-job-search-test-aiformfiller

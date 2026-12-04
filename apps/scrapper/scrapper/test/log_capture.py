@@ -47,7 +47,7 @@ def read_records(app_name: str = APP_NAME):
 @contextlib.contextmanager
 def jsonl_records(tmp_path, monkeypatch, app_name: str = APP_NAME):
     """Point the JSONL writer at `tmp_path` and yield a reader for its records."""
-    monkeypatch.setenv("LOG_DIR", str(tmp_path))
+    monkeypatch.setenv("COMMONLIB_LOG_DIR", str(tmp_path))
     configure_logging(app_name)
     yield lambda: read_records(app_name)
 

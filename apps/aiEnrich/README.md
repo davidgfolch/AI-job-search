@@ -67,7 +67,7 @@ Records go to stdout and are mirrored to `data/logs/aiEnrich.jsonl`, which the b
 
 ### LLM Backend Selection
 
-Select the LLM provider with `AI_ENRICH_LLM_BACKEND` in your `.env` file. The default is `ollama`. This is separate from `AI_ENRICH_BACKEND_URL`, which points at the FastAPI backend. You can also switch it live in the web **Settings → LLM Providers** page: the worker re-reads `.env` on its next job, no restart needed. OpenRouter uses the shared `OPENROUTER_API_KEY`, which can be set in **Settings → LLM Providers** or in `.env.secrets`.
+Select the LLM provider with `AI_ENRICH_LLM_BACKEND` in your `.env` file. The default is `ollama`. This is separate from `AI_ENRICH_BACKEND_URL`, which points at the FastAPI backend. You can also switch it live in the web **Settings → LLM Providers** page: the worker re-reads `.env` on its next job, no restart needed. OpenRouter uses the shared `COMMONLIB_OPENROUTER_API_KEY`, which can be set in **Settings → LLM Providers** or in `.env.secrets`.
 
 ### Watcher notification
 
@@ -117,10 +117,10 @@ AI_ENRICH_OPENROUTER_MODEL=openrouter/free                    # optional, has de
 AI_ENRICH_OPENROUTER_FALLBACK_MODEL=nex-agi/nex-n2.5-pro:free # optional, has default
 ```
 
-And the shared `OPENROUTER_API_KEY`, in **Settings → LLM Providers** or `.env.secrets`:
+And the shared `COMMONLIB_OPENROUTER_API_KEY`, in **Settings → LLM Providers** or `.env.secrets`:
 
 ```bash
-OPENROUTER_API_KEY=sk-or-...
+COMMONLIB_OPENROUTER_API_KEY=sk-or-...
 ```
 
 Get an API key at [openrouter.ai](https://openrouter.ai/keys).
@@ -138,11 +138,11 @@ Any OpenRouter slug works — `openai/gpt-4o-mini`, `anthropic/claude-3.5-sonnet
 
 **Context window**: set `AI_ENRICH_NUM_CTX` (e.g. `32768`) when your Ollama model supports a bigger window; too small a context is the usual cause of truncated model output.
 
-**Oversized inputs**: jobs whose prompt exceeds `AI_ENRICH_INPUT_MAX_LEN` characters (default `30000`) are not sent to the model;
+**Oversized inputs**: jobs whose prompt exceeds `COMMONLIB_AI_INPUT_MAX_LEN` characters (default `30000`) are not sent to the model;
 they are marked with `ai_enrich_error='too long context'` instead. The web UI's **Force Re-enrich** clears the error to retry
 such a job manually.
 
-**Repetition penalty**: `AI_ENRICH_REPEAT_PENALTY` defaults to `1.0` (disabled); raise it only if you observe a repetition loop.
+**Repetition penalty**: `COMMONLIB_REPEAT_PENALTY` defaults to `1.0` (disabled); raise it only if you observe a repetition loop.
 The knob is shared with `aiEnrichSkill` (see [aiEnrichSkill](../aiEnrichSkill/README.md#ollama-backend)).
 
 **Strict extraction**: the model's reply is validated before saving; invalid replies are retried

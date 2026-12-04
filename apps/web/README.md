@@ -67,10 +67,10 @@ Variables are grouped into four logical sections:
 
 | Group | Env Prefix(es) | Description |
 |---|---|---|
-| **Scrapper** | `SCRAPPER_INFOJOBS_`, `SCRAPPER_LINKEDIN_`, `SCRAPPER_GLASSDOOR_`, `SCRAPPER_TECNOEMPLEO_`, `SCRAPPER_INDEED_` | Credentials, cadency, and search options for each scrapper platform. |
-| **AI Enrichment** | `AI_`, `CLEAN_`, `WHERE_`, `SALARY_`, `SKILL_` | Model settings, timeouts, batch sizes, and enrichment flags. |
-| **UI Frontend** | `APPLY_`, `GROSS_`, `VITE_` | UI behaviour like the apply modal default text and gross salary calculator URL. |
-| **System & Base** | Everything else (e.g. `GLOBAL_TZ`, `GMAIL_*`) | Timezone, Gmail 2FA credentials, and other system-level settings. |
+| **Scrapper** | `SCRAPPER_*` | Credentials (including Gmail 2FA), cadency, and search options for each scrapper platform. |
+| **AI Enrichment** | `AI_ENRICH_`, `AI_ENRICHSKILL_`, `AI_CVMATCHER_`, `AI_FORM_` | Model settings, timeouts, batch sizes, and enrichment flags per worker. |
+| **UI Frontend** | `WEB_UI_`, `VITE_` | UI behaviour like the apply modal default text and gross salary calculator URL. |
+| **System & Base** | `COMMONLIB_*` (e.g. `COMMONLIB_TZ`) | Timezone, discovery, database, and other settings shared by several modules. |
 
 - Fields containing `PWD`, `PASSWORD`, or `EMAIL` are rendered as **password inputs**.
 - Each group has a dedicated **Save** button in the group header. A global **Save** button is also available in the section header and footer to save all groups at once.
@@ -103,20 +103,20 @@ The web app resolves the backend API URL when the Vite dev server starts, and ke
 | Docker | `http://backend:8000` → `http://host.docker.internal:8000` → `http://localhost:8000` → LAN scan |
 | Host | `http://localhost:8000` → `http://host.docker.internal:8000` → `http://backend:8000` → LAN scan |
 
-`BACKEND_URL` (when set) pins the target and short-circuits the chain. The LAN scan is only used when `BACKEND_DISCOVERY=True`.
+`COMMONLIB_BACKEND_URL` (when set) pins the target and short-circuits the chain. The LAN scan is only used when `COMMONLIB_BACKEND_DISCOVERY=True`.
 
-**Waiting at startup**: the dev server does not serve until a backend answers, so a container start (or a host reboot, where every container comes up in parallel) never ends up proxying to a dead target. The wait is bounded by `BACKEND_WAIT_TIMEOUT_SECONDS` (default 120); when it expires the web keeps serving and the watchdog takes over.
+**Waiting at startup**: the dev server does not serve until a backend answers, so a container start (or a host reboot, where every container comes up in parallel) never ends up proxying to a dead target. The wait is bounded by `WEB_BACKEND_WAIT_TIMEOUT_SECONDS` (default 120); when it expires the web keeps serving and the watchdog takes over.
 
-**Reconnecting**: a watchdog probes the current target every `BACKEND_CHECK_INTERVAL_SECONDS` (default 10). After `BACKEND_MAX_RETRIES` (default 3) consecutive failures it resolves the backend again (candidate chain + LAN scan) and retargets the live proxy — no restart needed.
+**Reconnecting**: a watchdog probes the current target every `WEB_BACKEND_CHECK_INTERVAL_SECONDS` (default 10). After `WEB_BACKEND_MAX_RETRIES` (default 3) consecutive failures it resolves the backend again (candidate chain + LAN scan) and retargets the live proxy — no restart needed.
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `BACKEND_URL` | – | Pins the backend API URL (skips discovery) |
-| `BACKEND_PORT` | `8000` | Backend API port |
-| `BACKEND_DISCOVERY` | `False` | `True` allows the LAN scan as a last resort |
-| `BACKEND_WAIT_TIMEOUT_SECONDS` | `120` | How long the web waits for the backend at startup |
-| `BACKEND_CHECK_INTERVAL_SECONDS` | `10` | Watchdog probe interval |
-| `BACKEND_MAX_RETRIES` | `3` | Failed probes before the backend is resolved again |
+| `COMMONLIB_BACKEND_URL` | – | Pins the backend API URL (skips discovery) |
+| `COMMONLIB_BACKEND_PORT` | `8000` | Backend API port |
+| `COMMONLIB_BACKEND_DISCOVERY` | `False` | `True` allows the LAN scan as a last resort |
+| `WEB_BACKEND_WAIT_TIMEOUT_SECONDS` | `120` | How long the web waits for the backend at startup |
+| `WEB_BACKEND_CHECK_INTERVAL_SECONDS` | `10` | Watchdog probe interval |
+| `WEB_BACKEND_MAX_RETRIES` | `3` | Failed probes before the backend is resolved again |
 
 ## Setup & Running
 

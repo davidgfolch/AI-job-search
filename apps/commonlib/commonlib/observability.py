@@ -15,17 +15,17 @@ records stay queryable:
     logger.warning("job.retry", attempt=2, delay=3, base_url=url)
 
 Console output goes to stdout, and every record is mirrored to a JSONL file under
-`LOG_DIR` named after the app. Configuration environment variables, all shared with
+`COMMONLIB_LOG_DIR` named after the app. Configuration environment variables, all shared with
 `commonlib.log_writer`; the `AI_ENRICH_*` names predate the modules that share this
 library and are read as deprecated aliases.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `LOG_LEVEL` | `20` | 10=DEBUG, 20=INFO, 30=WARNING, 40=ERROR |
-| `LOG_COLOR` | `True` | Colored console output instead of raw JSON on stdout |
-| `LOG_DIR` | `data/logs` | Directory holding the JSONL files |
-| `LOG_APP_NAME` | `app` | Provisional app name, used until an entrypoint sets one |
-| `LOG_CONSOLE_MODE` | `record` | `record` renders each record, `message` prints only `console=` text |
+| `COMMONLIB_LOG_LEVEL` | `20` | 10=DEBUG, 20=INFO, 30=WARNING, 40=ERROR |
+| `COMMONLIB_LOG_COLOR` | `True` | Colored console output instead of raw JSON on stdout |
+| `COMMONLIB_LOG_DIR` | `data/logs` | Directory holding the JSONL files |
+| `COMMONLIB_LOG_APP_NAME` | `app` | Provisional app name, used until an entrypoint sets one |
+| `COMMONLIB_LOG_CONSOLE_MODE` | `record` | `record` renders each record, `message` prints only `console=` text |
 
 ## Two console modes
 
@@ -41,7 +41,7 @@ is how the scrapper shows its old-style output while the JSONL keeps every struc
 record. Both live in `commonlib.console_render`; see that module for the details.
 
 The mode is resolved on every record, not when structlog is configured, so an
-entrypoint can select it after a shared module already logged. `LOG_LEVEL` is read when
+entrypoint can select it after a shared module already logged. `COMMONLIB_LOG_LEVEL` is read when
 structlog is configured and structlog freezes it on the first log call of each logger,
 so an entrypoint must call `configure_logging()` before any other module logs.
 
@@ -81,15 +81,13 @@ _app_name: str | None = None
 _configured = False
 
 
-def _env(primary: str, legacy: str, default):
-    value = getEnv(primary, None)
-    if value is None:
-        value = getEnv(legacy, None)
+def _env(key: str, default):
+    value = getEnv(key, None)
     return default if value is None or value == "" else value
 
 
 def get_app_name() -> str:
-    return _app_name or _env("LOG_APP_NAME", "AI_ENRICH_LOG_APP_NAME", DEFAULT_APP_NAME)
+    return _app_name or _env("COMMONLIB_LOG_APP_NAME", DEFAULT_APP_NAME)
 
 
 def log_file_path(app_name: str | None = None) -> str:
@@ -146,7 +144,7 @@ def configure_logging(app_name: str | None = None, console: str | None = None) -
     if _configured:
         return get_app_name()
     _configured = True
-    level = int(_env("LOG_LEVEL", "AI_ENRICH_LOG_LEVEL", DEFAULT_LOG_LEVEL))
+    level = int(_env("COMMONLIB_LOG_LEVEL", DEFAULT_LOG_LEVEL))
     structlog.configure(
         processors=[
             structlog.contextvars.merge_contextvars,

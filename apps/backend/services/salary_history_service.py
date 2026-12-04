@@ -6,10 +6,10 @@ from commonlib.mongodb_provider import get_mongo_provider
 from commonlib.repositories.salary_history_repository import SalaryHistoryRepository
 
 
-MONGO_URI = os.getenv("MONGO_URI", "mongodb://root:rootPass@localhost:27017/")
-MONGO_READ_URI = os.getenv("MONGO_READ_URI") or MONGO_URI
-MONGO_WRITE_URI = os.getenv("MONGO_WRITE_URI") or MONGO_URI
-MONGO_DB = os.getenv("MONGO_DATABASE", "jobs")
+COMMONLIB_MONGO_URI = os.getenv("COMMONLIB_MONGO_URI", "mongodb://root:rootPass@localhost:27017/")
+COMMONLIB_MONGO_READ_URI = os.getenv("COMMONLIB_MONGO_READ_URI") or COMMONLIB_MONGO_URI
+COMMONLIB_MONGO_WRITE_URI = os.getenv("COMMONLIB_MONGO_WRITE_URI") or COMMONLIB_MONGO_URI
+MONGO_DB = os.getenv("COMMONLIB_MONGO_DATABASE", "jobs")
 
 _repo: SalaryHistoryRepository | None = None
 
@@ -18,7 +18,7 @@ def _repository() -> SalaryHistoryRepository:
     """Build the Mongo repository on first use, resolving host/LAN discovery."""
     global _repo
     if _repo is None:
-        provider = get_mongo_provider(resolve_mongo_uri(MONGO_READ_URI), resolve_mongo_uri(MONGO_WRITE_URI), MONGO_DB)
+        provider = get_mongo_provider(resolve_mongo_uri(COMMONLIB_MONGO_READ_URI), resolve_mongo_uri(COMMONLIB_MONGO_WRITE_URI), MONGO_DB)
         _repo = SalaryHistoryRepository(provider)
     return _repo
 

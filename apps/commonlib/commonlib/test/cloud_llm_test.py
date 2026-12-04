@@ -13,7 +13,7 @@ def test_registry_covers_every_provider(provider):
     assert is_cloud(provider)
     spec = PROVIDERS[provider]
     assert spec.base_url.startswith("https://")
-    assert spec.api_key_env.endswith("_KEY") or spec.api_key_env == "HF_TOKEN"
+    assert spec.api_key_env.endswith("_KEY") or spec.api_key_env == "COMMONLIB_HF_TOKEN"
     assert spec.default_model
 
 
@@ -23,8 +23,8 @@ def test_local_backends_are_not_cloud(provider):
 
 
 @pytest.mark.parametrize("provider,expected", [
-    (GEMINI, "GEMINI_API_KEY"), (GROQ, "GROQ_API_KEY"),
-    (CEREBRAS, "CEREBRAS_API_KEY"), (HF_INFERENCE, "HF_TOKEN"),
+    (GEMINI, "COMMONLIB_GEMINI_API_KEY"), (GROQ, "COMMONLIB_GROQ_API_KEY"),
+    (CEREBRAS, "COMMONLIB_CEREBRAS_API_KEY"), (HF_INFERENCE, "COMMONLIB_HF_TOKEN"),
 ])
 def test_get_api_key_reads_provider_secret(provider, expected):
     with patch("commonlib.cloud_llm.getEnvFile", return_value="secret") as read:
@@ -34,12 +34,12 @@ def test_get_api_key_reads_provider_secret(provider, expected):
 
 def test_get_api_key_rejects_missing_secret():
     with patch("commonlib.cloud_llm.getEnvFile", return_value=""):
-        with pytest.raises(ValueError, match="GROQ_API_KEY is not set"):
+        with pytest.raises(ValueError, match="COMMONLIB_GROQ_API_KEY is not set"):
             get_api_key(GROQ)
 
 
 def test_base_url_and_model_honor_env_overrides():
-    values = {f"{GROQ.upper()}_MODEL": "custom/model", "GROQ_BASE_URL": "http://local/v1"}
+    values = {"COMMONLIB_GROQ_MODEL": "custom/model", "COMMONLIB_GROQ_BASE_URL": "http://local/v1"}
     with patch("commonlib.cloud_llm.getEnvFile", side_effect=lambda key, default: values.get(key, default)):
         assert get_model(GROQ) == "custom/model"
         assert get_base_url(GROQ) == "http://local/v1"
@@ -121,6 +121,12 @@ def test_chat_honors_explicit_model():
 def test_get_module_model_reads_worker_scoped_key(module, provider, key):
     with patch("commonlib.cloud_llm.getEnvFile", side_effect=lambda name, default: "chosen" if name == key else default):
         assert get_module_model(module, provider) == "chosen"
+
+
+@pytest.mark.parametrize("module", ["FOO", "foo", "", "AI_ENRICH_SKILL"])
+def test_get_module_model_rejects_unknown_module(module):
+    with pytest.raises(ValueError, match="is not a module prefix"):
+        get_module_model(module, GROQ)
 
 
 def _models_response(data):

@@ -12,8 +12,8 @@ from commonlib.observability import get_logger
 
 logger = get_logger("commonlib.sync.mysql_sync")
 
-CONTAINER = os.getenv('MYSQL_SYNC_CONTAINER', 'ai-job-search-mysql')
-MYSQL_PWD = os.getenv('MYSQL_SYNC_PASSWORD', 'rootPass')
+CONTAINER = os.getenv('COMMONLIB_MYSQL_SYNC_CONTAINER', 'ai-job-search-mysql')
+MYSQL_PWD = os.getenv('COMMONLIB_MYSQL_SYNC_PASSWORD', 'rootPass')
 DB_NAME = os.getenv('COMMONLIB_DB_NAME', 'jobs')
 REPO_ROOT = Path(__file__).resolve().parents[4]
 DEFAULT_DUMP_DIR = REPO_ROOT / 'scripts' / 'mysql' / 'backups'

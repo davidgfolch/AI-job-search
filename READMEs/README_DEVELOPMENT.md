@@ -32,7 +32,7 @@ instead.
 
 ### E2E isolation from the live stack
 
-E2E specs mock every API call. The runner starts its own Vite server on port 5174 pinned to an unreachable backend (`BACKEND_URL=http://127.0.0.1:1`) and never reuses an existing server, so a leaked request cannot reach the live backend or its database. In addition, a shared auto-fixture returns 404 for unmocked reads and **fails the test** on any unmocked `POST`/`PUT`/`PATCH`/`DELETE` to `/api/`; add an explicit `page.route` mock in the spec instead. The Docker sandbox (`scripts/test-sandbox.sh` / `dev.sh sandbox`) is for Dependabot verification, not E2E.
+E2E specs mock every API call. The runner starts its own Vite server on port 5174 pinned to an unreachable backend (`COMMONLIB_BACKEND_URL=http://127.0.0.1:1`) and never reuses an existing server, so a leaked request cannot reach the live backend or its database. In addition, a shared auto-fixture returns 404 for unmocked reads and **fails the test** on any unmocked `POST`/`PUT`/`PATCH`/`DELETE` to `/api/`; add an explicit `page.route` mock in the spec instead. The Docker sandbox (`scripts/test-sandbox.sh` / `dev.sh sandbox`) is for Dependabot verification, not E2E.
 
 ## Parallel Development (sibling clones)
 
@@ -233,7 +233,7 @@ def run():
     logger.info("app.started")
 ```
 
-The order matters. `LOG_LEVEL` and `LOG_COLOR` are read once, when structlog is first configured, and frozen on each logger's first call. The app *name* is resolved per record, so a later `configure_logging()` still re-points the JSONL file; the level cannot change that late.
+The order matters. `COMMONLIB_LOG_LEVEL` and `COMMONLIB_LOG_COLOR` are read once, when structlog is first configured, and frozen on each logger's first call. The app *name* is resolved per record, so a later `configure_logging()` still re-points the JSONL file; the level cannot change that late.
 
 `module` is stamped from the **caller**, so a record names the app module that produced it even when a shared `commonlib` helper logged it: `commonlib.terminalUtil.consoleTimer` called from `aiEnrich.pipeline` records `aiEnrich.pipeline`. The processor walks past the `structlog`, `commonlib` and test-runner frames and takes the first frame outside them, stopping at `__main__`. The name given to `get_logger(name)` is only the fallback for a record with no app frame above it, and it is still bound explicitly because `structlog.get_logger(name)` hands the name to the logger factory and `PrintLoggerFactory` discards it.
 
@@ -299,7 +299,7 @@ The mode is resolved per record instead of when structlog is configured, so an e
 
 Two rules follow from the split:
 
-- A record that prints something a person needed before `LOG_LEVEL=20` became the default is logged at `info`, even if the wording says "DEBUG". Keep the level meaningful, not the old severity.
+- A record that prints something a person needed before `COMMONLIB_LOG_LEVEL=20` became the default is logged at `info`, even if the wording says "DEBUG". Keep the level meaningful, not the old severity.
 - The console text is still a log line, so it obeys the same rules: no secrets, no blobs, and no query strings that carry tracking parameters.
 
 ### Configuration
@@ -308,15 +308,15 @@ All apps share these variables. Set shared defaults in `.env`, machine-local ove
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `LOG_LEVEL` | `20` | 10=DEBUG, 20=INFO, 30=WARNING, 40=ERROR |
-| `LOG_COLOR` | `True` | Colored console output instead of raw JSON on stdout |
-| `LOG_CONSOLE_MODE` | `record` | `record` renders each record, `message` prints only the `console=` text |
-| `LOG_DIR` | `data/logs` | Directory holding the JSONL files |
-| `LOG_APP_NAME` | `app` | Provisional app name, used until an entrypoint sets one |
-| `LOG_FILE_MAX_BYTES` | `10485760` | Rotate the file once it grows past this |
-| `LOG_FILE_BACKUP_COUNT` | `5` | Rotated files to keep (`<app>.jsonl.1` … `.N`) |
+| `COMMONLIB_LOG_LEVEL` | `20` | 10=DEBUG, 20=INFO, 30=WARNING, 40=ERROR |
+| `COMMONLIB_LOG_COLOR` | `True` | Colored console output instead of raw JSON on stdout |
+| `COMMONLIB_LOG_CONSOLE_MODE` | `record` | `record` renders each record, `message` prints only the `console=` text |
+| `COMMONLIB_LOG_DIR` | `data/logs` | Directory holding the JSONL files |
+| `COMMONLIB_LOG_APP_NAME` | `app` | Provisional app name, used until an entrypoint sets one |
+| `COMMONLIB_LOG_FILE_MAX_BYTES` | `10485760` | Rotate the file once it grows past this |
+| `COMMONLIB_LOG_FILE_BACKUP_COUNT` | `5` | Rotated files to keep (`<app>.jsonl.1` … `.N`) |
 
-`AI_ENRICH_LOG_*` names predate the modules that share this library and are still read as deprecated aliases; prefer the generic names for new configuration. `LOG_CONSOLE_MODE` is what an entrypoint passes as `console=` to `configure_logging`; an app such as the scrapper hard-codes its mode and only reads the variable when no entrypoint has selected one.
+`COMMONLIB_LOG_CONSOLE_MODE` is what an entrypoint passes as `console=` to `configure_logging`; an app such as the scrapper hard-codes its mode and only reads the variable when no entrypoint has selected one.
 
 ### Output layout
 

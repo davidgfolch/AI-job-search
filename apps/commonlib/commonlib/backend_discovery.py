@@ -1,7 +1,7 @@
 """Resolve the FastAPI backend URL with the shared LAN discovery stack.
 
 Used by services that have to reach the backend without a bespoke URL setting:
-an explicit ``BACKEND_URL`` pins the target, otherwise the usual Docker/host
+an explicit ``COMMONLIB_BACKEND_URL`` pins the target, otherwise the usual Docker/host
 candidates are probed via ``/health`` and, as a last resort, the LAN is scanned
 with ``commonlib.network`` and cached by ``discovery_cache``.
 """
@@ -18,10 +18,10 @@ from commonlib.ollama_config import backend_candidate_urls
 
 logger = get_logger("commonlib.backend_discovery")
 
-BACKEND_URL_ENV = "BACKEND_URL"
-BACKEND_PORT_ENV = "BACKEND_PORT"
-BACKEND_DISCOVERY_ENV = "BACKEND_DISCOVERY"
-PROBE_TIMEOUT_ENV = "BACKEND_PROBE_TIMEOUT"
+BACKEND_URL_ENV = "COMMONLIB_BACKEND_URL"
+BACKEND_PORT_ENV = "COMMONLIB_BACKEND_PORT"
+BACKEND_DISCOVERY_ENV = "COMMONLIB_BACKEND_DISCOVERY"
+PROBE_TIMEOUT_ENV = "COMMONLIB_BACKEND_PROBE_TIMEOUT"
 DEFAULT_BACKEND_PORT = 8000
 DEFAULT_PROBE_TIMEOUT = 10.0
 HEALTH_PATH = "/health"

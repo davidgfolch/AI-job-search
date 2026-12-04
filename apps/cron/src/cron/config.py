@@ -3,10 +3,10 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-MONGO_URI = os.getenv("MONGO_URI", "mongodb://root:rootPass@localhost:27017/")
-MONGO_READ_URI = os.getenv("MONGO_READ_URI") or MONGO_URI
-MONGO_WRITE_URI = os.getenv("MONGO_WRITE_URI") or MONGO_URI
-MONGO_DATABASE = os.getenv("MONGO_DATABASE", "jobs")
+COMMONLIB_MONGO_URI = os.getenv("COMMONLIB_MONGO_URI", "mongodb://root:rootPass@localhost:27017/")
+COMMONLIB_MONGO_READ_URI = os.getenv("COMMONLIB_MONGO_READ_URI") or COMMONLIB_MONGO_URI
+COMMONLIB_MONGO_WRITE_URI = os.getenv("COMMONLIB_MONGO_WRITE_URI") or COMMONLIB_MONGO_URI
+COMMONLIB_MONGO_DATABASE = os.getenv("COMMONLIB_MONGO_DATABASE", "jobs")
 
 COMMONLIB_DB_HOST = os.getenv("COMMONLIB_DB_HOST", "127.0.0.1")
 

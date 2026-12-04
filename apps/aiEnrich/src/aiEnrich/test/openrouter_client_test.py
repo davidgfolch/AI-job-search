@@ -106,7 +106,7 @@ class TestQueryOpenrouter:
 
     def test_missing_api_key_raises(self):
         with patch("aiEnrich.openrouter_client.getEnvFile", return_value=""):
-            with pytest.raises(ValueError, match="OPENROUTER_API_KEY"):
+            with pytest.raises(ValueError, match="COMMONLIB_OPENROUTER_API_KEY"):
                 query_openrouter("prompt")
 
     @patch("aiEnrich.openrouter_client.OpenAI")
@@ -115,7 +115,7 @@ class TestQueryOpenrouter:
         with patch("aiEnrich.openrouter_client.getEnvFile", return_value="sk-or-shared") as mock_get_key:
             result = query_openrouter("prompt")
         assert result == '{"key": "value"}'
-        mock_get_key.assert_called_once_with("OPENROUTER_API_KEY", "")
+        mock_get_key.assert_called_once_with("COMMONLIB_OPENROUTER_API_KEY", "")
         assert mock_openai_class.call_args[1]["api_key"] == "sk-or-shared"
 
 
