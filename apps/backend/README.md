@@ -106,7 +106,7 @@ Configuration:
   [Distributed execution](../../READMEs/DISTRIBUTED_EXECUTION.md#ollama-host-container-or-another-lan-machine).
 - AI backend: `AI_ENRICH_LLM_BACKEND` selects the provider (`"ollama"` or `"openrouter"`, default `"ollama"`).
 - Activity freshness: `BACKEND_DASHBOARD_ACTIVITY_WINDOW_SECONDS` (default `86400`).
-- URL overrides: `BACKEND_DASHBOARD_BACKEND_URL`, `BACKEND_DASHBOARD_WEB_URL`, `BACKEND_DASHBOARD_FORM_FILLER_URL`, `PROMETHEUS_URL`, `GRAFANA_URL`; MongoDB uses `COMMONLIB_MONGO_URI`. Database URLs never expose credentials.
+- URL overrides: `BACKEND_DASHBOARD_BACKEND_URL`, `BACKEND_DASHBOARD_FORM_FILLER_URL`, `PROMETHEUS_URL`, `GRAFANA_URL`; MongoDB uses `COMMONLIB_MONGO_URI`. Database URLs never expose credentials.
 
 ## Watcher API
 

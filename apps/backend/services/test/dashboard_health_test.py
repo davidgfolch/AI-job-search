@@ -35,7 +35,7 @@ def test_infrastructure_covers_every_service():
     with _probes(repo):
         entries = health.get_infrastructure_status(repo)
     assert [e["name"] for e in entries] == [
-        "ollama", "backend", "web", "mysql", "mongo", "aiformfiller", "cron", "scrapper", "prometheus", "grafana"
+        "ollama", "backend", "mysql", "mongo", "aiformfiller", "cron", "scrapper", "prometheus", "grafana"
     ]
     assert {e["kind"] for e in entries} == {"ollama", "http", "database", "activity"}
     repo.check_ollama_errors.assert_called_once()
@@ -47,7 +47,7 @@ def test_http_entries_probe_their_health_paths():
         entries = health.get_infrastructure_status(repo)
     by_name = {e["name"]: e for e in entries}
     paths = [call.args[1] for call in http_probe.call_args_list]
-    assert paths == ["/health", "/", "/api/health", "/-/healthy", "/api/health"]
+    assert paths == ["/health", "/api/health", "/-/healthy", "/api/health"]
     assert by_name["backend"]["reachable"] is True
     assert by_name["backend"]["detail"] == "/health"
     assert by_name["prometheus"]["url"] == "http://service"
@@ -58,8 +58,8 @@ def test_http_down_state_is_reported():
     with _probes(repo, http_result={"reachable": False, "url": "http://down"}):
         entries = health.get_infrastructure_status(repo)
     by_name = {e["name"]: e for e in entries}
-    assert by_name["web"]["reachable"] is False
-    assert by_name["web"]["url"] == "http://down"
+    assert by_name["backend"]["reachable"] is False
+    assert by_name["backend"]["url"] == "http://down"
 
 
 def test_database_entries_report_ping_results():

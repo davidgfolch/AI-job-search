@@ -173,7 +173,6 @@ export async function setupDashboardMocks(page: Page): Promise<void> {
             infrastructure: [
                 { name: 'ollama', displayName: 'Ollama', kind: 'ollama', reachable: true, url: 'http://192.168.1.45:11434', detail: 'Ollama server', lastActivity: null, serverIp: '192.168.1.45', isLan: true },
                 { name: 'backend', displayName: 'Backend', kind: 'http', reachable: true, url: 'http://backend:8000', detail: '/health', lastActivity: null },
-                { name: 'web', displayName: 'Web', kind: 'http', reachable: true, url: 'http://web:5173', detail: '/', lastActivity: null },
                 { name: 'mysql', displayName: 'MySQL', kind: 'database', reachable: true, url: 'mysql://mysql_db:3306', detail: 'Connected', lastActivity: null },
                 { name: 'mongo', displayName: 'MongoDB', kind: 'database', reachable: true, url: 'mongodb://mongo_db:27017', detail: 'Connected', lastActivity: null },
                 { name: 'aiformfiller', displayName: 'AI Form Filler', kind: 'http', reachable: true, url: 'http://aiformfiller:8080', detail: '/api/health', lastActivity: null },

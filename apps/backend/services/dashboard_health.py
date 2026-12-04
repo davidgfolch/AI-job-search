@@ -14,7 +14,6 @@ _IN_DOCKER = isDocker()
 PROMETHEUS_URL = getEnv("PROMETHEUS_URL", "http://host.docker.internal:9090").strip().rstrip("/")
 GRAFANA_URL = getEnv("GRAFANA_URL", "http://host.docker.internal:3000").strip().rstrip("/")
 BACKEND_URL = getEnv("BACKEND_DASHBOARD_BACKEND_URL", "http://backend:8000" if _IN_DOCKER else "http://localhost:8000").strip().rstrip("/")
-WEB_URL = getEnv("BACKEND_DASHBOARD_WEB_URL", "http://web:5173" if _IN_DOCKER else "http://localhost:5173").strip().rstrip("/")
 FORM_FILLER_URL = getEnv("BACKEND_DASHBOARD_FORM_FILLER_URL", "http://aiformfiller:8080" if _IN_DOCKER else "http://localhost:8080").strip().rstrip("/")
 ACTIVITY_WINDOW_SECONDS = int(getEnv("BACKEND_DASHBOARD_ACTIVITY_WINDOW_SECONDS", "86400"))
 
@@ -28,7 +27,6 @@ def get_infrastructure_status(repo: DashboardRepository) -> list[dict]:
     return [
         _ollama_entry(repo),
         _http_entry("backend", "Backend", BACKEND_URL, "/health"),
-        _http_entry("web", "Web", WEB_URL, "/"),
         _database_entry("mysql", "MySQL", db_repo.display_url("mysql", ""), mysql_ok, mysql_detail),
         _database_entry("mongo", "MongoDB", db_repo.display_url("mongo", mongo_uri), mongo_ok, mongo_detail),
         _http_entry("aiformfiller", "AI Form Filler", FORM_FILLER_URL, "/api/health"),
