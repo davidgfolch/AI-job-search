@@ -5,6 +5,7 @@ import { getJobStatusBadges } from './statusBadges';
 import { useAutoLoadMore } from '../hooks/useAutoLoadMore';
 import { useScrollSelectedIntoView } from '../hooks/useScrollSelectedIntoView';
 import { calculateLapsedTime, calculateLapsedTimeDetail } from '../../common/utils/dateUtils';
+import HoverTooltip from '../../common/components/core/HoverTooltip';
 
 interface JobTableProps {
     jobs: Job[];
@@ -116,7 +117,9 @@ export default function JobTable({
                             <td className="status-column text-no-wrap">
                                 <div className="status-badges">
                                     {job.comments && (
-                                        <span className="status-badge status-comments" title={job.comments}>📝</span>
+                                        <HoverTooltip content={job.comments}>
+                                            <span className="status-badge status-comments">📝</span>
+                                        </HoverTooltip>
                                     )}
                                     {getJobStatusBadges(job, filters).map(badge => (
                                         <span

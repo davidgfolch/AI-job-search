@@ -1,0 +1,24 @@
+.hover-tooltip-anchor {
+    display: inline-flex;
+}
+
+.hover-tooltip {
+    position: fixed;
+    z-index: 1000;
+    max-width: 20rem;
+    max-height: 40vh;
+    /* Not interactive (pointer-events: none), so a scrollbar would be unreachable. */
+    overflow: hidden;
+    padding: 0.5rem 0.625rem;
+    border: 1px solid var(--border-color-light, #4b5563);
+    border-radius: 6px;
+    background: var(--bg-secondary, #1f2937);
+    color: var(--text-primary, #e5e7eb);
+    font-size: 0.75rem;
+    line-height: 1.35;
+    /* The content is plain text: keep the typed newlines and wrap very long words. */
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+}

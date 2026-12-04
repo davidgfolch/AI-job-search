@@ -78,7 +78,12 @@ test.describe('Job table status badges', () => {
         const interviewBadge = page.locator('#job-row-1 .status-badge.status-interview');
         await expect(interviewBadge).toHaveText('2');
         await expect(interviewBadge).toHaveAttribute('title', 'Interviews: Interview (RH), Interview (Tech)');
-        await expect(page.locator('#job-row-1 .status-badge.status-comments')).toHaveAttribute('title', 'Called the recruiter\nAsked about the salary range');
+        await page.locator('#job-row-1 .status-badge.status-comments').hover();
+        const commentsTooltip = page.getByRole('tooltip');
+        await expect(commentsTooltip).toContainText('Called the recruiter');
+        await expect(commentsTooltip).toContainText('Asked about the salary range');
+        // `pre-wrap` is what turns the comment newlines into visible line breaks in every browser.
+        await expect(commentsTooltip).toHaveCSS('white-space', 'pre-wrap');
 
         // Icons only: no letter fallback is rendered for a known flag.
         expect(texts.every(text => !/^[A-Za-z]$/.test(text))).toBe(true);
