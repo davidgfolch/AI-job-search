@@ -20,8 +20,17 @@ export function useAutoResizeTextArea(
         if (!element) return;
 
         const resize = () => {
+            // Preserve cursor position before resize
+            const { selectionStart, selectionEnd } = element;
+            const scrollTop = element.scrollTop;
+
             element.style.height = 'auto';
             element.style.height = `${element.scrollHeight + 5}px`;
+
+            // Restore cursor position after resize
+            element.selectionStart = selectionStart;
+            element.selectionEnd = selectionEnd;
+            element.scrollTop = scrollTop;
         };
 
         // Store resize function in ref for ResizeObserver callback

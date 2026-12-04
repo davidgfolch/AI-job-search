@@ -73,6 +73,7 @@ interface JobDetailProps {
         setShowCalculator(!!savedCalcParams);
     }
     const [isScrolled, setIsScrolled] = useState(false);
+    const [commentsCollapsed, setCommentsCollapsed] = useState(false);
 
     const handleScroll = useCallback(() => {
         if (contentRef.current) setIsScrolled(contentRef.current.scrollTop > 50);
@@ -102,7 +103,17 @@ interface JobDetailProps {
                     <JobDetailInfo job={job} appliedCompanyJobs={appliedCompanyJobs || []} loadingApplied={loadingApplied} onUpdate={onUpdate} onToggleCalculator={() => setShowCalculator(!showCalculator)} />
                     {showCalculator && <SalaryCalculator key={job.id} onClose={() => setShowCalculator(false)} job={job} onUpdate={onUpdate} initialParams={savedCalcParams} allSavedParams={allSavedCalcParams} />}
                     {job.comments && (
-                        <div className="job-comments"><h3>Comments</h3><div className="markdown-content"><ReactMarkdownCustom>{job.comments}</ReactMarkdownCustom></div></div>
+                        <div className="job-comments">
+                            <h3 onClick={() => setCommentsCollapsed(!commentsCollapsed)} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                Comments
+                                <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>
+                                    {commentsCollapsed ? '▶' : '▼'}
+                                </span>
+                            </h3>
+                            {!commentsCollapsed && (
+                                <div className="markdown-content"><ReactMarkdownCustom>{job.comments}</ReactMarkdownCustom></div>
+                            )}
+                        </div>
                     )}
                     {job.markdown && (
                         <div className="job-markdown"><div className="markdown-content"><ReactMarkdownCustom>{job.markdown}</ReactMarkdownCustom></div></div>
