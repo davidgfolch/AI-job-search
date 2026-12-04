@@ -3,6 +3,8 @@ import ReactMarkdown from 'react-markdown';
 
 interface ReactMarkdownCustomProps {
     children: string | null | undefined;
+    /** Render single newlines as visible line breaks (GitHub "breaks"). Plain Markdown collapses them into a space. */
+    breaks?: boolean;
 }
 
 const slugify = (text: string) => {
@@ -34,12 +36,16 @@ const createHeadingRenderer = (level: number) => {
     };
 };
 
-export default function ReactMarkdownCustom({ children }: ReactMarkdownCustomProps) {
+// A Markdown hard break is two trailing spaces before the newline; collapsing blank lines stays a paragraph break.
+const toHardBreaks = (text: string) => text.replace(/\r?\n/g, '  \n');
+
+export default function ReactMarkdownCustom({ children, breaks = false }: ReactMarkdownCustomProps) {
     if (!children) return null;
 
     // Transform :color[text] syntax to markdown links before rendering
     // This allows us to intercept them in the link renderer
-    const processedContent = children.replace(/:(\w+)\[(.*?)\]/g, '[$2](#color-$1)');
+    let processedContent = children.replace(/:(\w+)\[(.*?)\]/g, '[$2](#color-$1)');
+    if (breaks) processedContent = toHardBreaks(processedContent);
 
     return (
         <ReactMarkdown

@@ -36,6 +36,22 @@ describe('ReactMarkdownCustom', () => {
         expect(blueSpan.style.color).toBe('blue');
     });
 
+    it('collapses single newlines by default', () => {
+        const { container } = render(<ReactMarkdownCustom>{'line one\nline two'}</ReactMarkdownCustom>);
+        expect(container.querySelector('br')).toBeNull();
+        expect(screen.getByText(/line one line two/)).toBeInTheDocument();
+    });
+
+    it('renders single newlines as line breaks when breaks is enabled', () => {
+        const { container } = render(<ReactMarkdownCustom breaks>{'line one\nline two'}</ReactMarkdownCustom>);
+        expect(container.querySelector('br')).not.toBeNull();
+    });
+
+    it('keeps paragraph breaks when breaks is enabled', () => {
+        const { container } = render(<ReactMarkdownCustom breaks>{'para one\n\npara two'}</ReactMarkdownCustom>);
+        expect(container.querySelectorAll('p')).toHaveLength(2);
+    });
+
     it('handles null children gracefully', () => {
         const { container } = render(<ReactMarkdownCustom>{null}</ReactMarkdownCustom>);
         expect(container).toBeEmptyDOMElement();

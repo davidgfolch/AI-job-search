@@ -111,7 +111,7 @@ interface JobDetailProps {
                                 </span>
                             </h3>
                             {!commentsCollapsed && (
-                                <div className="markdown-content"><ReactMarkdownCustom>{job.comments}</ReactMarkdownCustom></div>
+                                <div className="markdown-content"><ReactMarkdownCustom breaks>{job.comments}</ReactMarkdownCustom></div>
                             )}
                         </div>
                     )}
