@@ -20,7 +20,7 @@ const BUSY_JOB = {
     interview_tech: true,
     ai_enriched: true,
     easy_apply: true,
-    comments: 'Called the recruiter',
+    comments: 'Called the recruiter\nAsked about the salary range',
 };
 
 const PLAIN_JOB = { ...MOCK_JOB_1, id: 2, title: 'Plain engineer', company: 'Quiet Corp', ai_enriched: false };
@@ -78,7 +78,7 @@ test.describe('Job table status badges', () => {
         const interviewBadge = page.locator('#job-row-1 .status-badge.status-interview');
         await expect(interviewBadge).toHaveText('2');
         await expect(interviewBadge).toHaveAttribute('title', 'Interviews: Interview (RH), Interview (Tech)');
-        await expect(page.locator('#job-row-1 .status-badge.status-comments')).toHaveAttribute('title', 'Has comments');
+        await expect(page.locator('#job-row-1 .status-badge.status-comments')).toHaveAttribute('title', 'Called the recruiter\nAsked about the salary range');
 
         // Icons only: no letter fallback is rendered for a known flag.
         expect(texts.every(text => !/^[A-Za-z]$/.test(text))).toBe(true);

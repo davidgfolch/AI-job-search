@@ -43,6 +43,10 @@
     cursor: pointer;
     transition: all 0.3s;
     text-transform: capitalize;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    white-space: nowrap;
 }
 
 .status-pill:hover {
@@ -275,4 +279,34 @@
     flex-wrap: wrap;
     gap: 0.25rem;
     margin-left: 0.25rem;
+}
+
+.status-pill-icon {
+    flex-shrink: 0;
+}
+
+.status-pill-label {
+    display: inline;
+}
+
+@media (max-width: 768px) {
+    .status-pill.has-icon {
+        padding: 0.35rem 0.6rem;
+    }
+
+    .status-pill.has-icon .status-pill-icon {
+        margin-right: 0;
+    }
+
+    .status-pill.has-icon .status-pill-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+    }
 }

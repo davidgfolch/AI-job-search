@@ -121,6 +121,7 @@ services:
       - COMMONLIB_BACKEND_DISCOVERY=False
       - COMMONLIB_BACKEND_URL=http://backend:8000
       - TZ=${COMMONLIB_TZ}
+      - CHOKIDAR_USEPOLLING=true
     depends_on:
       backend:
         condition: service_started

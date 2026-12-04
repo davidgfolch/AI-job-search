@@ -1,4 +1,5 @@
 import { BOOLEAN_FILTERS } from '../constants';
+import { STATUS_ICONS } from './statusBadges';
 
 interface StatusButtonsProps {
     statusState: Record<string, boolean>;
@@ -10,10 +11,12 @@ export default function StatusButtons({ statusState, handleStatusToggle }: Statu
         <div className="status-form">
             <div className="status-pills">
                 {BOOLEAN_FILTERS.map((filter: { key: string, label: string }) => (
-                    <button key={filter.key} className={`status-pill ${statusState[filter.key] ? 'active' : ''}`}
+                    <button key={filter.key} className={`status-pill ${STATUS_ICONS[filter.key] ? 'has-icon' : ''} ${statusState[filter.key] ? 'active' : ''}`}
                         onClick={() => handleStatusToggle(filter.key as string)}
-                        type="button">
-                        {filter.label}
+                        type="button"
+                        title={filter.label}>
+                        {STATUS_ICONS[filter.key] && <span className="status-pill-icon" aria-hidden="true">{STATUS_ICONS[filter.key]}</span>}
+                        <span className="status-pill-label">{filter.label}</span>
                     </button>
                 ))}
             </div>

@@ -58,8 +58,8 @@ describe('JobEditForm', () => {
 
     it('shows active state for true status fields', () => {
         render(<JobEditForm job={mockJob} onUpdate={onUpdateMock} />);
-        expect(screen.getByText('AI Enriched')).toHaveClass('active');
-        expect(screen.getByText('Flagged')).not.toHaveClass('active');
+        expect(screen.getByRole('button', { name: 'AI Enriched' })).toHaveClass('active');
+        expect(screen.getByRole('button', { name: 'Flagged' })).not.toHaveClass('active');
     });
 
     it('syncs form fields when job prop changes', () => {
@@ -72,12 +72,12 @@ describe('JobEditForm', () => {
 
     it('toggles status pill in create mode (local state only)', () => {
         render(<JobEditForm job={null} onUpdate={onUpdateMock} mode="create" />);
-        const flaggedPill = screen.getByText('Flagged');
-        
+        const flaggedPill = screen.getByRole('button', { name: 'Flagged' });
+
         fireEvent.click(flaggedPill);
         expect(flaggedPill).toHaveClass('active');
-        expect(onUpdateMock).not.toHaveBeenCalled(); 
-        
+        expect(onUpdateMock).not.toHaveBeenCalled();
+
         fireEvent.click(flaggedPill);
         expect(flaggedPill).not.toHaveClass('active');
     });

@@ -116,7 +116,7 @@ export default function JobTable({
                             <td className="status-column text-no-wrap">
                                 <div className="status-badges">
                                     {job.comments && (
-                                        <span className="status-badge status-comments" title="Has comments">📝</span>
+                                        <span className="status-badge status-comments" title={job.comments}>📝</span>
                                     )}
                                     {getJobStatusBadges(job, filters).map(badge => (
                                         <span

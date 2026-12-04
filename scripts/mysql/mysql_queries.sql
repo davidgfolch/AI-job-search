@@ -15,9 +15,10 @@ select * from jobs WHERE
 select title, company, location, url, markdown , salary, required_technologies, optional_technologies from jobs
 -- update jobs set ai_enriched=1, flagged=1, comments='AI enrichment hangs on this job'
 
-update jobs set ai_enriched=0, salary=NULL, required_technologies=NULL, optional_technologies=NULL, modality=null
+update jobs set ai_enriched=0, salary=NULL, required_technologies=NULL, optional_technologies=NULL, modality=null, hybrid_info=null, ignored=null
 -- WHERE modality is null
-LIMIT 5;
+where flagged=1 and DATE(created) > DATE_SUB(CURDATE(), INTERVAL 2 DAY);
+--LIMIT 5;
 
  AND DATE(created) >= '2026-03-18 15:50:00'
  -- AND DATE(created) >= DATE_SUB(CURDATE(), INTERVAL 8 HOUR)

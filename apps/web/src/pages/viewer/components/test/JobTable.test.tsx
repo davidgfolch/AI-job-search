@@ -194,6 +194,14 @@ describe('JobTable', () => {
         ]);
     });
 
+    it('uses the comment text as the comments badge tooltip, keeping its line breaks', () => {
+        const jobs = createMockJobs(1, { comments: 'Called the recruiter\nAsked about the salary range' });
+        const { container } = render(<JobTable {...defaultProps} jobs={jobs} />);
+
+        const badge = container.querySelector('tbody td.status-column .status-comments')!;
+        expect(badge.getAttribute('title')).toBe('Called the recruiter\nAsked about the salary range');
+    });
+
     it('hides the badges for the flags the pill filters already constrain', () => {
         const jobs = createMockJobs(1, { comments: null, ai_enriched: false, flagged: true, applied: true, closed: true });
         const { container } = render(<JobTable {...defaultProps} jobs={jobs} filters={{ flagged: true, applied: false }} />);
