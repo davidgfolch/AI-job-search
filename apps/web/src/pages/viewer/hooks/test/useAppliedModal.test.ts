@@ -107,7 +107,7 @@ describe('useAppliedModal', () => {
         const { result } = renderHook(() => useAppliedModal(createMockProps({ selectedJob: jobWithExistingComment, onJobUpdate })));
         act(() => { result.current.openModal(); });
         await act(async () => { await result.current.handleConfirm(true, '- applied with new comment'); });
-        expect(onJobUpdate).toHaveBeenCalledWith({ applied: true, comments: 'existing comment - applied with new comment' });
+        expect(onJobUpdate).toHaveBeenCalledWith({ applied: true, comments: 'existing comment\n- applied with new comment' });
     });
 
     it('should handle bulk confirmation with comment', async () => {

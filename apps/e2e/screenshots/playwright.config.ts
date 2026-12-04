@@ -6,11 +6,11 @@ import path from 'node:path';
  *
  * Two targets:
  * - default: the Vite dev server with every `/api/**` call mocked (deterministic, no backend/DB, safe in CI)
- * - `SCREENSHOTS_BASE_URL=http://localhost:5173`: a running stack (e.g. `docker-compose up -d`), no mocks
+ * - `E2E_SCREENSHOTS_BASE_URL=http://localhost:5173`: a running stack (e.g. `docker-compose up -d`), no mocks
  *
  * Run with `npm run screenshots` from apps/e2e. Output: READMEs/assets/screenshots/<shot>-<project>.png
  */
-const LIVE_BASE_URL = process.env.SCREENSHOTS_BASE_URL;
+const LIVE_BASE_URL = process.env.E2E_SCREENSHOTS_BASE_URL;
 const BASE_URL = LIVE_BASE_URL ?? 'http://127.0.0.1:5174';
 
 export default defineConfig({

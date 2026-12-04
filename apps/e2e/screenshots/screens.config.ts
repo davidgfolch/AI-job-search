@@ -11,12 +11,12 @@ import { toggleFiltersIfNeeded } from '../specs/viewer.helpers';
  * - `path`     route of the app
  * - `waitFor`  CSS selector that must be visible before the capture
  * - `act`      optional interactions to reach the state you want to show
- * - `mock`     optional API mock (ignored when SCREENSHOTS_BASE_URL points at a live stack)
+ * - `mock`     optional API mock (ignored when E2E_SCREENSHOTS_BASE_URL points at a live stack)
  * - `blur`     selectors blurred before the capture (on top of the global ones)
  * - `css`      extra CSS applied before the capture (e.g. unlock a `100vh` layout)
  * - `fullPage` capture the whole scrollable page (default: true)
  * - `fitToContent` grow the viewport until inner scroll panels show all their content (default: true)
- * - `maxHeight` cap for the grown viewport height (default: SCREENSHOTS_MAX_HEIGHT or 6000)
+ * - `maxHeight` cap for the grown viewport height (default: E2E_SCREENSHOTS_MAX_HEIGHT or 6000)
  * - `only`     restrict the capture to some viewports (project names)
  */
 export type Shot = {
@@ -33,17 +33,17 @@ export type Shot = {
     only?: string[];
 };
 
-/** Mocks are skipped when the generator targets a real stack (SCREENSHOTS_BASE_URL). */
-export const USE_MOCKS = !process.env.SCREENSHOTS_BASE_URL;
+/** Mocks are skipped when the generator targets a real stack (E2E_SCREENSHOTS_BASE_URL). */
+export const USE_MOCKS = !process.env.E2E_SCREENSHOTS_BASE_URL;
 
 export const SCREENSHOT_DIR = path.resolve(__dirname, '../../../READMEs/assets/screenshots');
 
 /**
- * Blurred on every capture. `SCREENSHOTS_BLUR` adds ad-hoc selectors without editing this file,
- * e.g. `SCREENSHOTS_BLUR="#job-table tbody tr:nth-child(1) .company-column,.user-email" npm run screenshots`.
+ * Blurred on every capture. `E2E_SCREENSHOTS_BLUR` adds ad-hoc selectors without editing this file,
+ * e.g. `E2E_SCREENSHOTS_BLUR="#job-table tbody tr:nth-child(1) .company-column,.user-email" npm run screenshots`.
  * Any element marked with `data-sensitive` (or the `screenshot-blur` class) is always blurred.
  */
-export const GLOBAL_BLUR_SELECTORS = (process.env.SCREENSHOTS_BLUR ?? '')
+export const GLOBAL_BLUR_SELECTORS = (process.env.E2E_SCREENSHOTS_BLUR ?? '')
     .split(',')
     .map(selector => selector.trim())
     .filter(Boolean);

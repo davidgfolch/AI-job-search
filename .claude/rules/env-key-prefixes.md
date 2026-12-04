@@ -17,6 +17,7 @@ Every key declared in a `.env*` file (`.env`, `.env.local`, `.env.secrets`, `scr
 | aiFormFiller | `AI_FORM_` |
 | cron | `CRON_` |
 | web | `WEB_` |
+| e2e | `E2E_` |
 | Infrastructure services | `OLLAMA_`, `PROMETHEUS_`, `GRAFANA_`, `GF_`, `HEALTHCHECK_` |
 
 A key read by more than one module belongs in `COMMONLIB_` and is read from `commonlib`. A module key that a second module happens to read for reporting stays module-owned; do not move shared configuration into a module.

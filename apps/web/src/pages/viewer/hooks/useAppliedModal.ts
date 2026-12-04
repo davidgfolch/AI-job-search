@@ -25,7 +25,8 @@ export function useAppliedModal({
         if (!existingComment || existingComment.trim() === '') {
             return newComment.trim();
         }
-        return existingComment.trim() + ' ' + newComment.trim();
+        // Comments render with Markdown line breaks, so the applied note starts on its own line.
+        return existingComment.trim() + '\n' + newComment.trim();
     };
 
     const openModal = useCallback(() => {

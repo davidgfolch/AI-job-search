@@ -12,7 +12,7 @@ const ALWAYS_BLURRED = ['[data-sensitive]', '.screenshot-blur'];
 const FIT_IGNORE = ['.job-table-container'];
 
 /** Upper bound for the grown viewport height, so a long page cannot produce a runaway image. */
-const MAX_HEIGHT = Number(process.env.SCREENSHOTS_MAX_HEIGHT ?? 6000);
+const MAX_HEIGHT = Number(process.env.E2E_SCREENSHOTS_MAX_HEIGHT ?? 6000);
 
 function blurCss(extra: string[]): string {
     const selectors = [...new Set([...ALWAYS_BLURRED, ...GLOBAL_BLUR_SELECTORS, ...extra])];

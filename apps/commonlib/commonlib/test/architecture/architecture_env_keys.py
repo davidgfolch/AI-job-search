@@ -6,7 +6,7 @@ from commonlib.test.architecture.architecture_util import get_project_root, iter
 PREFIXES = (
     "COMMONLIB_", "BACKEND_", "SCRAPPER_", "AI_ENRICH_", "AI_ENRICHSKILL_",
     "AI_CVMATCHER_", "AI_FORM_", "CRON_", "WEB_", "OLLAMA_", "PROMETHEUS_",
-    "GRAFANA_", "GF_", "HEALTHCHECK_", "VITE_",
+    "GRAFANA_", "GF_", "HEALTHCHECK_", "VITE_", "E2E_",
 )
 PLATFORM_KEYS = {
     "TZ", "HF_HOME", "PYTHONUNBUFFERED", "CI", "VITEST", "NODE_ENV",
