@@ -38,9 +38,21 @@ const ModalityPills = ({ modalities }: { modalities: string[] }) => (
     </span>
 );
 
+const buildDeleteUpdate = (job: Job, field: 'salary' | 'hybrid_info', onUpdate?: (data: Partial<Job>) => void) => {
+    const currentValue = job[field];
+    if (!currentValue || !onUpdate) return;
+    const existingComments = job.comments || '';
+    const newComment = `aienrich error: ${field} -> ${currentValue}`;
+    const updatedComments = existingComments ? `${existingComments}\n${newComment}` : newComment;
+    onUpdate({ [field]: null, flagged: true, comments: updatedComments });
+};
+
 export default function JobDetailInfo({ job, appliedCompanyJobs, loadingApplied, onUpdate, onToggleCalculator }: JobDetailInfoProps) {
     const [showHistory, setShowHistory] = useState(false);
     const allJobSkills = [job.required_technologies, job.optional_technologies].filter(Boolean).join(', ');
+
+    const handleSalaryDelete = () => buildDeleteUpdate(job, 'salary', onUpdate);
+    const handleHybridDelete = () => buildDeleteUpdate(job, 'hybrid_info', onUpdate);
 
     return (
         <ul className="job-info">
@@ -60,11 +72,21 @@ export default function JobDetailInfo({ job, appliedCompanyJobs, loadingApplied,
             )}
             {job.location && <li className="info-row">Location: <span>{job.location}</span></li>}
             {job.modality && job.modality.length > 0 && <li className="info-row">Modality: <ModalityPills modalities={job.modality} /></li>}
-            {job.hybrid_info && <li className="info-row hybrid-info-row">Hybrid: <span>{job.hybrid_info}</span></li>}
+            {job.hybrid_info && (
+                <li className="info-row hybrid-info-row">Hybrid: <span>{job.hybrid_info}</span>
+                    <button
+                        className="config-btn salary-toggle-btn salary-delete-btn"
+                        onClick={handleHybridDelete}
+                        title="Delete hybrid information"
+                    >
+                        🗑️
+                    </button>
+                </li>
+            )}
             {job.salary ? (
                 <li className="info-row job-salary-row">Salary: <span className="salary-value-text">{job.salary}</span>
                     <button className="config-btn salary-toggle-btn" onClick={() => setShowHistory(true)} title="View salary history">📊 History</button>
-                    <SalaryActions onToggleCalculator={onToggleCalculator} onUpdate={onUpdate} />
+                    <SalaryActions onToggleCalculator={onToggleCalculator} onUpdate={handleSalaryDelete} />
                     <SalaryHistoryModal job={job} isOpen={showHistory} onClose={() => setShowHistory(false)} />
                 </li>
             ) : job.company && <SalaryHistoryIndicator job={job} />}

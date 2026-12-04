@@ -136,7 +136,11 @@ describe('JobDetail', () => {
             await waitFor(() => screen.getByTitle('Delete salary information'));
             
             fireEvent.click(screen.getByTitle('Delete salary information'));
-            expect(onUpdateMock).toHaveBeenCalledWith({ salary: null });
+            expect(onUpdateMock).toHaveBeenCalledWith(expect.objectContaining({ 
+                salary: null, 
+                flagged: true,
+                comments: expect.stringContaining('aienrich error: salary -> ')
+            }));
         });
 
 

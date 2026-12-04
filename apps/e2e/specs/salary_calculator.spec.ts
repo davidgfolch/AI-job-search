@@ -82,7 +82,10 @@ test.describe('Salary Calculator E2E', () => {
         await openCalculator(page);
         const patchRequest = page.waitForRequest(JOB_1_PATCH);
         await page.getByTitle('Delete salary information').click();
-        expect((await patchRequest).postDataJSON()).toEqual({ salary: null });
+        const body = (await patchRequest).postDataJSON();
+        expect(body.salary).toBeNull();
+        expect(body.flagged).toBe(true);
+        expect(body.comments).toContain('aienrich error: salary -> ');
     });
 
     test('should open gross year calculator in a new tab', async ({ page }) => {
