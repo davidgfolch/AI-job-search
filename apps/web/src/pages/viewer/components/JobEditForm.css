@@ -32,6 +32,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
+    container-type: inline-size;
 }
 
 .status-pill {
@@ -47,6 +48,7 @@
     align-items: center;
     gap: 0.35rem;
     white-space: nowrap;
+    position: relative;
 }
 
 .status-pill:hover {
@@ -289,7 +291,8 @@
     display: inline;
 }
 
-@media (max-width: 768px) {
+/* Narrow containers: collapse status pill label to icon; edit-form pills may still wrap. */
+@container (max-width: 44rem) {
     .status-pill.has-icon {
         padding: 0.35rem 0.6rem;
     }
@@ -308,5 +311,8 @@
         clip: rect(0 0 0 0);
         white-space: nowrap;
         border: 0;
+        top: 0;
+        left: 0;
+        pointer-events: none;
     }
 }

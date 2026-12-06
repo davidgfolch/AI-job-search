@@ -90,6 +90,9 @@
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+    min-width: 0;
+    max-width: 100%;
+    width: fit-content;
 }
 
 .group-title {
@@ -102,17 +105,24 @@
 
 .filter-pills-row {
     display: flex;
-    gap: 2rem;
+    flex-wrap: nowrap;
     align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    min-width: 0;
+    max-width: 100%;
+    width: fit-content;
+    overflow: hidden;
 }
 
 .pills-section {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 0.2rem;
     min-width: 0;
     max-width: 100%;
+    overflow: hidden;
 }
 
 .section-label {
@@ -133,8 +143,10 @@
     transition: all 0.2s;
     user-select: none;
     white-space: nowrap;
-    flex: 0 1 auto;
-    max-width: 100%;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    position: relative;
 }
 
 .filter-pill-icon {
@@ -164,18 +176,10 @@
 
 .filters-row {
     display: flex;
-    justify-content: space-between;
     align-items: flex-start;
     flex-wrap: wrap;
     gap: 0.5rem;
     width: 100%;
-}
-
-.filters-row .boolean-filter-groups {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    flex: 1;
 }
 
 .modality-filter-group {
@@ -192,15 +196,16 @@
 .filters-side-column {
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
+    align-items: stretch;
     gap: 0.5rem;
-    min-width: 0;
-    /* Narrower panels shrink the column so the modality pills wrap instead of overflowing */
-    max-width: 34%;
+    flex: 0 1 22rem;
+    /* min-width: min(100%, 15rem); */
+    max-width: 100%;
 }
 
 .filters-side-column .behaviour-filters-group {
     padding: 0 0.5rem;
+    align-self: stretch;
 }
 
 .btn-secondary {
@@ -264,24 +269,17 @@
 
     .filter-pills-row {
         gap: 0.5rem;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
     }
 }
 
 /*
- * Small viewports: the pills collapse to their icon, and the label is exposed as the
- * tooltip. The label is clipped rather than removed so the button keeps its accessible
- * name. Below 768px the whole panel is hidden anyway (see FilterConfigurations.css).
+ * Narrow containers: pills collapse to their icon, label stays as accessible name/tooltip.
+ * Container-based so each pills row adapts to its own available width.
  */
-@media (max-width: 1024px) {
-    .filter-pill.has-icon {
-        padding: 0.25rem 0.5rem;
-    }
-
-    .filter-pill.has-icon .filter-pill-icon {
-        margin-right: 0;
-    }
-
+@container (max-width: 52rem) {
+    .filter-pill.has-icon { padding: 0.25rem 0.5rem; }
+    .filter-pill.has-icon .filter-pill-icon { margin-right: 0; }
     .filter-pill.has-icon .filter-pill-label {
         position: absolute;
         width: 1px;
@@ -292,5 +290,23 @@
         clip: rect(0 0 0 0);
         white-space: nowrap;
         border: 0;
+        pointer-events: none;
+    }
+}
+
+@media (max-width: 1024px) {
+    .filter-pill.has-icon { padding: 0.25rem 0.5rem; }
+    .filter-pill.has-icon .filter-pill-icon { margin-right: 0; }
+    .filter-pill.has-icon .filter-pill-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+        pointer-events: none;
     }
 }
