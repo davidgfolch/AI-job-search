@@ -19,6 +19,46 @@ for arg in "$@"; do
     fi
 done
 
+# E2E is serialized across sibling clones: the dev server port (5174) is fixed and each
+# Playwright project uses half the CPU cores, so two concurrent runs collide (strictPort)
+# and saturate the machine. The lock sits next to the clones, shared by the main
+# workspace and every ai_job_search-* checkout.
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+E2E_LOCK="$(cd "$ROOT/.." && pwd)/.ai-job-search-e2e.lock"
+E2E_LOCK_WAIT=7200
+
+acquire_e2e_lock() {
+    if [ -n "${CI:-}" ] || [ -n "${E2E_LOCK_HELD:-}" ]; then return 0; fi
+    local waited=0
+    while ! mkdir "$E2E_LOCK" 2>/dev/null; do
+        # shortcut: staleness is age-based because pids are not comparable across Git
+        # Bash, WSL and cmd; a killed run blocks other clones for up to an hour.
+        if find "$E2E_LOCK" -maxdepth 0 -mmin +60 2>/dev/null | grep -q .; then
+            echo "Removing stale e2e lock (older than 60m): $E2E_LOCK"
+            rm -rf "$E2E_LOCK"
+            continue
+        fi
+        if [ "$waited" -eq 0 ]; then
+            echo "E2E suite is running in $(cat "$E2E_LOCK/owner" 2>/dev/null || echo 'another clone'), waiting... (delete $E2E_LOCK if that run is dead)"
+        fi
+        sleep 5
+        waited=$((waited + 5))
+        if [ "$waited" -ge "$E2E_LOCK_WAIT" ]; then
+            echo "Timed out waiting for the e2e lock: $E2E_LOCK" >&2
+            return 1
+        fi
+    done
+    echo "$(basename "$ROOT") (pid $$)" > "$E2E_LOCK/owner" 2>/dev/null || true
+    E2E_LOCK_HELD=1
+    trap 'rm -rf "$E2E_LOCK"' EXIT INT TERM
+}
+
+release_e2e_lock() {
+    if [ -z "${E2E_LOCK_HELD:-}" ]; then return 0; fi
+    rm -rf "$E2E_LOCK"
+    E2E_LOCK_HELD=
+}
+
 run_test() {
     local dir=$1
     echo ""
@@ -93,10 +133,12 @@ if [ ${#targets[@]} -gt 0 ]; then
             echo "────────────────────────────────────────────────────────"
             echo "Running E2E tests for apps/e2e..."
             echo "────────────────────────────────────────────────────────"
+            acquire_e2e_lock || exit 1
             pushd apps/e2e > /dev/null
             npm test $app_args
             ret=$?
             popd > /dev/null
+            release_e2e_lock
             if [ $ret -ne 0 ]; then
                 tests_failed=1
             fi
@@ -143,10 +185,12 @@ else
         echo "────────────────────────────────────────────────────────"
         echo "Unit tests passed. Running E2E tests..."
         echo "────────────────────────────────────────────────────────"
+        acquire_e2e_lock || exit 1
         pushd apps/e2e > /dev/null
         npm test
         ret=$?
         popd > /dev/null
+        release_e2e_lock
         if [ $ret -ne 0 ]; then
             tests_failed=1
         fi

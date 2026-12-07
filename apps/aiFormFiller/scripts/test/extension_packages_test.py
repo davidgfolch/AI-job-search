@@ -1,6 +1,9 @@
 import json
+import os
 import sys
 from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -24,6 +27,7 @@ class TestFirefoxManifest:
 
 
 class TestUpdateXml:
+    @pytest.mark.skipif(os.name == "nt", reason="asserts the POSIX /tmp file URI form")
     def test_points_at_local_crx(self):
         xml = packages.update_xml("a" * 32, Path("/tmp/extension.crx"))
         assert "appid='" + "a" * 32 + "'" in xml

@@ -1,6 +1,9 @@
+import os
 import sys
 from pathlib import Path
 from unittest.mock import patch
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -29,6 +32,7 @@ class TestFirefoxPolicies:
         assert policies.remove_firefox_install(data) == {"policies": {}}
 
 
+@pytest.mark.skipif(os.name == "nt", reason="Chrome external-extension paths are POSIX-only")
 class TestChromeRegistration:
     def test_uses_system_external_extension_directories_on_chrome(self):
         assert policies.CHROME_EXTERNAL_DIRS == ["/opt/google/chrome/extensions", "/usr/share/google-chrome/extensions"]

@@ -6,6 +6,7 @@
 #   list                    - show sibling clones
 #   checkout <branch>       - switch branch in the current clone
 #   test [modules]          - run scripts/test.sh here (no args = the clone's selected modules, or everything)
+#                             (e2e is serialized across clones via ../.ai-job-search-e2e.lock)
 #   sandbox <service> [...] - run scripts/test-sandbox.sh here
 #   commit "msg"            - git add -A && git commit
 #   push                    - push the current branch (never staging/master)
@@ -361,8 +362,9 @@ case "$CMD" in
         fi
 
         echo "Waiting for PR checks to be green..."
-        if ! timeout 900 gh pr checks "$PRNUM" --watch; then
-            echo "PR checks did not all pass within timeout. Clone kept for inspection."
+        CHECKS_TIMEOUT="${DEV_CHECKS_TIMEOUT:-2400}"
+        if ! timeout "$CHECKS_TIMEOUT" gh pr checks "$PRNUM" --watch; then
+            echo "PR checks did not all pass within ${CHECKS_TIMEOUT}s (raise DEV_CHECKS_TIMEOUT if the pipeline is just slow). Clone kept for inspection."
             exit 1
         fi
 

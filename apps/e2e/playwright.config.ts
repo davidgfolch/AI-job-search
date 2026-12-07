@@ -3,6 +3,27 @@ import { defineConfig, devices } from '@playwright/test';
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
+const projects = [
+  {
+    name: 'chromium',
+    use: {
+      ...devices['Desktop Chrome'],
+      /* --disable-web-security is a Chromium-only flag; WebKit/Firefox reject it. */
+      launchOptions: { args: ['--disable-web-security'] },
+    },
+  },
+
+  {
+    name: 'firefox',
+    use: { ...devices['Desktop Firefox'] },
+  },
+
+  {
+    name: 'webkit',
+    use: { ...devices['Desktop Safari'] },
+  },
+];
+
 export default defineConfig({
   testDir: './specs',
   /* Run tests in files in parallel */
@@ -31,27 +52,11 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
 
-  /* Configure projects for major browsers */
-  projects: [
-    {
-      name: 'chromium',
-      use: {
-        ...devices['Desktop Chrome'],
-        /* --disable-web-security is a Chromium-only flag; WebKit/Firefox reject it. */
-        launchOptions: { args: ['--disable-web-security'] },
-      },
-    },
-
-    {
-      name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
-    },
-
-    {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
-    },
-  ],
+  /* Configure projects for major browsers.
+     Locally only chromium runs: Playwright applies `workers` per project, so three
+     browsers fan out to 3x half the CPU cores and starve parallel dev sessions. CI
+     keeps the full matrix; set E2E_ALL_BROWSERS=1 to run all three locally too. */
+  projects: process.env.CI || process.env.E2E_ALL_BROWSERS ? projects : projects.slice(0, 1),
 
   /* Run your local dev server before starting the tests.
      Use a dedicated port (not 5173) so the Docker web container (also on 5173)

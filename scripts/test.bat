@@ -64,10 +64,13 @@ echo.
 echo --------------------------------------------------------
 echo Unit tests passed. Running E2E tests...
 echo --------------------------------------------------------
+call :acquire_e2e_lock
+if errorlevel 1 goto :failed
 pushd "apps\e2e"
 call npm test
 set "e2e_code=!errorlevel!"
 popd
+call :release_e2e_lock
 if !e2e_code! neq 0 goto :failed
 goto :gates
 
@@ -102,10 +105,13 @@ echo.
 echo --------------------------------------------------------
 echo Running E2E tests for apps/e2e...
 echo --------------------------------------------------------
+call :acquire_e2e_lock
+if errorlevel 1 exit /b 1
 pushd "apps\e2e"
 call npm test %app_args%
 set "e2e_code=!errorlevel!"
 popd
+call :release_e2e_lock
 if !e2e_code! neq 0 exit /b 1
 call :frontend_gate
 if !errorlevel! neq 0 exit /b 1
@@ -113,7 +119,7 @@ exit /b 0
 
 :run_module
 if not exist "%~1\package.json" if not exist "%~1\pyproject.toml" (
-    echo Skipping %~nx1 (no package.json or pyproject.toml)
+    echo Skipping %~nx1 - no package.json or pyproject.toml
     exit /b 0
 )
 call :run_test "%~1"
@@ -186,3 +192,44 @@ set "test_code=1"
 if !node_code! neq 0 if !test_code! equ 0 set "test_code=!node_code!"
 popd
 exit /b !test_code!
+
+rem ──────────────────────  E2E lock  ─────────────────────
+rem E2E is serialized across sibling clones: the dev server port (5174) is fixed and
+rem each Playwright project uses half the CPU cores, so two concurrent runs collide
+rem (strictPort) and saturate the machine. The lock sits next to the clones, shared by
+rem the main workspace and every ai_job_search-* checkout.
+:acquire_e2e_lock
+if defined CI exit /b 0
+if defined E2E_LOCK_HELD exit /b 0
+for %%i in ("%~dp0..") do set "E2E_REPO=%%~fi"
+for %%i in ("!E2E_REPO!\..") do set "E2E_LOCK=%%~fi\.ai-job-search-e2e.lock"
+set "LOCK_MSG="
+set /a "lock_waited=0"
+:acquire_e2e_lock_wait
+mkdir "!E2E_LOCK!" 2>nul
+if not errorlevel 1 goto :acquire_e2e_lock_owned
+rem shortcut: staleness is age-based because pids are not comparable across Git Bash,
+rem WSL and cmd; a killed run blocks other clones for up to an hour.
+powershell -NoProfile -Command "if (((Get-Date) - (Get-Item '!E2E_LOCK!' -ErrorAction SilentlyContinue).LastWriteTime).TotalMinutes -gt 60) { Remove-Item -Recurse -Force '!E2E_LOCK!' -ErrorAction SilentlyContinue }" >nul 2>&1
+if not exist "!E2E_LOCK!\" goto :acquire_e2e_lock_wait
+if defined LOCK_MSG goto :acquire_e2e_lock_sleep
+echo E2E suite is running in another clone, waiting... (delete !E2E_LOCK! if that run is dead)
+set "LOCK_MSG=1"
+:acquire_e2e_lock_sleep
+ping -n 6 127.0.0.1 >nul
+set /a "lock_waited+=5"
+if !lock_waited! geq 7200 (
+    echo Timed out waiting for the e2e lock: !E2E_LOCK!
+    exit /b 1
+)
+goto :acquire_e2e_lock_wait
+:acquire_e2e_lock_owned
+> "!E2E_LOCK!\owner" echo !E2E_REPO!
+set "E2E_LOCK_HELD=1"
+exit /b 0
+
+:release_e2e_lock
+if not defined E2E_LOCK_HELD exit /b 0
+rmdir /s /q "!E2E_LOCK!" 2>nul
+set "E2E_LOCK_HELD="
+exit /b 0
