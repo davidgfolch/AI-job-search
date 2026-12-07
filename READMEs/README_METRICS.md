@@ -113,7 +113,7 @@ The `duration` field was added to `job.result` events across the enrichment apps
 
 ### Grafana (`docker-compose.yml`)
 
-- Image: `grafana/grafana:latest`
+- Image: `grafana/grafana:13.1.11` (the dashboard file uses the Grafana 13 `dashboard.grafana.app/v2` schema, which older Grafana versions reject)
 - Datasources (provisioned): `docker/grafana/datasources/prometheus.yml`
   - Prometheus at `http://prometheus:9090`
 - Dashboards (provisioned): `docker/grafana/dashboards/`

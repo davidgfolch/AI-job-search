@@ -4,7 +4,8 @@ import time
 
 import pytest
 
-from commonlib.services.metrics_collector import MetricsCollector, METRICS_FILE, ROLLING_WINDOW
+from commonlib.services import metrics_collector
+from commonlib.services.metrics_collector import MetricsCollector, ROLLING_WINDOW
 
 
 @pytest.fixture(autouse=True)
@@ -98,7 +99,7 @@ def test_persist_and_load(collector):
     collector.record_error("mod_y", "err")
     collector.persist()
 
-    path = METRICS_FILE
+    path = metrics_collector.METRICS_FILE
     assert os.path.exists(path)
     with open(path) as f:
         data = json.load(f)
@@ -115,7 +116,7 @@ def test_persist_and_load(collector):
 
 
 def test_load_corrupted_file(collector):
-    path = METRICS_FILE
+    path = metrics_collector.METRICS_FILE
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:
         f.write("not json")
@@ -129,7 +130,7 @@ def test_persist_if_due_writes_when_interval_elapsed(collector):
     collector.record_job("mod_p", 1.0, True)
     collector._last_persist = time.time() - 120
     assert collector.persist_if_due(60) is True
-    path = METRICS_FILE
+    path = metrics_collector.METRICS_FILE
     assert os.path.exists(path)
     with open(path) as f:
         data = json.load(f)
@@ -142,4 +143,4 @@ def test_persist_if_due_skips_when_recent(collector):
     collector.record_job("mod_q", 1.0, True)
     collector._last_persist = time.time()
     assert collector.persist_if_due(60) is False
-    assert not os.path.exists(METRICS_FILE)
+    assert not os.path.exists(metrics_collector.METRICS_FILE)

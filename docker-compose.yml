@@ -438,7 +438,7 @@ services:
 
   # Grafana - Metrics Visualization
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:13.1.11
     container_name: ai-job-search-grafana
     env_file:
       - path: ./.env

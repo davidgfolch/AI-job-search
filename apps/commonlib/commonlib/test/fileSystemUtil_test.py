@@ -1,6 +1,6 @@
 from unittest.mock import MagicMock, patch
 from pathlib import Path
-from commonlib.fileSystemUtil import createFolder, listFiles, getSrcPath
+from commonlib.fileSystemUtil import createFolder, listFiles, getSrcPath, resolveRepoPath, REPO_ROOT
 
 class TestFileSystemUtil:
     
@@ -61,3 +61,10 @@ class TestFileSystemUtil:
         # We need to account that Path(str) normalization might happen.
         # But essentially it should wrap cwd.
         assert str(Path(expected_path)) == result
+
+    def test_resolveRepoPath_anchors_relative_at_repo_root(self):
+        assert resolveRepoPath("data/metrics/x.json") == REPO_ROOT / "data" / "metrics" / "x.json"
+
+    def test_resolveRepoPath_keeps_absolute(self, tmp_path):
+        target = tmp_path / "x.json"
+        assert resolveRepoPath(str(target)) == target

@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Iterator
 
 from commonlib.environmentUtil import getEnv
+from commonlib.fileSystemUtil import resolveRepoPath
 from commonlib.file_lock import try_lock, unlock
 from commonlib.observability import get_logger
 
@@ -42,8 +43,8 @@ def activity_dir() -> Path:
     configured = getEnv("COMMONLIB_OLLAMA_ACTIVITY_DIR", "")
     if configured.strip():
         return Path(configured)
-    metrics_file = getEnv("COMMONLIB_METRICS_FILE", os.path.join("data", "metrics", "enrichment_metrics.json"))
-    return Path(metrics_file).parent / "ollama_activity"
+    metrics_file = resolveRepoPath(getEnv("COMMONLIB_METRICS_FILE", os.path.join("data", "metrics", "enrichment_metrics.json")))
+    return metrics_file.parent / "ollama_activity"
 
 
 def _marker_file() -> Path:

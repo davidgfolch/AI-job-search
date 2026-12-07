@@ -5,12 +5,13 @@ import threading
 from collections import defaultdict
 
 from commonlib.environmentUtil import getEnv
+from commonlib.fileSystemUtil import resolveRepoPath
 from commonlib.systemUtil import isDocker
 
-METRICS_FILE = getEnv(
+METRICS_FILE = str(resolveRepoPath(getEnv(
     "COMMONLIB_METRICS_FILE",
     os.path.join("data", "metrics", "enrichment_metrics.json"),
-)
+)))
 
 ROLLING_WINDOW = 1000
 
