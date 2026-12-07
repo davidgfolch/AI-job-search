@@ -336,7 +336,14 @@ exit /b 0
 :cmd_cleanup
 set "NAME=%~2"
 if "%NAME%"=="" goto usage
-set "TARGET=%PARENT%\%PREFIX%%!NAME!"
+set "TARGET="
+rem A path (absolute or relative) is used as-is; a bare name gets the prefix.
+if exist "%NAME%\" if not "%NAME%"=="%~nx2" for %%i in ("%NAME%") do set "TARGET=%%~fi"
+if not defined TARGET (
+    for %%i in ("!NAME!") do set "NAME=%%~nxi"
+    if /i "!NAME:~0,14!"=="%PREFIX%" set "NAME=!NAME:%PREFIX%=!"
+    set "TARGET=%PARENT%\%PREFIX%!NAME!"
+)
 if not exist "!TARGET!\" (
     echo Nothing to clean: '!NAME!' does not resolve to an existing clone under %PARENT%.
     call :cmd_list
@@ -349,14 +356,14 @@ popd
 exit /b !RC!
 
 :delete_clone
-rem Guard: sibling dir named ai_job_search-*, never the main workspace, and a git clone.
+rem Guard: sibling dir named ai_job_search-*, never the main workspace. A leftover
+rem partially deleted clone has no .git left, so it must still be deletable.
 set "TARGET=%~1"
 for %%i in ("%TARGET%") do set "CLONENAME=%%~nxi"
 echo !CLONENAME!| findstr /b /c:"%PREFIX%" >nul || (echo Refusing to delete %TARGET% ^(not an %PREFIX%* sibling clone^) & exit /b 1)
 pushd "%TARGET%\.."
 if /i not "%CD%"=="%PARENT%" (echo Refusing to delete %TARGET% ^(not a sibling of %PARENT%^) & popd & exit /b 1)
 popd
-git -C "%TARGET%" rev-parse --is-inside-work-tree >nul 2>&1 || (echo Not a git clone: %TARGET% & exit /b 1)
 if exist "%TARGET%\.codegraph\daemon.pid" (
     for /f "tokens=2 delims=:," %%p in ('findstr /c:"\"pid\"" "%TARGET%\.codegraph\daemon.pid"') do (
         for /f "tokens=* delims= " %%q in ("%%p") do taskkill /PID %%q /F >nul 2>&1
@@ -364,7 +371,7 @@ if exist "%TARGET%\.codegraph\daemon.pid" (
 )
 echo Deleting clone %TARGET%...
 rmdir /S /Q "%TARGET%"
-if exist "%TARGET%\" (echo Error: could not delete %TARGET%. & exit /b 1)
+if exist "%TARGET%\" (echo Error: could not delete %TARGET%. A terminal, test/sandbox process or CodeGraph daemon may be holding it. & exit /b 1)
 echo Clone deleted.
 exit /b 0
 
