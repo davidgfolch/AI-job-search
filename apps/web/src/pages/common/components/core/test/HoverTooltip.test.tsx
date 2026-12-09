@@ -91,6 +91,20 @@ describe('HoverTooltip', () => {
         expect(trigger()).not.toHaveAttribute('aria-describedby');
     });
 
+    it('does not forward clicks inside the card to the trigger ancestors', () => {
+        const onAncestorClick = vi.fn();
+        render(
+            <div onClick={onAncestorClick}>
+                <HoverTooltip content={<button type="button">card action</button>}>
+                    <span>📝</span>
+                </HoverTooltip>
+            </div>
+        );
+        fireEvent.mouseEnter(trigger());
+        fireEvent.click(screen.getByRole('button', { name: 'card action' }));
+        expect(onAncestorClick).not.toHaveBeenCalled();
+    });
+
     it('keeps the trigger own handlers working', () => {
         const onMouseEnter = vi.fn();
         render(

@@ -110,6 +110,14 @@ describe('SkillTag description card', () => {
         expect(cardStyle().left).toBe('714px');
     });
 
+    it('does not toggle the skill when the description card is clicked', () => {
+        const onToggle = vi.fn();
+        render(<SkillTag skill="Rust" description="A systems language" isInLearnList onToggle={onToggle} onViewDetail={vi.fn()} />);
+        showCard();
+        fireEvent.click(screen.getByText('A systems language'));
+        expect(onToggle).not.toHaveBeenCalled();
+    });
+
     it('does not render a card when the skill has no description', () => {
         render(<SkillTag skill="Rust" isInLearnList onToggle={vi.fn()} onViewDetail={vi.fn()} />);
         showCard();

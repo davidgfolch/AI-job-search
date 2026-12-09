@@ -50,7 +50,10 @@ export default function SkillTag({ skill, description, learningPath, isInLearnLi
               }}
               aria-label="View skill details"
             >
-              👁
+              <svg className="skill-detail-icon" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false">
+                <path d="M12 5c-4.5 0-8.3 2.9-10 7 1.7 4.1 5.5 7 10 7s8.3-2.9 10-7c-1.7-4.1-5.5-7-10-7z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+                <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" strokeWidth="2" />
+              </svg>
             </button>
           </HoverTooltip>
         </div>

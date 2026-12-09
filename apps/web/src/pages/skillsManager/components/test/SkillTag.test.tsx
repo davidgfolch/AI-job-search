@@ -68,9 +68,9 @@ describe('SkillTag', () => {
       render(<SkillTag skill={skill} isInLearnList={isInLearnList} onToggle={onToggle} onViewDetail={onViewDetail} />);
       
       if (shouldShowButton) {
-        expect(screen.getByText('👁')).toBeInTheDocument();
+        expect(screen.getByLabelText('View skill details')).toBeInTheDocument();
       } else {
-        expect(screen.queryByText('👁')).not.toBeInTheDocument();
+        expect(screen.queryByLabelText('View skill details')).not.toBeInTheDocument();
       }
     });
   });
@@ -80,7 +80,7 @@ describe('SkillTag', () => {
     const onViewDetail = vi.fn();
     render(<SkillTag skill="Rust" isInLearnList={true} onToggle={onToggle} onViewDetail={onViewDetail} />);
     
-    const button = screen.getByText('👁');
+    const button = screen.getByLabelText('View skill details');
     fireEvent.click(button);
     
     expect(onViewDetail).toHaveBeenCalledWith('Rust');

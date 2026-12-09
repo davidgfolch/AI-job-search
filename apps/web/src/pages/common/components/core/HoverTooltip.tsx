@@ -140,6 +140,7 @@ export default function HoverTooltip({ content, children, placement = 'bottom', 
                     }}
                     onMouseEnter={clearTimers}
                     onMouseLeave={scheduleHide}
+                    onClick={(event) => event.stopPropagation()}
                 >
                     {content}
                 </div>,
