@@ -18,7 +18,7 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["content.js"]
+      "js": ["content-dom.js", "content-detect.js", "content-fill.js", "content.js"]
     }
   ],
   "side_panel": {

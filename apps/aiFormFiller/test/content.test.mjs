@@ -1,9 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { runInNewContext } from "node:vm";
+import { createContext, runInContext } from "node:vm";
 
-const source = readFileSync(new URL("../extension/content.js", import.meta.url), "utf8");
+const extensionDir = new URL("../extension/", import.meta.url);
+const manifest = JSON.parse(readFileSync(new URL("manifest.json", extensionDir), "utf8"));
+const contentScripts = manifest.content_scripts
+  .flatMap(entry => entry.js)
+  .map(file => readFileSync(new URL(file, extensionDir), "utf8"));
 const defaultStyle = { display: "block", visibility: "visible", opacity: "1" };
 
 function load({ fields = [], dialogs = [] } = {}) {
@@ -34,7 +38,8 @@ function load({ fields = [], dialogs = [] } = {}) {
     Event: class { constructor(type, options) { this.type = type; this.options = options; } },
     CSS: { escape: (v) => String(v) }
   };
-  runInNewContext(source, sandbox);
+  const context = createContext(sandbox);
+  for (const script of contentScripts) runInContext(script, context);
   sandbox.document.querySelector = (selector) => {
     const forMatch = selector.match(/^label\[for="(.+)"\]$/);
     if (forMatch) return fields.find(f => f.labelFor === forMatch[1]) || null;
