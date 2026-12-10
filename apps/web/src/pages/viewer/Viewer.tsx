@@ -92,6 +92,7 @@ const handleMessage = useCallback((text: string, type: 'success' | 'error') => {
                             onFiltersChange={handleFiltersChange}
                             onMessage={handleMessage} 
                             onConfigNameChange={actions.setActiveConfigName}
+                            onConfigLoad={actions.onConfigLoad}
                             onReloadConfig={actions.reloadJobList}
                             configCount={configCount}
                             onConfigsLoaded={setConfigCount}

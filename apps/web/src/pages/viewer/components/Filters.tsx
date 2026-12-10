@@ -14,6 +14,7 @@ interface BooleanFiltersProps {
     onFiltersChange: (filters: Partial<JobListParams>) => void;
     onMessage?: (text: string, type: 'success' | 'error') => void;
     onConfigNameChange?: (name: string) => void;
+    onConfigLoad?: (filters: JobListParams) => void;
     onReloadConfig?: () => void;
     configCount?: number;
     onConfigsLoaded?: (count: number) => void;
@@ -21,7 +22,7 @@ interface BooleanFiltersProps {
     onPinnedShortcutReady?: (handler: (index: number) => void, pinnedShortcuts: { name: string; index: number }[]) => void;
 }
 
-export default function BooleanFilters({ filters, onFiltersChange, onMessage, onConfigNameChange, onReloadConfig, configCount, onConfigsLoaded, modalityValues, onPinnedShortcutReady }: BooleanFiltersProps) {
+export default function BooleanFilters({ filters, onFiltersChange, onMessage, onConfigNameChange, onConfigLoad, onReloadConfig, configCount, onConfigsLoaded, modalityValues, onPinnedShortcutReady }: BooleanFiltersProps) {
     const { isExpanded, setIsExpanded } = useFilterExpanded({ configCount });
     const [isSqlEditorOpen, setIsSqlEditorOpen] = useState(false);
 
@@ -42,6 +43,7 @@ export default function BooleanFilters({ filters, onFiltersChange, onMessage, on
                             // page reset makes it refetch on its own.
                             const isReload = isSameFilterSet({ ...filters, ...loadedFilters, page: 1 }, filters);
                             onFiltersChange({ ...loadedFilters, page: 1 });
+                            onConfigLoad?.(loadedFilters);
                             if (isReload) onReloadConfig?.();
                             if (onConfigNameChange && name) {
                                 onConfigNameChange(name);

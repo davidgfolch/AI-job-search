@@ -151,4 +151,50 @@ describe('useViewer regression', () => {
 
         expect(mockJobSelection.setSelectionMode).toHaveBeenCalledWith('all');
     });
+
+    describe('selection after a configuration load', () => {
+        const configItems = [{ id: 10 }, { id: 11 }];
+        const emptyPage = { items: [], page: 1, total: 0 };
+        const loadedPage = { items: configItems, page: 1, total: configItems.length };
+
+        const renderWithEmptyPage = () => {
+            setJobsData({ ...mockJobsData, data: emptyPage, allJobs: [], isPlaceholderData: false, setAllJobs: vi.fn() });
+            return renderHook(() => useViewer());
+        };
+
+        const arriveWithFirstPage = (rerender: () => void) => {
+            setJobsData({ ...mockJobsData, data: loadedPage, allJobs: [], isPlaceholderData: false, setAllJobs: vi.fn() });
+            rerender();
+        };
+
+        it('selects the first job when the selected job is not a row in the loaded configuration', () => {
+            setJobSelection({ ...mockJobSelection, selectedJob: { id: 999 } });
+            const { result, rerender } = renderWithEmptyPage();
+
+            result.current.actions.onConfigLoad({ page: 1 });
+            arriveWithFirstPage(rerender);
+
+            expect(mockJobSelection.handleJobSelect).toHaveBeenCalledWith(configItems[0]);
+        });
+
+        it('keeps the selection when the selected job is still a row in the loaded configuration', () => {
+            setJobSelection({ ...mockJobSelection, selectedJob: { id: 11 } });
+            const { result, rerender } = renderWithEmptyPage();
+
+            result.current.actions.onConfigLoad({ page: 1 });
+            arriveWithFirstPage(rerender);
+
+            expect(mockJobSelection.handleJobSelect).not.toHaveBeenCalled();
+        });
+
+        it('does not select the first job for an auto select all configuration', () => {
+            setJobSelection({ ...mockJobSelection, selectedJob: { id: 999 } });
+            const { result, rerender } = renderWithEmptyPage();
+
+            result.current.actions.onConfigLoad({ page: 1, auto_select_all: true });
+            arriveWithFirstPage(rerender);
+
+            expect(mockJobSelection.handleJobSelect).not.toHaveBeenCalled();
+        });
+    });
 });

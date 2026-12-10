@@ -5,7 +5,7 @@ import { useJobMutations, type TabType } from './useJobMutations';
 import { useAppliedModal } from './useAppliedModal';
 import { useModalityValues } from '../../common/hooks/useModalityValues';
 import { toggleJobSelection } from './selectionToggle';
-import { type Job, jobsApi } from '../api/ViewerApi';
+import { type Job, type JobListParams, jobsApi } from '../api/ViewerApi';
 import { STATE_FIELDS } from '../constants';
 
 export type { TabType };
@@ -115,6 +115,12 @@ export const useViewer = () => {
         setLeftVersion(selected ? { originId: selectedJob.id, job: selected } : null);
     };
     const autoSelectAllAfterLoad = useRef(false);
+    // Loading a filter configuration replaces the list, so the previously selected job usually stops being a row.
+    // It is skipped for `auto_select_all` configurations, which take over the whole selection.
+    const selectFirstAfterConfigLoad = useRef(false);
+    const handleConfigLoad = (loadedFilters: JobListParams) => {
+        selectFirstAfterConfigLoad.current = loadedFilters.auto_select_all !== true;
+    };
 
     const openDuplicatedJob = async (id: number, chain?: Job[]) => {
         try {
@@ -165,6 +171,19 @@ export const useViewer = () => {
         if (selectionMode !== 'all') setSelectionMode('all');
     }, [data, filters.page, filters.auto_select_all, isPlaceholderData, configKey, selectionMode, setSelectionMode]);
 
+    // A configuration load only keeps the current selection when the selected job is still a row in the new list;
+    // otherwise the first job is selected so the detail panel never shows a job outside the filtered list.
+    useEffect(() => {
+        if (!selectFirstAfterConfigLoad.current || isPlaceholderData) return;
+        if ((filters.page || 1) !== 1 || data?.page !== 1) return;
+        selectFirstAfterConfigLoad.current = false;
+        const items = data.items || [];
+        if (!items.length) return;
+        if (!selectedJob || !items.some(job => job.id === selectedJob.id)) {
+            handleJobSelectRef.current(items[0]);
+        }
+    }, [data, filters.page, isPlaceholderData, selectedJob]);
+
     useEffect(() => {
         if (shouldSelectFirstRef.current && data?.items?.length) {
             shouldSelectFirstRef.current = false;
@@ -187,7 +206,7 @@ export const useViewer = () => {
             deleteJob: deleteSingleJob, nextJob: () => navigateJob('next'), previousJob: () => navigateJob('previous'), loadMore: handleLoadMore,
             toggleSelectJob: (id: number) => toggleJobSelection({ id, selectionMode, selectedIds, allJobs, setSelectionMode, setSelectedIds, setSelectedJob }),
             toggleSelectAll: () => selectionMode === 'all' ? (setSelectionMode('none'), setSelectedIds(new Set())) : setSelectionMode('all'),
-            ignoreSelected, deleteSelected, setActiveConfigName, closeConfirmModal: () => confirmModal.close(), dismissMessage: handleDismissMessage,
+            ignoreSelected, deleteSelected, setActiveConfigName, onConfigLoad: handleConfigLoad, closeConfirmModal: () => confirmModal.close(), dismissMessage: handleDismissMessage,
             createJob: async (data: Partial<Job>) => {
                 await createMutation.mutateAsync(data);
                 setActiveTab('list'); setFilters(f => ({ ...f, page: 1 })); setCreationSessionId(p => p + 1);
