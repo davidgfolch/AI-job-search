@@ -9,7 +9,7 @@ import { groupSettingsByKey, getSubgroupTitle } from './utils/SettingsUtils';
 import MessageContainer from '../common/components/core/MessageContainer';
 import { FormField } from '../common/components/core/FormField';
 import { useEnvSettings } from '../common/hooks/useEnvSettings';
-import { LLM_CONFIG_KEYS } from './llmProviders.ts';
+import { SETTINGS_MANAGED_KEYS } from './llmProviders.ts';
 import LlmProviders from './LlmProviders.tsx';
 import './Settings.css';
 
@@ -43,7 +43,6 @@ export default function Settings() {
         setOllamaDiscovery(ollama.modules || []);
         setMysqlDiscovery(mysql);
         const persisted: Record<string, string> = {};
-        for (const m of ollama.modules || []) if (m.persisted && m.persistedValue) persisted[m.envKey] = m.persistedValue;
         if (mysql.persisted && mysql.persistedValue) persisted[mysql.envKey] = mysql.persistedValue;
         if (Object.keys(persisted).length) setEnvSettings(prev => ({ ...prev, ...persisted }));
     }, []);
@@ -95,7 +94,7 @@ export default function Settings() {
     if (showLoading) return <div className="settings-loading">Loading settings...</div>;
 
     const rawGroups = groupSettingsByKey(envSettings);
-    const groupedSettings = Object.fromEntries(Object.entries(rawGroups).map(([group, keys]) => [group, keys.filter(key => !LLM_CONFIG_KEYS.includes(key))]));
+    const groupedSettings = Object.fromEntries(Object.entries(rawGroups).map(([group, keys]) => [group, keys.filter(key => !SETTINGS_MANAGED_KEYS.includes(key))]));
     const sortedGroupNames = Object.keys(groupedSettings).sort((a, b) => {
         const order = ['System & Base', 'UI Frontend', 'Scrapper', 'AI Enrichment', 'Other'];
         const getIdx = (k: string) => (i => i === -1 ? order.length : i)(order.indexOf(k));
@@ -183,7 +182,7 @@ function DiscoverySection({ ollama, mysql, onSelect }: { ollama: OllamaDiscovery
     return (
         <div className="settings-section discovery-section">
             <h2>Service discovery</h2>
-            <p className="llm-providers-hint">Discovered endpoints are persisted implicitly to .env.local when needed; explicit reachable selections are kept.</p>
+            <p className="llm-providers-hint">Selections are saved as-is; the resolved endpoint is shown for reference and is never written back over your choice.</p>
             <div className="llm-providers-flex">
                 {ollama.map(m => (
                     <div key={m.envKey} className="llm-provider-group">
@@ -192,7 +191,7 @@ function DiscoverySection({ ollama, mysql, onSelect }: { ollama: OllamaDiscovery
                                 {m.options.map(o => <option key={o} value={o}>{o}</option>)}
                             </select>
                         </FormField>
-                        <small className="llm-fallback-note">resolved: {m.resolvedUrl || 'none'}{m.serverIp ? ` (${m.serverIp}${m.isLan ? ', LAN' : ''})` : ''} · {m.reachable ? 'reachable' : 'unreachable'}{m.persisted ? ' · persisted' : ''}</small>
+                        <small className="llm-fallback-note">resolved: {m.resolvedUrl || 'none'}{m.serverIp ? ` (${m.serverIp}${m.isLan ? ', LAN' : ''})` : ''} · {m.reachable ? 'reachable' : 'unreachable'}</small>
                     </div>
                 ))}
                 {mysql && (

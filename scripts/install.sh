@@ -6,7 +6,7 @@ set -e
 # Installs this repo's local development environment:
 #   - commonlib first, then every app (Poetry / uv / npm; e2e also gets its Playwright browsers)
 #   - the shared host tools: CodeGraph (with agent wiring and the project index), Crawlee, Ruff
-#   - the default Ollama model (qwen2.5:3b) on the server the AI modules resolve
+#   - the Ollama model(s) the LLM profile resolves (CPU/GPU) on the server the AI modules use
 #   - data/logs + data/metrics, re-owning folders created by root in the containers
 # Host prerequisites (Python, Poetry, uv, npm, Docker) and `.env` / `.env.secrets` are
 # not created here: see READMEs/README_INSTALL.md. Optional or remote steps (Ollama pull,
@@ -17,8 +17,29 @@ OLLAMA_CONTAINER=ai-job-search-ollama
 ollama_hf_spec() {
     case "$1" in
         qwen2.5:3b) echo "hf.co/Qwen/Qwen2.5-3B-Instruct-GGUF:q4_k_m" ;;
+        qwen2.5:7b) echo "hf.co/Qwen/Qwen2.5-7B-Instruct-GGUF:q4_k_m" ;;
         *) echo "" ;;
     esac
+}
+
+# The model the workers will actually load: an explicit *_MODEL in .env wins,
+# otherwise COMMONLIB_LLM_PROFILE picks the CPU or GPU variant. Ask commonlib for
+# the same answer the workers compute instead of repeating a default here. The two
+# modules can be pinned independently, so print each distinct tag once.
+ollama_models() {
+    (cd apps/commonlib && COMMONLIB_LOG_LEVEL=50 poetry run python - <<'PY' 2>/dev/null
+from commonlib.environmentUtil import getEnv
+from commonlib.llm_profile import text_model
+default = text_model()
+models = [getEnv("AI_ENRICH_OLLAMA_MODEL") or default, getEnv("AI_ENRICHSKILL_OLLAMA_MODEL") or default]
+seen = []
+for model in models:
+    tag = model.removeprefix("ollama/")
+    if tag not in seen:
+        seen.append(tag)
+print("\n".join(seen))
+PY
+    ) || true
 }
 
 ollama_registry_reachable() {
@@ -163,7 +184,15 @@ echo ""
 echo "Pulling Ollama models..."
 # The pull talks to the Ollama server resolved above, which may be another host on
 # the LAN, so a failure must not abort the dependency install that follows.
-ollama_pull qwen2.5:3b # aiEnrich / aiEnrichSkill default
+OLLAMA_MODELS="$(ollama_models)"
+if [ -n "$OLLAMA_MODELS" ]; then
+    echo "COMMONLIB_LLM_PROFILE=${COMMONLIB_LLM_PROFILE:-auto} -> $(echo "$OLLAMA_MODELS" | tr '\n' ' ')"
+    while read -r model; do
+        if [ -n "$model" ]; then ollama_pull "$model"; fi
+    done <<< "$OLLAMA_MODELS"
+else
+    echo "WARNING: could not resolve the Ollama model list from commonlib; skipping the pull."
+fi
 
 # Resolve an existing install first so it is never re-downloaded. The installer
 # links into ~/.local/bin, which this shell may not have on PATH yet.

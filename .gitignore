@@ -47,3 +47,6 @@ storage/
 .agentmods.json
 .claude/commands/ponytail.md
 .codex/prompts/ponytail.md
+
+# LLM eval predictions (local, per-model)
+scripts/llm_eval/runs/

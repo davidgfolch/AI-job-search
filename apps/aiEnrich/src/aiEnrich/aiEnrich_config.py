@@ -3,6 +3,7 @@ import requests
 from commonlib.cloud_llm import get_module_model, is_cloud
 from commonlib.environmentUtil import getEnv, getEnvBool
 from commonlib.envFileUtil import getEnvFile
+from commonlib.llm_profile import text_model
 from commonlib.ollama_config import (
     BACKEND_HOST_BASE_URL,
     OLLAMA_HOST_BASE_URL,
@@ -30,7 +31,8 @@ def get_job_enabled() -> bool:
 
 
 def get_ollama_base_url() -> str:
-    return getEnv("AI_ENRICH_OLLAMA_BASE_URL", OLLAMA_HOST_BASE_URL)
+    """Read the file so a Service discovery change applies to the next job."""
+    return getEnvFile("AI_ENRICH_OLLAMA_BASE_URL", OLLAMA_HOST_BASE_URL)
 
 
 def get_timeout_job() -> int:
@@ -38,7 +40,13 @@ def get_timeout_job() -> int:
 
 
 def get_model() -> str:
-    return getEnv("AI_ENRICH_OLLAMA_MODEL", "ollama/qwen2.5:3b")
+    """Explicit override first, then the model that fits this machine's profile.
+
+    Reads the env files instead of the captured process environment: Compose injects
+    `.env.local` at container creation, so `getEnv` would keep returning the startup
+    model after Settings writes a new one.
+    """
+    return getEnvFile("AI_ENRICH_OLLAMA_MODEL", "") or text_model()
 
 
 def get_max_ollama_failures() -> int:

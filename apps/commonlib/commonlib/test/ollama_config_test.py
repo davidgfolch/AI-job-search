@@ -3,7 +3,7 @@ import pytest
 from commonlib.ollama_config import (
     OLLAMA_HOST_BASE_URL, OLLAMA_DOCKER_BASE_URL, OLLAMA_HOST_FROM_DOCKER_BASE_URL,
     BACKEND_HOST_BASE_URL, BACKEND_DOCKER_BASE_URL, BACKEND_HOST_FROM_DOCKER_BASE_URL,
-    get_configured_ollama_url, ollama_candidate_urls, ollama_probe_urls, get_num_ctx, get_repeat_penalty, strip_provider_prefix,
+    get_configured_ollama_url, ollama_candidate_urls, ollama_probe_urls, get_num_ctx, get_repeat_penalty, get_think, strip_provider_prefix,
     backend_candidate_urls,
 )
 
@@ -11,6 +11,7 @@ URLS = [
     "AI_ENRICH_MAX_NEW_TOKENS", "AI_ENRICHSKILL_MAX_NEW_TOKENS",
     "AI_ENRICH_NUM_CTX", "AI_ENRICHSKILL_NUM_CTX",
     "COMMONLIB_REPEAT_PENALTY", "AI_ENRICHSKILL_REPEAT_PENALTY",
+    "COMMONLIB_OLLAMA_THINK",
 ]
 
 
@@ -98,6 +99,21 @@ def test_get_configured_ollama_url(monkeypatch, mapping, expected):
 ])
 def test_num_ctx_bucketing(prompt, num_predict, expected):
     assert get_num_ctx(prompt, num_predict) == expected
+
+
+@pytest.mark.parametrize("value, expected", [
+    pytest.param(None, False, id="default_off_for_structured_extraction"),
+    pytest.param("True", True, id="enabled"),
+    pytest.param("on", True, id="enabled_alias"),
+    pytest.param("False", False, id="disabled"),
+    pytest.param("", False, id="blank_falls_back_to_default"),
+])
+def test_get_think(monkeypatch, value, expected):
+    if value is None:
+        monkeypatch.delenv("COMMONLIB_OLLAMA_THINK", raising=False)
+    else:
+        monkeypatch.setenv("COMMONLIB_OLLAMA_THINK", value)
+    assert get_think() is expected
 
 
 @pytest.mark.parametrize("env_name", ["AI_ENRICH_NUM_CTX", "AI_ENRICHSKILL_NUM_CTX"])

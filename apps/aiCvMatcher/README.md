@@ -40,3 +40,4 @@ The CV is never logged, and neither are job descriptions or the embedding vector
 |---|---|---|
 | `AI_CVMATCHER_ENABLED` | — | Runs the match loop when true; `app.disabled` and exit otherwise |
 | `AI_CVMATCHER_LIMIT` | `100` | Maximum jobs pulled per batch |
+| `AI_CVMATCHER_EMBEDDING_MODEL` | profile default (`all-MiniLM-L6-v2` on CPU, `all-mpnet-base-v2` on GPU) | Sentence-transformers model used to embed the CV and the offers; see [LLM providers](../../READMEs/LLM_PROVIDERS.md#model-selection) |

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Settings from '../Settings';
 import { settingsApi } from '../api/SettingsApi';
 import { renderWithClient, setupSettingsMocks } from './Settings.mocks';
+import { groupSettingsByKey } from '../utils/SettingsUtils';
 import { CLOUD_OPTIONS, MODEL_OPTIONS } from '../llmProviders.ts';
 
 vi.mock('../api/SettingsApi');
@@ -46,6 +47,27 @@ describe('Settings LLM provider selectors', () => {
         expect([...model.options].map(o => o.value)).toContain(MODEL_OPTIONS[provider][0]);
     });
 
+    it('renders the LLM profile combo above the three module selectors and saves it', async () => {
+        await renderSelectors();
+        const profile = screen.getByLabelText('COMMONLIB_LLM_PROFILE') as HTMLSelectElement;
+        expect([...profile.options].map(o => o.value)).toEqual(['auto', 'cpu', 'gpu']);
+        expect(profile.value).toBe('auto');
+        const enrich = screen.getByLabelText('aiEnrich') as HTMLSelectElement;
+        expect(profile.compareDocumentPosition(enrich) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        await userEvent.selectOptions(profile, 'gpu');
+        expect(settingsApi.updateEnvSetting).toHaveBeenCalledWith('COMMONLIB_LLM_PROFILE', 'gpu');
+    });
+
+    it('does not repeat the profile or the Ollama base URLs in the environment list', async () => {
+        vi.mocked(groupSettingsByKey).mockReturnValue({
+            'System & Base': ['COMMONLIB_LLM_PROFILE', 'COMMONLIB_DB_HOST'],
+            'AI Enrichment': ['AI_ENRICH_OLLAMA_BASE_URL', 'AI_ENRICHSKILL_OLLAMA_BASE_URL', 'AI_ENRICH_OPENROUTER_BASE_URL'],
+        });
+        await renderSelectors();
+        for (const key of ['COMMONLIB_LLM_PROFILE', 'AI_ENRICH_OLLAMA_BASE_URL', 'AI_ENRICHSKILL_OLLAMA_BASE_URL']) expect(document.getElementById(`env-${key}`)).toBeNull();
+        expect(document.getElementById('env-AI_ENRICH_OPENROUTER_BASE_URL')).not.toBeNull();
+    });
+
     it('shows the API keys in one masked block with setup links', async () => {
         await renderSelectors();
         const section = screen.getByText('LLM Providers').closest('.llm-providers-section') as HTMLElement;
@@ -79,6 +101,23 @@ describe('Settings LLM provider selectors', () => {
         await userEvent.selectOptions(model, 'ollama/phi3.5:3b');
         expect(settingsApi.updateEnvSetting).toHaveBeenCalledWith('AI_ENRICH_OLLAMA_MODEL', 'ollama/phi3.5:3b');
         expect(settingsApi.updateEnvSettingsBulk).not.toHaveBeenCalled();
+    });
+
+    it('keeps the configured model selected when the live list also contains it', async () => {
+        vi.mocked(settingsApi.getProviderModels).mockImplementation(async (provider) => ({
+            provider,
+            models: provider === 'ollama'
+                ? [{ id: 'nomic-embed-text:latest', label: 'nomic-embed-text:latest', free: true }, { id: 'ollama/qwen2.5:3b', label: 'ollama/qwen2.5:3b', free: true }]
+                : [],
+            source: 'live', cached: false, fetched_at: null,
+        }));
+        await renderSelectors();
+        const model = within(card('aiEnrich')).getByLabelText('AI_ENRICH_OLLAMA_MODEL') as HTMLSelectElement;
+        await waitFor(() => expect([...model.options].map(o => o.value)).toContain('nomic-embed-text:latest'));
+        expect(model.value).toBe('ollama/qwen2.5:3b');
+        await userEvent.selectOptions(model, 'nomic-embed-text:latest');
+        expect(settingsApi.updateEnvSetting).toHaveBeenCalledWith('AI_ENRICH_OLLAMA_MODEL', 'nomic-embed-text:latest');
+        expect(model.value).toBe('nomic-embed-text:latest');
     });
 
     it('filters the model options with the search input', async () => {

@@ -33,6 +33,12 @@ def test_a_schedule_is_never_stored_as_the_salary():
     assert resolve("Jornada intensiva en agosto: trabajamos de 8:00 a 15:00", markdown=offer) is None
 
 
+def test_a_one_off_perk_is_never_stored_as_the_salary():
+    perk = "🤝 Referral bonuses: up to €6,000 per candidate and €5,000 per client."
+    offer = f"Requisitos: Java\n{perk}"
+    assert resolve(perk, markdown=offer) is None
+
+
 def test_returns_none_when_the_offer_states_no_salary():
     assert resolve(None, markdown=NO_SALARY_OFFER) is None
     assert resolve("50.000€", markdown=NO_SALARY_OFFER) is None

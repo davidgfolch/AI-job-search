@@ -5,6 +5,7 @@ from commonlib.sql.mysqlUtil import MysqlUtil
 from commonlib.stopWatch import StopWatch
 from commonlib.environmentUtil import getEnv, getEnvBool
 from commonlib.envFileUtil import getEnvFile
+from commonlib.llm_profile import embedding_model
 from commonlib.stringUtil import removeExtraEmptyLines
 from commonlib.cv_loader import CVLoader
 from commonlib.repositories.aiEnrichRepository import AiEnrichRepository
@@ -31,9 +32,10 @@ class FastCVMatcher:
         return cls._instance
 
     def _initialize(self):
-        logger.info("model.loading", model='all-MiniLM-L6-v2')
-        self._model = SentenceTransformer('all-MiniLM-L6-v2') 
-        logger.info("model.loaded", model='all-MiniLM-L6-v2')
+        self._model_name = getEnv('AI_CVMATCHER_EMBEDDING_MODEL') or embedding_model()
+        logger.info("model.loading", model=self._model_name)
+        self._model = SentenceTransformer(self._model_name)
+        logger.info("model.loaded", model=self._model_name)
         self._cv_location = getEnvFile('AI_CVMATCHER_CV_PATH')
         self._cv_loader = CVLoader(cv_location=self._cv_location, enabled=getEnvBool('AI_CVMATCHER_ENABLED'))
 

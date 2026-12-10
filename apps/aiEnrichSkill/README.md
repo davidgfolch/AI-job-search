@@ -51,7 +51,7 @@ Set these in your `.env` or `.env.secrets`:
 
 ### Ollama Backend
 - `AI_ENRICHSKILL_OLLAMA_BASE_URL` — Ollama server URL (overrides centralized default `OLLAMA_HOST_BASE_URL` in `commonlib`). Set to `auto` to skip the fixed candidates and discover a server on the LAN
-- `AI_ENRICHSKILL_OLLAMA_MODEL` — Model name (default: `ollama/qwen2.5:3b`)
+- `AI_ENRICHSKILL_OLLAMA_MODEL` — Model name (default: follows `COMMONLIB_LLM_PROFILE`; the CPU profile uses `ollama/qwen2.5:3b`, the GPU profile `ollama/qwen2.5:7b`)
 - `AI_ENRICHSKILL_MAX_NEW_TOKENS` — Max output tokens (default: `2048`)
 - `AI_ENRICHSKILL_NUM_CTX` — Context window sent to Ollama per request (default: sized from the prompt, capped at `32768`)
 - `AI_ENRICHSKILL_REPEAT_PENALTY` — Repetition penalty for Ollama (default: `1.0`, disabled)
@@ -61,7 +61,7 @@ These Ollama knobs are shared with `aiEnrich` and are not module-scoped: the fir
 Pull the default model before running — the HuggingFace fallback for ISPs that block the Ollama registry is documented once in [Setup Guide — Ollama & required models](../../READMEs/README_INSTALL.md#6-install-ollama--required-models).
 
 ### HuggingFace Backend
-- `AI_ENRICHSKILL_HF_MODEL_ID` — Model ID (default: `Qwen/Qwen2.5-1.5B-Instruct`)
+- `AI_ENRICHSKILL_HF_MODEL_ID` — Model ID (default: follows `COMMONLIB_LLM_PROFILE`: `Qwen/Qwen2.5-1.5B-Instruct` on CPU, `Qwen/Qwen2.5-7B-Instruct` on GPU)
 - `AI_ENRICHSKILL_HF_TEMPERATURE` — Temperature (default: `0.1`)
 - `AI_ENRICHSKILL_HF_TOP_P` — Top-p (default: `0.9`)
 - `AI_ENRICHSKILL_HF_REPETITION_PENALTY` — Repetition penalty (default: `1.1`)

@@ -36,6 +36,17 @@ def test_get_provider_reads_env_file_over_process_env():
 
 
 @pytest.mark.parametrize("func, key", [
+    (get_hf_model, "AI_FORM_HF_MODEL"),
+    (get_openai_model, "AI_FORM_OPENAI_MODEL"),
+    (get_openrouter_model, "AI_FORM_OPENROUTER_MODEL"),
+])
+def test_models_read_env_file_for_live_settings_edits(func, key):
+    with patch("aiFormFiller.config.getEnv", return_value="from-startup"), patch("aiFormFiller.config.getEnvFile", return_value="from-settings") as mock_get_env_file:
+        assert func() == "from-settings"
+        assert mock_get_env_file.call_args.args[0] == key
+
+
+@pytest.mark.parametrize("func, key", [
     (get_openai_api_key, "COMMONLIB_OPENAI_API_KEY"),
     (get_openrouter_api_key, "COMMONLIB_OPENROUTER_API_KEY"),
 ])

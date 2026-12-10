@@ -5,7 +5,7 @@ from commonlib.envFileUtil import getEnvFile
 from commonlib.environmentUtil import getEnv, getEnvAll, setEnv
 from commonlib.observability import get_logger
 from commonlib.ollama_config import OLLAMA_DOCKER_BASE_URL, OLLAMA_HOST_BASE_URL, OLLAMA_HOST_FROM_DOCKER_BASE_URL, get_configured_ollama_url
-from commonlib.ollama_probe import discovery_status as ollama_discovery_status, maybe_persist_discovered_url
+from commonlib.ollama_probe import discovery_status as ollama_discovery_status
 from repositories.scrapper_state_repository import ScrapperStateRepository
 
 logger = get_logger("backend.services.settings_service")
@@ -79,16 +79,12 @@ def get_ollama_discovery() -> dict:
         configured = (getEnvFile(item["envKey"], "") or "").strip()
         status = ollama_discovery_status(configured or None, log=logger)
         resolved = status.get("resolvedUrl")
-        persisted = maybe_persist_discovered_url(item["envKey"], configured or None, resolved, log=logger)
-        if persisted:
-            configured = resolved or configured
-            status = {**status, "configured": configured}
         options = list(base_options)
         if resolved and resolved not in options:
             options.append(resolved)
         if configured and configured not in options and not status["auto"]:
             options.append(configured)
-        rows.append({**item, **status, "configured": configured, "options": options, "persisted": persisted, "persistedValue": resolved if persisted else None})
+        rows.append({**item, **status, "configured": configured, "options": options})
     return {"modules": rows}
 
 

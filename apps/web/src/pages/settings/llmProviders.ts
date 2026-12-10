@@ -32,6 +32,16 @@ export const LLM_PROVIDERS: LlmProviderGroup[] = [
     } },
 ];
 
+export const LLM_PROFILE_KEY = 'COMMONLIB_LLM_PROFILE';
+export const LLM_PROFILE_OPTIONS: ProviderOption[] = [
+    { value: 'auto', label: 'auto (detect hardware)' },
+    { value: 'cpu', label: 'cpu (small models)' },
+    { value: 'gpu', label: 'gpu (larger models)' },
+];
+
+/** Ollama endpoints rendered by the Service discovery section, so not repeated in the env list. */
+export const OLLAMA_BASE_URL_KEYS = ['AI_ENRICH_OLLAMA_BASE_URL', 'AI_ENRICHSKILL_OLLAMA_BASE_URL'];
+
 export const API_KEY_FIELDS = ['COMMONLIB_OPENROUTER_API_KEY', 'COMMONLIB_GEMINI_API_KEY', 'COMMONLIB_GROQ_API_KEY', 'COMMONLIB_CEREBRAS_API_KEY', 'COMMONLIB_HF_TOKEN', 'COMMONLIB_OPENAI_API_KEY'];
 
 export const PROVIDER_KEY_LINKS: Record<string, ProviderKeyLink> = {
@@ -55,7 +65,9 @@ export const MODEL_OPTIONS: Record<string, string[]> = {
     openai: ['gpt-4o-mini', 'gpt-4o'],
 };
 
-export const LLM_CONFIG_KEYS = [...new Set([
+export const SETTINGS_MANAGED_KEYS = [...new Set([
     ...LLM_PROVIDERS.flatMap(group => [group.key, ...Object.values(group.modelKeys)]),
     ...API_KEY_FIELDS,
+    LLM_PROFILE_KEY,
+    ...OLLAMA_BASE_URL_KEYS,
 ])];

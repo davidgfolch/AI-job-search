@@ -109,12 +109,26 @@ def test_other_getters_defaults(monkeypatch):
     for key in ["AI_ENRICH_JOB", "AI_ENRICH_OLLAMA_BASE_URL", "AI_ENRICH_TIMEOUT_JOB",
                 "AI_ENRICH_OLLAMA_MODEL", "AI_ENRICH_MAX_OLLAMA_FAILURES", "AI_ENRICH_MAX_VALIDATION_RETRIES"]:
         monkeypatch.delenv(key, raising=False)
+    monkeypatch.setenv("COMMONLIB_LLM_PROFILE", "cpu")
+    monkeypatch.setattr(aiEnrich_config, "getEnvFile", lambda key, default=None: default)
     assert get_job_enabled() is True
     assert get_ollama_base_url() == "http://localhost:11434"
     assert get_timeout_job() == 90
     assert get_model() == "ollama/qwen2.5:3b"
     assert get_max_ollama_failures() == 3
     assert get_max_validation_retries() == 1
+
+
+def test_get_model_reads_the_env_file_over_the_startup_process_env(monkeypatch):
+    monkeypatch.setenv("AI_ENRICH_OLLAMA_MODEL", "ollama/qwen2.5:3b")
+    monkeypatch.setattr(aiEnrich_config, "getEnvFile", lambda key, default=None: "qwen3.5:4b")
+    assert get_model() == "qwen3.5:4b"
+
+
+def test_get_ollama_base_url_reads_the_env_file_over_the_startup_process_env(monkeypatch):
+    monkeypatch.setenv("AI_ENRICH_OLLAMA_BASE_URL", "http://localhost:11434")
+    monkeypatch.setattr(aiEnrich_config, "getEnvFile", lambda key, default=None: "http://selected:11434")
+    assert get_ollama_base_url() == "http://selected:11434"
 
 
 def test_get_backend_url_prefers_configured_env(monkeypatch):

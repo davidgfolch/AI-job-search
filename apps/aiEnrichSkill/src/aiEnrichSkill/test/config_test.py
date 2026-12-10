@@ -61,6 +61,7 @@ def test_get_backend_huggingface(_mock_env):
 @pytest.mark.parametrize("backend,expected", [("ollama", "ollama/qwen2.5:3b"), ("groq", "openai/gpt-oss-20b")])
 def test_get_provider_model_follows_selected_backend(backend, expected, monkeypatch):
     monkeypatch.delenv("AI_ENRICHSKILL_OLLAMA_MODEL", raising=False)
+    monkeypatch.setenv("COMMONLIB_LLM_PROFILE", "cpu")
     with patch("aiEnrichSkill.config.get_backend", return_value=backend), \
          patch("aiEnrichSkill.config.get_module_model", return_value="openai/gpt-oss-20b"):
         assert get_provider_model() == expected
@@ -75,8 +76,16 @@ def test_is_cloud_backend(backend, expected):
 @pytest.mark.parametrize("getter, raw, expected", [
     (get_ollama_model, "ollama/qwen2.5:3b", "ollama/qwen2.5:3b"),
     (get_ollama_base_url, OLLAMA_TEST_URL, OLLAMA_TEST_URL),
-    (get_max_new_tokens, "2048", 2048),
     (get_hf_model_id, "Qwen/Qwen2.5-1.5B-Instruct", "Qwen/Qwen2.5-1.5B-Instruct"),
+])
+@patch("aiEnrichSkill.config.getEnvFile")
+def test_file_backed_getters(mock_env_file, getter, raw, expected):
+    mock_env_file.return_value = raw
+    assert getter() == expected
+
+
+@pytest.mark.parametrize("getter, raw, expected", [
+    (get_max_new_tokens, "2048", 2048),
     (get_hf_temperature, "0.1", 0.1),
     (get_hf_top_p, "0.9", 0.9),
     (get_hf_repetition_penalty, "1.1", 1.1),

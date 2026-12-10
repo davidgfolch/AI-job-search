@@ -1,7 +1,7 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { FormField } from '../common/components/core/FormField';
 import { useProviderModels } from '../common/hooks/useProviderModels';
-import { API_KEY_FIELDS, LLM_PROVIDERS, MODEL_OPTIONS, PROVIDER_KEY_LINKS, type LlmProviderGroup } from './llmProviders.ts';
+import { API_KEY_FIELDS, LLM_PROFILE_KEY, LLM_PROFILE_OPTIONS, LLM_PROVIDERS, MODEL_OPTIONS, PROVIDER_KEY_LINKS, type LlmProviderGroup } from './llmProviders.ts';
 
 type EnvSettings = Record<string, string>;
 type Props = { envSettings: EnvSettings; setEnvSettings: Dispatch<SetStateAction<EnvSettings>>; onSave: (key: string, value: string) => Promise<void> };
@@ -10,6 +10,13 @@ export default function LlmProviders({ envSettings, setEnvSettings, onSave }: Pr
     return (
         <div className="settings-section llm-providers-section">
             <h2>LLM Providers</h2>
+            <div className="llm-provider-group">
+                <FormField id={`llm-profile-${LLM_PROFILE_KEY}`} label={<span className="env-key-label">{LLM_PROFILE_KEY}</span>} className="env-item inline-item">
+                    <select id={`llm-profile-${LLM_PROFILE_KEY}`} name={LLM_PROFILE_KEY} className="env-input compact-input" value={profileValue(envSettings)} onChange={e => void onSave(LLM_PROFILE_KEY, e.target.value)}>
+                        {LLM_PROFILE_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+                    </select>
+                </FormField>
+            </div>
             <div className="llm-providers-flex">
                 {LLM_PROVIDERS.map(group => <ProviderCard key={group.key} group={group} envSettings={envSettings} onSave={onSave} />)}
             </div>
@@ -24,6 +31,11 @@ export default function LlmProviders({ envSettings, setEnvSettings, onSave }: Pr
     );
 }
 
+function profileValue(envSettings: EnvSettings) {
+    const configured = (envSettings[LLM_PROFILE_KEY] || '').trim().toLowerCase();
+    return LLM_PROFILE_OPTIONS.some(option => option.value === configured) ? configured : 'auto';
+}
+
 type CardProps = { group: LlmProviderGroup; envSettings: EnvSettings; onSave: Props['onSave'] };
 
 function ProviderCard({ group, envSettings, onSave }: CardProps) {
@@ -35,8 +47,9 @@ function ProviderCard({ group, envSettings, onSave }: CardProps) {
     const models = liveModels.length ? liveModels : (MODEL_OPTIONS[provider] ?? []).map(id => ({ id, label: id, free: false }));
     const current = envSettings[modelKey] || '';
     const matches = models.filter(m => `${m.id} ${m.label}`.toLowerCase().includes(search.toLowerCase()));
-    const keepCurrent = current && !search && !matches.some(m => m.id === current);
-    const value = keepCurrent ? current : (matches[0]?.id || '');
+    const currentListed = matches.some(m => m.id === current);
+    const keepCurrent = current && !search && !currentListed;
+    const value = current && currentListed ? current : (matches[0]?.id || '');
     const free = matches.filter(m => m.free);
     const other = matches.filter(m => !m.free);
     const showFreeGroups = liveModels.length > 0 && provider !== 'ollama';

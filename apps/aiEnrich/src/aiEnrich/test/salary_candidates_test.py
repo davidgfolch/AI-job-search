@@ -50,6 +50,20 @@ def test_mixed_separators_do_not_break_the_scan():
     assert best("Salario: 59.520.00€ Bruto/año") == "Salario: 59.520.00€ Bruto/año"
 
 
+@pytest.mark.parametrize("markdown", [
+    "🤝 Referral bonuses: up to €6,000 per candidate and €5,000 per client.",
+    "New Hire Home-Office Setup: One-time USD $500",
+    "You Will Also Enjoy 🎓 We cover your certifications and reward technical achievements up to €1,500.",
+])
+def test_rejects_one_off_perks_as_salary(markdown):
+    """A referral bonus or a home-office setup carries a currency, but it is not the offer's pay."""
+    assert best(markdown) is None
+
+
+def test_pay_that_shares_a_line_with_a_bonus_is_still_a_salary():
+    assert best("Salario base 40.000 € + bonus anual") == "Salario base 40.000 € + bonus anual"
+
+
 def test_ranks_the_labeled_line_above_noise():
     markdown = "Somos 500 empleados\nSalario : 45.000€ Bruto/año\n2019 fue un buen año"
     assert best(markdown) == "Salario : 45.000€ Bruto/año"

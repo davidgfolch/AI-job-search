@@ -1,0 +1,1299 @@
+{
+ "length_band": [
+  500,
+  2000
+ ],
+ "cases": [
+  {
+   "id": "linkedin-608359",
+   "source": "Linkedin",
+   "input": {
+    "title": "Ingeniero de IA ",
+    "location": "Madrid, Comunidad de Madrid, España",
+    "markdown": "40K €/año, Híbrido, Jornada completa\n\nAcerca del empleo\n-----------------\n\nDesde Krell buscamos un/a **AI Engineer**  para diseñar y desarrollar Digital Workers capaces de ejecutar procesos de negocio de forma autónoma, interactuando con aplicaciones, navegadores, interfaces gráficas y APIs.\n\n**🔹 ¿Cuáles serán tus responsabilidades?**\n\n* Diseñar y desarrollar agentes de IA capaces de interactuar con aplicaciones web y de escritorio (Computer Use Agents).\n* Implementar Digital Workers con capacidades de razonamiento, planificación y ejecución autónoma.\n* Integrar modelos LLM y multimodales con herramientas, navegadores y APIs.\n* Desarrollar mecanismos de supervisión, validación y recuperación ante errores (Human-in-the-Loop).\n* Evaluar el rendimiento, fiabilidad y eficiencia de los agentes.\n* Industrializar y desplegar soluciones de IA en entornos cloud.\n* Investigar nuevas tecnologías y frameworks de automatización agéntica.\n\n**🔹 ¿Qué buscamos?**\n\n* Experiencia práctica en IA generativa, LLMs y arquitecturas agénticas.\n* Experiencia con Computer Use Agents (CUA) y automatización de interfaces gráficas mediante IA.\n* Conocimiento de Anthropic Computer Use, OpenAI Computer Use, Browser Use, Cua Driver o tecnologías equivalentes.\n* Experiencia con Tool Calling y agentes capaces de ejecutar tareas de varios pasos.\n* Python e integración de APIs.\n* Conocimientos de AWS y despliegues cloud.\n* GitHub, CI/CD, testing y buenas prácticas de desarrollo.\n\n**🔹 Se valorará:**\n\n* Experiencia en RPA, APA o Digital Workers.\n* UiPath, Automation Anywhere, Blue Prism o Power Automate.\n* Playwright, Selenium o Stagehand.\n* LangChain, LangGraph, MCP y frameworks de orquestación de agentes.\n* Evaluación, observabilidad y recuperación ante fallos de agentes.\n\n📍 **Ubicación:**  Madrid, modelo híbrido (3 días presencial y 2 remoto).\n\n🌍 **Inglés:**  B2 deseable, no imprescindible."
+   },
+   "stored": {
+    "company": "Krell",
+    "salary": "40K €/año"
+   },
+   "deterministic": {
+    "modality": [
+     "HYBRID"
+    ],
+    "salary": null,
+    "company": "krell"
+   },
+   "rejected": []
+  },
+  {
+   "id": "linkedin-607926",
+   "source": "Linkedin",
+   "input": {
+    "title": "Senior AI Product Manager",
+    "location": "Barcelona, Cataluña, España",
+    "markdown": "90K €/yr - 120K €/yr, Jornada completa\n\nAcerca del empleo\n-----------------\n\n**Senior AI Product Manager | AI Scale up | B2B Saas | Remote Europe | Travel to the US | €90-€120k**\n\nI am working with a growing global AI Business who are looking for AI focused or AI native Product Managers with a strong background in B2B SaaS. Someone who has built and solve complex problems with AI.\n\nYou will play a key part in their AI/ML division, working extremely closely with several teams making sure everything is aligned from a technical and AI perspective.\n\nAI first business, but the most important aspect is communication + solid product knowledge.\n\n**Skills:**\n\n* Several years in Product Management roles\n* Several years in Saas/B2B environments\n* Experienced in **building**  AI Products\n* Built AI Agents - bonus\n* Commercial awareness\n* Understand impact of decisions & can communication decision making\n* AI environment is normal for you\n\n**Information:**\n\n* 3 stage interview process\n* English speaking role - communication is crucial\n* Happy to travel to the US\n* Happy to travel for company wide events\n* Mostly remote in Europe\n* B2B Contract (unlimited contract)\n* €90,000-€120,000 per annum\n\nIf you want to learn more, please apply and or reach out and we can set up a call to discuss things in more detail"
+   },
+   "stored": {
+    "company": "develop",
+    "salary": "90000-120000 €/yr"
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": "Senior AI Product Manager | AI Scale up | B2B Saas | Remote Europe | Travel to the US | €90-€120k",
+    "company": "develop"
+   },
+   "rejected": []
+  },
+  {
+   "id": "linkedin-607225",
+   "source": "Linkedin",
+   "input": {
+    "title": "App & Cloud Software Engineer – Híbrido - Madrid",
+    "location": "Madrid, Comunidad de Madrid, España",
+    "markdown": "50K €/yr - 55K €/yr, Híbrido, Jornada completa\n\nAcerca del empleo\n-----------------\n\nEn Hays buscamos para un grupo tecnológico del sector movilidad, con equipos en Alemania, Estado Unidos, China, Australia y España un perfil builder para su nuevo equipo.\n\n**Qué harás**\n\n* Desarrollar apps móviles, web y de escritorio que hablan directamente con dispositivos embebidos y vehículos.\n* Construir APIs REST, WebSockets e interfaces MQTT, además de backends ligeros y prototipos cloud.\n* Implementar autenticación, telemetría y control remoto.\n* Montar tests automatizados y pipelines CI/CD.\n* Usar IA de forma intensiva en tu día a día: código, UI, tests y documentación.\n* Trabajar con ingenieros de embebido y stakeholders alemanes, en inglés.\n\n**Qué buscamos**\n\n* Experiencia sólida desarrollando software a nivel profesional.\n* **Flutter/Dart o React/TypeScript**  (no hace falta dominar los dos).\n* Buenas bases de arquitectura, integración de APIs, cloud y redes.\n* Git y CI/CD.\n* Capacidad de convertir una idea en bruto en una app que funciona.\n* **Inglés profesional.**\n* **Proyectos personales con IA:**  agentes, apps hechas con vibe coding, flujos multiagente, y ganas de contarnos qué aprendiste.\n\n**Se valora**\n\n* Azure o AWS, Docker y backend.\n* MQTT, IoT, BLE.\n* UX de automoción o ciberseguridad de producto conectado.\n\n**Qué ofrecemos**\n\n* Contratación indefinida directamente con la empresa cliente.\n* Proyectos de prototipado: de la idea al demostrador, sin burocracia.\n* Contacto directo con hardware, vehículos reales y equipos internacionales.\n* Libertad para experimentar con las últimas herramientas de IA.\n* **50.000-55.000 € brutos/año.**\n\nSi te motiva pasar de una idea a un prototipo funcionando en poco tiempo, inscríbete a la oferta!"
+   },
+   "stored": {
+    "company": "Hays",
+    "salary": "50.000-55.000 € brutos/año"
+   },
+   "deterministic": {
+    "modality": [
+     "HYBRID"
+    ],
+    "salary": "50.000-55.000 € brutos/año.",
+    "company": "hays"
+   },
+   "rejected": []
+  },
+  {
+   "id": "linkedin-606819",
+   "source": "Linkedin",
+   "input": {
+    "title": "Senior Backend Engineer – Golang & DevOps",
+    "location": "Madrid, Comunidad de Madrid, España",
+    "markdown": "En remoto, Jornada completa\n\nAcerca del empleo\n-----------------\n\n🚀 **¡Buscamos un/a Senior Backend Engineer – Golang & DevOps!**\n\nDesde **Grupo Tecdata** , buscamos incorporar un perfil senior con experiencia en desarrollo backend y automatización de procesos DevOps para un nuevo proyecto tecnológico.\n\n🔎 **Requisitos:**\n\n* Al menos 5 años de experiencia profesional.\n* Experiencia en desarrollo backend con **Go (Golang)** .\n* Experiencia con **GitHub Actions y pipelines CI/CD** .\n* Conocimientos de automatización mediante **Ansible** .\n* Experiencia con Git, estrategias de branching y gestión de pull requests.\n\n💼 **Condiciones:**\n\n* **Salario:**  42.000 € brutos anuales.\n* **Modalidad:**  100 % teletrabajo.\n* Calendario laboral de Madrid.\n\n📩 Si estás interesado/a o conoces a alguien que pueda encajar, contacta conmigo por mensaje privado.\n\n¡Estaré encantado de comentarte todos los detalles!\n\n#Hiring #Golang #GoDeveloper #BackendEngineer #DevOps #Ansible #GitHubActions #ITJobs #Teletrabajo #RemoteJobs #EmpleoIT #Tecdata"
+   },
+   "stored": {
+    "company": "Grupo TECDATA Engineering",
+    "salary": "42.000 € brutos anuales"
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": "Salario: 42.000 € brutos anuales.",
+    "company": "grupo tecdata engineering"
+   },
+   "rejected": []
+  },
+  {
+   "id": "linkedin-608454",
+   "source": "Linkedin",
+   "input": {
+    "title": "Consultor/a Senior PEOPLENET",
+    "location": "Madrid, Comunidad de Madrid, España",
+    "markdown": "En remoto, Jornada completa\n\nAcerca del empleo\n-----------------\n\nConsultor/a Cegid PeopleNet | 100% Remoto  \n  \nModalidad: 100% remoto  \n  \nExperiencia: 5 años  \n  \nSBA:44.000€  \n  \nEn Métrica España buscamos incorporar un/a Consultor/a Cegid PeopleNet para participar en un proyecto estratégico de larga duración para la Comunidad de Madrid, dentro del Sistema de Información Corporativo de Gestión de Recursos Humanos.  \n  \nFunciones principales  \n  \n\n* Participación en la implantación, evolución y mantenimiento de sistemas de Recursos Humanos y Nómina con Cegid PeopleNet.\n* Desarrollo y mantenimiento de funcionalidades dentro de la plataforma.\n* Integración con servicios externos mediante Web Services.\n* Colaboración con equipos funcionales y técnicos en un entorno corporativo de gran escala.\n\n\n¿Qué ofrecemos?  \n  \n\n* Contrato indefinido.\n* Salario competitivo, acorde a la experiencia y conocimientos aportados.\n* Oportunidades de desarrollo profesional y formación continua.\n* Participación en proyectos de alto impacto tecnológico.\n* Entorno de trabajo colaborativo e innovador.\n* Flexibilidad horaria y modalidad de trabajo remoto.\n\n\nSi eres un profesional apasionado por la tecnología, con una mentalidad orientada a la solución y buscas un entorno donde puedas crecer y aportar valor, ¡te invitamos a unirte a nuestro equipo en Métrica España!  \n  \n**Requisitos**  Requisitos imprescindibles  \n  \n\n* 5 años de experiencia como Consultor/a Cegid PeopleNet.\n* Experiencia en proyectos de implantación y mantenimiento de sistemas de RRHH y nómina.\n* Conocimientos avanzados de herramientas de desarrollo PeopleNet:\n* Editor de M4Objects\n* OBL\n* Web Services\n* Formación mínima: FP Superior en Desarrollo de Aplicaciones Web (DAW) o Desarrollo de Aplicaciones Multiplataforma (DAM), o Grado universitario en Informática o titulación afín.\n\n\nSe valorará  \n  \n\n* Java, HTML, Web Services REST/SOA"
+   },
+   "stored": {
+    "company": "METRICA",
+    "salary": "44.000€"
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": "SBA:44.000€",
+    "company": "metrica"
+   },
+   "rejected": []
+  },
+  {
+   "id": "linkedin-605141",
+   "source": "Linkedin",
+   "input": {
+    "title": "ARQUITECTO/A JAVA SPRINGBOOT",
+    "location": " España ",
+    "markdown": "En remoto, Jornada completa\n\nAcerca del empleo\n-----------------\n\n🚀 **¡BUSCAMOS ARQUITECTO/A JAVA ¡**\n\n**Sector bancario**\n\n**modalidad remoto**\n\n**Ingles b2 hablado**\n\n**Tope salarial:48000 mil brutos anuales**\n\nBuscamos un perfil con sólida experiencia en arquitectura Java, visión global de sistemas y capacidad para liderar decisiones técnicas en entornos exigentes.\n\n💻 **¿Cuál será tu reto?**\n\nSerás la referencia técnica del equipo, liderando la definición y evolución de la arquitectura de la solución. Entre tus principales responsabilidades estarán:\n\n🔹 Diseñar y definir la arquitectura técnica end-to-end.\n\n🔹 Liderar decisiones arquitectónicas y definir estándares técnicos.\n\n🔹 Diseñar soluciones basadas en microservicios y sistemas distribuidos.\n\n🔹 Garantizar la escalabilidad, resiliencia, seguridad y rendimiento de la plataforma.\n\n🔹 Participar en revisiones de código y desarrollo de componentes críticos.\n\n🔹 Impulsar buenas prácticas de desarrollo, testing y CI/CD.\n\n🔹 Identificar riesgos técnicos y liderar la evolución tecnológica de la solución.\n\n🛠️ **¿Qué necesitamos de ti?**\n\n* **Al menos 6 años de experiencia profesional, con un mínimo de 4 años en arquitectura técnica.**\n* **Experiencia sólida con Java 21 y Spring Boot 3.x.**\n* Dominio de arquitecturas de microservicios y sistemas distribuidos.\n* Experiencia con APIs REST, Spring Data JPA y PostgreSQL.\n* Conocimientos de DDD, SOLID y Clean Architecture.\n* Experiencia con JUnit 5, Mockito, Maven/Gradle y CI/CD.\n* Conocimientos de observabilidad, rendimiento, seguridad y resiliencia.\n* Experiencia en proyectos de elevada complejidad técnica."
+   },
+   "stored": {
+    "company": "CAS Training",
+    "salary": "48000 mil brutos anuales"
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": "Tope salarial:48000 mil brutos anuales",
+    "company": "cas training"
+   },
+   "rejected": []
+  },
+  {
+   "id": "linkedin-606019",
+   "source": "Linkedin",
+   "input": {
+    "title": "AI Generalist",
+    "location": "España",
+    "markdown": "63,4K USD/yr - 126,7K USD/yr, En remoto, Jornada completa\n\nAcerca del empleo\n-----------------\n\nExplore top-tier AI Generalist Jobs Valencia 2026 at Rex.zone. We are actively recruiting remote AI professionals to power large language model evaluation and ensure training data quality. As an AI Generalist, your role bridges the gap between human expertise and machine intelligence through rigorous RLHF (Reinforcement Learning from Human Feedback), data labeling, and prompt evaluation. Whether you are seeking full-time, contract, or freelance remote opportunities, this role immerses you in cutting-edge LLM training pipelines. Join our global network of experts ensuring annotation guidelines compliance and driving model performance improvement across NLP and computer vision domains.  \n  \nSenior AI Generalist — Training Data Quality  \n  \nTitle: Senior AI Generalist  \n  \nDate: 25-02-2026  \n  \nCompany: Rexzone  \n  \nCountry: ES  \n  \nRemote Type: Remote  \n  \nEmployment Type: FULL\\_TIME  \n  \nExperience Level: Mid-Senior  \n  \nIndustry: Technology  \n  \nJob Function: Engineering  \n  \nSkills: AI Generalist, Training Data Quality, Computer Vision Annotation, Content Safety Labeling, QA Evaluation  \n  \nSalary Currency: USD  \n  \nSalary Min: 63360  \n  \nSalary Max: 126720  \n  \nPay Period: YEAR  \n  \nStep into a senior role within our AI Data Operations team. This position targets experienced AI Generalists looking for remote opportunities connected to the Valencia 2026 tech hub. You will oversee computer vision annotation, prompt evaluation, and comprehensive QA evaluation processes. By managing complex LLM training pipelines and ensuring unparalleled training data quality, you play a critical role in shaping the behavior of advanced AI systems. This position is ideal for professionals with a background in annotation vendors or BPOs who excel in remote, full-time environments and demand high standards in data accuracy."
+   },
+   "stored": {
+    "company": "RemoExperts",
+    "salary": "63360 USD"
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": "Salary Min: 63360",
+    "company": "remoexperts"
+   },
+   "rejected": []
+  },
+  {
+   "id": "linkedin-605005",
+   "source": "Linkedin",
+   "input": {
+    "title": "Feria Cámara Comercio A Coruña 2026 - Nunsys Group",
+    "location": " La Coruña, Galicia / Galiza, España ",
+    "markdown": "Híbrido, Jornada completa\n\nAcerca del empleo\n-----------------\n\n🚀 **¡Descubre tu futuro en Nunsys Group - Inycom!**  🚀  \n  \nSi eres **te interesa el sector Tech** , ¡en Nunsys Group te estamos buscando!  \n  \nInscríbete en esta oferta para entrar en nuestra Talent Community y descubrir oportunidades en Nunsys Group.  \n  \n🚀 **¿Por qué elegirnos?**  ✅ Más de 3.000 profesionales en el Grupo Nunsys, el mayor grupo TIC de capital español  \n  \n✅ Flexibilidad horaria y de teletrabajo, formación continua y beneficios reales  \n  \n✅ Proyectos estratégicos, tecnología puntera y entorno colaborativo  \n  \n✅ Oficinas en +25 ciudades  \n  \n📍 **A Coruña es una de nuestras oficinas con mayor crecimiento.**  ¡No te pierdas cómo trabajamos! 🎥 Ver vídeo  \n  \n**🚀 ¿En qué áreas trabajamos?**  ✅ **Datos & IA:**  Business Intelligence, Analítica Avanzada, Integración de Datos y Automatización con IA.  \n  \n✅ **Modernización de Infraestructuras:**  Cloud (Azure, AWS, IBM), Microsoft 365, Virtualización y Disaster Recovery.  \n  \n✅ **Ciberseguridad y Comunicaciones:**  Protección de activos y securización de grandes entornos.  \n  \n✅ **Desarrollo de Software:**  Java, .NET, PHP, ciclo completo de desarrollo y optimización.  \n  \n✅ **Innovación:**  IA, Blockchain, IoT, Big Data y Computación en la Nube.  \n  \n✅ **Ingeniería:**  Ciberseguridad OT, MES, ERP industrial, eficiencia energética.  \n  \n**📢 ¿Dudas? ¿Curiosidad? ¿Café pendiente?**  Ya nos conocimos en la feria, ahora solo falta que conectemos en LinkedIn 👇  \n  \n👉 Daniel López Conde – Personas y Talento - A Coruña"
+   },
+   "stored": {
+    "company": "Inycom",
+    "salary": null
+   },
+   "deterministic": {
+    "modality": [
+     "HYBRID"
+    ],
+    "salary": null,
+    "company": "inycom"
+   },
+   "rejected": []
+  },
+  {
+   "id": "linkedin-100044",
+   "source": "Linkedin",
+   "input": {
+    "title": "FullStack Developer",
+    "location": "Greater Sevilla Metropolitan Area (Remote)",
+    "markdown": "\n\nEn NTT DATA GDNE, valoramos el talento, la coherencia, la transparencia y la libertad responsable. Ofrecemos un entorno laboral flexible, innovador y multicultural que fomenta el crecimiento profesional y personal.\n\n  \n\n\n**¿Por qué unirte a nuestro equipo?**\n\n  \n\n\n💻 **Ambiente de Trabajo Flexible** : Trabaja en un entorno ágil y flexible que prioriza la conciliación y el teletrabajo. Nuestro equipo se basa en la colaboración, el compromiso y la innovación.\n\n🚀**Crecimiento Profesional** : Forma parte de un ecosistema de talento con múltiples oportunidades. Disponemos de procesos personalizados para el desarrollo de cada integrante, incluyendo modelos de competencias, evaluaciones, planes de formación y certificaciones.\n\n📘 **Formación Continua** : Accede a programas de formación en las últimas tecnologías, mejora tus habilidades en inglés y obtén certificaciones oficiales. Estamos comprometidos con el desarrollo personal y profesional de quienes integran nuestro equipo.\n\n👫**Actividades de Teambuilding** : Disfruta de un ambiente de trabajo positivo y participa en actividades de equipo. Además, acceda a nuestro club de ventajas con descuentos exclusivos en productos y servicios.\n\n  \n\n\n**Requisitos:**\n\n * Más de 4 años de experiencia en desarrollo Fullstack.\n* Frontend: Angular, TypeScript.\n* Backend: Java, Spring, Spring Boot,\n* Nivel de inglés mínimo B2 (se realizará una prueba de nivel).\n\n\n  \n\n\nEn NTT DATA, creemos en la diversidad y la inclusión, reconociendo que cada persona aporta una perspectiva única y valiosa. Nos comprometemos a eliminar barreras y promover oportunidades equitativas para el crecimiento profesional, asegurando que todos tengan acceso a las mismas posibilidades de desarrollo.\n\n  \n\n\nSi tienes motivación para crecer, aprender e innovar en un equipo especializado usando tecnologías de vanguardia.\n\n📣¡Esta es tu oportunidad!📣\n\n\n\n\n\n "
+   },
+   "stored": {
+    "company": "NTT DATA Europe & Latam",
+    "salary": null
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": null,
+    "company": "ntt data europe latam"
+   },
+   "rejected": []
+  },
+  {
+   "id": "linkedin-550945",
+   "source": "Linkedin",
+   "input": {
+    "title": "Analista de programación",
+    "location": "Spain (Remote)",
+    "markdown": " Remote, Full-time, 3 of 4 skills match\n\nHola Red!\n\nEn este momento estamos buscando perfiles interesados en el rol de Analista Programador Java con más de 4 años de experiencia para incorporarse a un proyecto freelance este mismo verano.\n\nRequisitos imprescindibles\n\n* Más de 4 años de experiencia como Analista Programador.\n* Experiencia demostrable en Java\n* Nivel de estudios acreditado: MECES 3\n\nFunciones principales\n\n* Análisis y toma de requisitos.\n* Diseño, desarrollo y pruebas de aplicaciones.\n* Desarrollo de soluciones de interoperabilidad.\n* Trabajo en plataformas de desarrollo similares a: HP-QC / Subversion / Maven / Nexus / Jenkins / SonarQube.\n\nMás detalles:\n\n* Incorporación inmediata\n* Proyecto 100% remoto\n* Modalidad Freelance\n\nSi te interesa no dudes en aplicar!\n\n "
+   },
+   "stored": {
+    "company": "PIXIE",
+    "salary": null
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": null,
+    "company": "pixie"
+   },
+   "rejected": []
+  },
+  {
+   "id": "linkedin-565681",
+   "source": "Linkedin",
+   "input": {
+    "title": "Programador/a Senior Java Springboot",
+    "location": "Spain (Remote)",
+    "markdown": " Remote, Full-time, 3 of 3 skills match\n\nDesde Cas Training estamos en búsqueda de un perfil Programador/a Senior Java Springboot para uno de nuestros clientes en modalidad remoto.\n\n**Funciones/ Requisitos:**\n\n-Peril Senior con al menos 6 años de experiencia como desarrollador Java Spingboot\n\n-Experiencia en el diseño, desarrollo y mantenimiento de aplicaciones y servicios web robustos y escalables.\n\n-Experiencia trabajando con: Unit 5, Mockito, Assert, Streaming y almacenamiento\n\n-Experiencia con Kafka\n\n-Experiencia / conocimiento en la nube ( AWS o similar)\n\n-Nivel de inglés alto ( B2-C1 fluido)\n\n**Ofrecemos:**\n\n-Proyecto estable y de larga duración\n\n-Contrato indefinido\n\n-Flexibilidad: Remoto\n\n-Formación continua\n\n-Banda salarial competitiva\n\n "
+   },
+   "stored": {
+    "company": "CAS Training",
+    "salary": null
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": null,
+    "company": "cas training"
+   },
+   "rejected": []
+  },
+  {
+   "id": "linkedin-607304",
+   "source": "Linkedin",
+   "input": {
+    "title": "Ingeniero Senior de Firmware",
+    "location": "Barcelona, Cataluña, España",
+    "markdown": "Híbrido, Jornada completa\n\nAcerca del empleo\n-----------------\n\nEmpresa referente en su sector, busca un/a Ingeniero Senior Firmware para su equipo de Embedded Electronics (I+D).  \n  \n**El reto**  \n\n* Desarrollar producto nuevo y evolucionar el firmware actual.\n* Participar en el rediseño de parte de la arquitectura de software.\n* Trabajar en coordinación con los equipos de hardware y mecánica.\n\n\n**Requisitos**  \n\n* Ingeniería (se valora Informática).\n* Experiencia constrastada desarrollando producto en entornos embedded.\n* Especialización sólida en bare metal o en Embedded Linux.\n* Inglés profesional.\n\n\n**Se valora**  \n\n* ROS2.\n* Experiencia en robótica, automoción o electrónica industrial\n\n\n**Condiciones**  \n\n* Modelo híbrido y flexible.\n* Horario flexible de entrada.\n* Jornada reducida los viernes y en verano.\n* Producto propio y equipo de I+D en crecimiento.\n\n\n**Ubicación:**  oficinas centrales en el área de Barcelona."
+   },
+   "stored": {
+    "company": "Main Clue",
+    "salary": null
+   },
+   "deterministic": {
+    "modality": [
+     "HYBRID"
+    ],
+    "salary": null,
+    "company": "main clue"
+   },
+   "rejected": []
+  },
+  {
+   "id": "linkedin-607889",
+   "source": "Linkedin",
+   "input": {
+    "title": "Full Stack Engineer (Java / JS)",
+    "location": "Madrid y alrededores",
+    "markdown": "Híbrido, Jornada completa\n\nAcerca del empleo\n-----------------\n\nUna de las empresas con las que colaboramos en Joppy busca un/a Senior Java Full Stack para el equipo de desarrollo de la plataforma de trading de una gran infraestructura de mercados financieros. Es la filial española de un grupo internacional presente en más de 30 países, con fama de solvencia y estabilidad. 📈\n\n**💻 Qué harás**\n\n* Diseñar y desarrollar aplicaciones Java de alto rendimiento conectadas a plataformas de negociación\n* Convertir necesidades de negocio en diseños mantenibles y escalables\n* Garantizar calidad y fiabilidad: revisiones por pares, tests automáticos y CI\n* Proponer mejoras y hacer evolucionar la arquitectura de la plataforma\n* Trabajar con desarrolladores, testers, product owners y negocio (Scrum y SAFe)\n\n**🔎 Qué buscan**\n\n* 5+ años en ingeniería de software con Java 8+, Spring Boot y servicios SOAP/REST\n* SQL, Hibernate y diseño de bases de datos, con persistencia relacional y orientada a eventos\n* Mensajería basada en eventos (Kafka) y patrones de integración\n* Front con HTML, CSS y JS, preferiblemente Angular\n* Nociones de CI y contenedores (Kubernetes, OpenShift)\n* **Inglés fluido (IMPRESCINDIBLE por ser el idioma de trabajo en la empresa)**\n* Se valora conocer el protocolo FIX o venir de mercados financieros\n\n**🎁 Qué ofrecen**\n\n* Salario muy competitivo en función de experiencia aportada\n* Contrato indefinido y retribución acorde a un perfil senior (te damos el rango en la primera llamada)\n* Híbrido: 2 días a la semana en la oficina de Madrid\n* Grupo internacional estable, con plan de formación y cultura de feedback continuo"
+   },
+   "stored": {
+    "company": "Joppy",
+    "salary": null
+   },
+   "deterministic": {
+    "modality": [
+     "HYBRID"
+    ],
+    "salary": null,
+    "company": "joppy"
+   },
+   "rejected": []
+  },
+  {
+   "id": "linkedin-521453",
+   "source": "Linkedin",
+   "input": {
+    "title": "Senior Java Developer",
+    "location": "Spain (Remote)",
+    "markdown": "€300 daily - €350 daily, Remote, Full-time\n\n**Java Developer (Freelance) - Remote (Europe)**\n\nWe are hiring Java Developers to join a large-scale project running for a minimum of 6 months, with strong potential for extension. This is a fully remote engagement open to candidates based in europe.\n\nEngagement Details:\n\nContract duration: 6+ months (extension likely)\n\nStart: ASAP\n\nLocation: Remote (Europe)\n\nDaily Rate: 300 to 350 euros\n\n5+ years of Java experience minimum\n\nIf you are a Java developer available asap for a remote engagement, please send your CV to taylor.lewis@darwinrecruitment.com\n\nDarwin Recruitment is acting as an Employment Business in relation to this vacancy.\n\n "
+   },
+   "stored": {
+    "company": "Darwin Recruitment",
+    "salary": null
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": "€300 daily - €350 daily, Remote, Full-time",
+    "company": "darwin recruitment"
+   },
+   "rejected": []
+  },
+  {
+   "id": "indeed-604561",
+   "source": "Indeed",
+   "input": {
+    "title": "Desarrollador/a de software junior, Madrid - Primer Empleo",
+    "location": "Alcalá de Henares, Madrid provincia",
+    "markdown": "Desarrollador/a de software junior\n  \nEl puesto\n  \n**Escribirás software que se usa:** aplicaciones, APIs y flujos de datos en Python que conectan modelos de lenguaje con modelos científicos y bases de datos. Trabajarás con el equipo de investigación para convertir prototipos en herramientas estables para administraciones públicas y equipos técnicos.\n\nQué harás\n  \nConstruir y mantener componentes y APIs en Python.\n  \nIntegrar modelos de lenguaje ejecutados en servidores propios dentro de herramientas reales.\n  \nAutomatizar la ingesta, limpieza y validación de datos.\n  \nEscribir pruebas y documentación, con control de versiones.\n  \nApoyar el despliegue en servidores Linux y contenedores.\n\nRequisitos\n  \nFormación superior en informática, ingeniería, matemáticas, física u otra titulación científica o técnica.\n  \n**Buena base de Python:** lees, modificas y depuras código propio y ajeno.\n  \nHaber integrado un LLM desde código en algún proyecto académico, personal o profesional (Ollama, Hugging Face, vLLM, una API local o similar).\n  \nGit e inglés suficiente para leer documentación técnica.\n\nValoraremos\n\nFastAPI, SQL, Docker, Linux, pruebas automatizadas, recuperación aumentada (RAG), visualización de datos e interés por el clima y la energía. También proyectos en GitHub, GitLab o Codeberg que podamos ver.\n\nPython, LLM, Ollama, Hugging Face , Primer Empleo"
+   },
+   "stored": {
+    "company": "Gauss Research SL",
+    "salary": "De 21.000 € a 27.000 € al año"
+   },
+   "deterministic": {
+    "modality": [],
+    "salary": null,
+    "company": "gauss research"
+   },
+   "rejected": []
+  },
+  {
+   "id": "indeed-604450",
+   "source": "Indeed",
+   "input": {
+    "title": "Desarrollador/a de software junior",
+    "location": "28801 Alcalá de Henares, Madrid provincia",
+    "markdown": "Modalidad de trabajo: Trabajo híbrido\n\n**El puesto**\n\nEscribirás software que se usa: aplicaciones, APIs y flujos de datos en Python que conectan modelos de lenguaje con modelos científicos y bases de datos. Trabajarás con el equipo de investigación para convertir prototipos en herramientas estables para administraciones públicas y equipos técnicos.\n\n**Qué harás**\n\n* Construir y mantener componentes y APIs en Python.\n* Integrar modelos de lenguaje ejecutados en servidores propios dentro de herramientas reales.\n* Automatizar la ingesta, limpieza y validación de datos.\n* Escribir pruebas y documentación, con control de versiones.\n* Apoyar el despliegue en servidores Linux y contenedores.\n* Apoyo a consultoría y a automatización de procesos.\n\nContrato inicial de un año, con objetivo de permanencia a largo plazo. https://gaussresearch.science/empleo/desarrollador-software-junior-python-ia-aplicada/\n\nSueldo: 21.000,00€-27.000,00€ al año\n\nBeneficios:\n\n* Ayuda al desarrollo profesional\n* Cesta de navidad\n* Flexibilidad horaria\n* Opción a contrato indefinido\n* Plus transporte\n* Programa de formación\n* Ticket restaurante\n\nUbicación del trabajo: Teletrabajo híbrido en 28801 Alcalá de Henares, Madrid provincia"
+   },
+   "stored": {
+    "company": "Gauss Research SL",
+    "salary": "21.000,00€-27.000,00€ al año"
+   },
+   "deterministic": {
+    "modality": [
+     "HYBRID"
+    ],
+    "salary": "Sueldo: 21.000,00€-27.000,00€ al año",
+    "company": "gauss research"
+   },
+   "rejected": []
+  },
+  {
+   "id": "indeed-605075",
+   "source": "Indeed",
+   "input": {
+    "title": "Técnico/a gestión documental Automatización, hibrido",
+    "location": "Madrid, Madrid provincia",
+    "markdown": "Técnico/a gestión documental Automatización\n  \nEstamos buscando un/a técnico/a con experiencia en gestión como automatización documental para incorporarse a un interesante proyecto tecnológico en Tres Cantos (Madrid).\n\nLOS DOS PRIMEROS MESES SON PRESENCIALES\n\nDESPUES DOS O TRES DIAS DE PRESENCIALDIAD A LA SEMANA\n\nSALARIO 33000 MIL BRUTOS ANUALES\n\nSi tienes experiencia trabajando con plantillas documentales y plataformas de generación masiva de documentos, ¡esta oportunidad puede ser para ti!\n\n¿Cuál será tu misión?\n\nAnalizar requisitos y diseñar soluciones utilizando DocPath.\n  \nConfigurar, personalizar y optimizar plantillas documentales.\n  \nTrabajar en soluciones de generación automática y masiva de documentos.\n  \nDar soporte técnico y funcional a las soluciones implementadas.\n  \nColaborar con diferentes equipos en la integración de sistemas.\n  \nRealizar pruebas y garantizar la calidad de los entregables.\n\n¿Qué buscamos?\n\nEntre 1 y 2 años de experiencia con herramientas de gestión de plantillas.\n  \nConocimientos de DocPath o plataformas similares.\n  \nExperiencia en diseño de templates y generación dinámica de documentos.\n  \nConocimientos de gestión documental.\n  \n¡Valoraremos especialmente!\n\nJava y XML.\n  \nSQL Server y Oracle.\n  \nPL/SQL.\n\ndocpath, Quadient, Exstream, StreamServe,SmartCOMM,Papyrus, java,xml"
+   },
+   "stored": {
+    "company": "CAS TRAINING",
+    "salary": "33000 MIL BRUTOS ANUALES"
+   },
+   "deterministic": {
+    "modality": [
+     "HYBRID",
+     "ON_SITE"
+    ],
+    "salary": "SALARIO 33000 MIL BRUTOS ANUALES",
+    "company": "cas training"
+   },
+   "rejected": []
+  },
+  {
+   "id": "indeed-605082",
+   "source": "Indeed",
+   "input": {
+    "title": "Mechanical Support Engineer",
+    "location": "28140 Fuente el Saz de Jarama, Madrid provincia",
+    "markdown": "Vertu Medical is a 12 person company based in London and Madrid. We have had a presence in Madrid for over 10 years.\n\nWe are a company that provides support and technical services for the medical imaging industry. Presently we have a MRI magnet storage facility in Madrid, and we are focused on liquid helium recovery from these magnets.\n\nWe are looking for an individual to work from this facility just outside of Madrid.\n\nWe will provide training so experience although preferred is not essential.\n\nHand on role. English language is preferred and we can provide support for individuals who lack English.\n\nJob Types: Full-time, Internship, Permanent  \nContract length: 24 months\n\nPay: 2,000.00€ - 4,000.00€ per month\n\nWork Location: In person"
+   },
+   "stored": {
+    "company": "Vertu Medical",
+    "salary": "2,000.00€ - 4,000.00€ per month"
+   },
+   "deterministic": {
+    "modality": [],
+    "salary": "Pay: 2,000.00€ - 4,000.00€ per month",
+    "company": "vertu medical"
+   },
+   "rejected": []
+  },
+  {
+   "id": "indeed-604922",
+   "source": "Indeed",
+   "input": {
+    "title": "Consultor/a Junior de Cambio Climático y Energía (Ingeniería, ciencias o Economía)",
+    "location": "28801 Alcalá de Henares, Madrid provincia",
+    "markdown": "Modalidad de trabajo: Trabajo híbrido\n\n**El puesto**\n\nBuscamos a una persona titulada en ingeniería ambiental, química o industrial, ciencias experimentales, o en economía, que quiera hacer carrera en consultoría de clima y energía. Trabajarás en proyectos para administraciones nacionales y organismos internacionales: inventarios y proyecciones de emisiones, análisis de políticas de mitigación y desarrollo de nuestras herramientas propias de modelización. Aprenderás con autores del IPCC y revisores técnicos de Naciones Unidas.\n\n**Qué harás**\n\n* Recopilar, revisar y procesar datos de energía, transporte, residuos e industria para inventarios y proyecciones de gases de efecto invernadero según las directrices del IPCC.\n\n* Construir hojas de cálculo y scripts sencillos en Python para escenarios, indicadores y controles de calidad.\n\n* Analizar políticas y medidas de mitigación: efecto esperado sobre las emisiones, costes y seguimiento.\n\n* Redactar partes de informes técnicos y presentaciones en español e inglés.\n\n* Apoyar propuestas a licitaciones internacionales y participar en los proyectos de I+D de la empresa.\n\nContrato inicial de un año, con objetivo de permanencia a largo plazo. https://gaussresearch.science/empleo/consultor-junior-cambio-climatico-energia-ingenieria-economia/\n\nSueldo: A partir de 22.000,00€ al año\n\nBeneficios:\n\n* Ayuda al desarrollo profesional\n* Cesta de navidad\n* Flexibilidad horaria\n* Opción a contrato indefinido\n* Plus transporte\n* Programa de formación\n* Ticket restaurante\n\nUbicación del trabajo: Teletrabajo híbrido en 28801 Alcalá de Henares, Madrid provincia"
+   },
+   "stored": {
+    "company": "Gauss Research SL",
+    "salary": "22.000,00€ al año"
+   },
+   "deterministic": {
+    "modality": [
+     "HYBRID"
+    ],
+    "salary": "Sueldo: A partir de 22.000,00€ al año",
+    "company": "gauss research"
+   },
+   "rejected": []
+  },
+  {
+   "id": "indeed-604277",
+   "source": "Indeed",
+   "input": {
+    "title": "TL Java + Camunda",
+    "location": "",
+    "markdown": "Modalidad de trabajo: Teletrabajo\n\nBuscamos un/a **Tech Lead Java con experiencia en Camunda** para incorporarse a un proyecto del sector retail, liderando técnicamente el desarrollo y evolución de soluciones basadas en tecnologías Java y gestión de procesos de negocio.\n\n**Requisitos:**\n\n* Más de 5 años de experiencia en desarrollo Java.\n* Experiencia sólida con Camunda y motores de gestión de procesos BPM.\n* Experiencia liderando técnicamente equipos de desarrollo.\n* Conocimientos de arquitectura de software, diseño de soluciones y buenas prácticas de desarrollo.\n* Capacidad para coordinar equipos, tomar decisiones técnicas y realizar seguimiento del desarrollo.\n* Inglés no requerido (nivel inferior a B1).\n\n**Condiciones:**\n\n* Ubicación: Preferiblemente en alguna de las sedes del cliente.\n* Salario máximo: 57.000 € brutos anuales.\n* Sector: Retail."
+   },
+   "stored": {
+    "company": "IT Partner España",
+    "salary": "57.000 € brutos anuales"
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": "Salario máximo: 57.000 € brutos anuales.",
+    "company": "it partner espaa"
+   },
+   "rejected": []
+  },
+  {
+   "id": "indeed-605834",
+   "source": "Indeed",
+   "input": {
+    "title": "Desarrollador Backend Java",
+    "location": "28037 Madrid, Madrid provincia",
+    "markdown": "Modalidad de trabajo: Teletrabajo\n\nEstamos en busca de **Desarrollador Backend Java**\n\n**Desarrollador/a Backend Java con aproximadamente 3 años de experiencia**\n\n**Requisitos**\n\n* Experiencia en desarrollo de aplicaciones backend con Java y Spring Boot.\n* Conocimientos de desarrollo e integración de APIs REST.\n* Familiaridad con arquitecturas basadas en microservicios.\n* Conocimientos de sistemas de mensajería y comunicación asíncrona (RabbitMQ o similares).\n* Experiencia trabajando con bases de datos relacionales y/o NoSQL.\n* Conocimientos de herramientas de control de versiones como Git.\n\n**Se valorará**\n\n* Experiencia con versiones recientes de Java (Java 17/21).\n* Conocimientos de Redis u otros sistemas de caché.\n* Familiaridad con soluciones de API Management / API Gateway (Kong o similares).\n* Conocimientos de autenticación y autorización mediante JWT y OAuth2.\n* Experiencia con Docker, Kubernetes u OpenShift.\n* Conocimientos de integración continua y despliegue (CI/CD)."
+   },
+   "stored": {
+    "company": "TECDATA ENGINEERING",
+    "salary": ""
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": null,
+    "company": "tecdata engineering"
+   },
+   "rejected": []
+  },
+  {
+   "id": "indeed-604757",
+   "source": "Indeed",
+   "input": {
+    "title": "Developer Full Stack – Angular / Java Spring Boot",
+    "location": "28037 Madrid, Madrid provincia",
+    "markdown": "Modalidad de trabajo: Teletrabajo\n\n**Developer Full Stack – Angular / Java Spring Boot**\n=====================================================\n\n**Categoría:** Consultor/a  \n**Modalidad:** 100% remoto\n\n### **Descripción del puesto**\n\nBuscamos un/a desarrollador/a Full Stack con experiencia en Angular y Java/Spring Boot para participar en el desarrollo y mantenimiento de aplicaciones empresariales basadas en arquitecturas de microservicios.\n\n### **Requisitos**\n\n* Más de 2 años de experiencia con Angular.\n* Más de 2 años de experiencia con Java y Spring Boot.\n* Experiencia trabajando con arquitecturas de microservicios.\n* Conocimientos de Spring Batch.\n* Experiencia en desarrollo e integración de REST APIs.\n* Experiencia con bases de datos Oracle y SQL.\n* Conocimientos de OpenShift.\n* Experiencia con herramientas de calidad y seguridad del código: SonarQube y Fortify.\n* Conocimientos de integración y despliegue continuo (CI/CD).\n* Conocimientos de buenas prácticas de seguridad en el desarrollo.\n\n**¡Si tienes experiencia en desarrollo Full Stack con Angular y Java, queremos conocerte!**"
+   },
+   "stored": {
+    "company": "TECDATA ENGINEERING",
+    "salary": null
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": null,
+    "company": "tecdata engineering"
+   },
+   "rejected": []
+  },
+  {
+   "id": "indeed-606655",
+   "source": "Indeed",
+   "input": {
+    "title": "Data Engineer – Databricks / AWS",
+    "location": "28037 Madrid, Madrid provincia",
+    "markdown": "Modalidad de trabajo: Teletrabajo\n\n**Data Engineer – Databricks / AWS**\n====================================\n\n**Ubicación:** España  \n**Modalidad:** 100 % remoto\n\n### **Descripción del puesto**\n\nBuscamos un/a **Data Engineer** con experiencia en desarrollo y gestión de soluciones de datos, especializado/a en tecnologías Databricks, Python, Spark y AWS, para participar en proyectos de ingeniería de datos.\n\n### **Requisitos imprescindibles**\n\n* 4-5 años de experiencia como Data Engineer.\n* Experiencia con Databricks.\n* Conocimientos sólidos de SQL y Python.\n* Experiencia con Apache Spark / PySpark.\n* Conocimientos de AWS, especialmente S3 e IAM.\n\n### **Requisitos valorables**\n\n* Experiencia con Delta Lake y Unity Catalog.\n* Conocimientos de Terraform.\n* Experiencia en entornos CI/CD.\n* Conocimientos de Power BI."
+   },
+   "stored": {
+    "company": "TECDATA ENGINEERING",
+    "salary": ""
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": null,
+    "company": "tecdata engineering"
+   },
+   "rejected": []
+  },
+  {
+   "id": "indeed-528901",
+   "source": "Indeed",
+   "input": {
+    "title": "Desarrollador/a Java",
+    "location": "28002 Madrid, Madrid provincia",
+    "markdown": "Buscamos un/a profesional comprometido/a para incorporarse como Desarrollador/a Java en nuestra división OpenSource de la compañía.\n\n#### **️** **Responsabilidades principales**\n\n* Desarrollo y mantenimiento de aplicaciones backend en Java.\n* Diseño e implementación de servicios y APIs REST y/o SOAP.\n* Participación en el análisis técnico y definición de soluciones.\n* Integración con bases de datos relacionales.\n* Colaboración con equipos frontend y de proyecto.\n* Aplicación de buenas prácticas de desarrollo y control de versiones.\n\n#### **Requisitos**\n\n* Experiencia en desarrollo con **Java 8 o superior**.\n* Conocimiento de **Spring Boot / Spring Framework**.\n* Experiencia con **Hibernate, JPA o MyBatis**.\n* Experiencia con **Bootstrap**.\n* Desarrollo de **APIs REST y/o SOAP**.\n* Conocimientos de **Angular 14 o superior**.\n* Manejo de **Git**.\n* Experiencia con **bases de datos SQL** (PostgreSQL u Oracle).\n* Formación en Informática o áreas STEM (valorable según MECES).\n\n#### **Competencias personales**\n\n* Capacidad de análisis y resolución de problemas.\n* Trabajo en equipo y buena comunicación.\n* Orientación a la calidad y al detalle.\n* Proactividad y ganas de aprender.\n\n#### **Qué ofrecemos**\n\n* Posición estable, contrato indefinido.\n* Entorno profesional dinámico con proyectos variados que te desafían y motivan.\n* Oportunidades de formación continua y desarrollo profesional.\n* Paquete salarial competitivo, flexibilidad laboral y beneficios adaptados a tu experiencia.\n* Un equipo que valora la comunicación efectiva, la innovación y tu crecimiento dentro de la empresa.\n\nSi quieres formar parte de un equipo donde **tu talento cuenta, tus ideas importan y tu desarrollo profesional es prioritario**, envía tu CV y carta de presentación destacando tus proyectos y certificaciones."
+   },
+   "stored": {
+    "company": "NETCheck",
+    "salary": null
+   },
+   "deterministic": {
+    "modality": [],
+    "salary": null,
+    "company": "netcheck"
+   },
+   "rejected": []
+  },
+  {
+   "id": "indeed-606653",
+   "source": "Indeed",
+   "input": {
+    "title": "Data Engineer",
+    "location": "28037 Madrid, Madrid provincia",
+    "markdown": "Modalidad de trabajo: Teletrabajo\n\nData Engineer\n  \n\"Responsabilidades:\n\n* Desarrollar las especificaciones requeridas mediante la entrega de servicios y componentes técnicos necesarios para su funcionamiento, orientándose al propio desarrollo profesional y a la integración con otros equipos y sistemas.\n* Trabajar con Azure Databricks y AWS EMR para el desarrollo y ejecución de *pipelines* de datos.\n* Participar en la orquestación de flujos de trabajo de datos utilizando Apache Airflow.\n* Documentar las soluciones en JIRA, Confluence, etc.\n* Certificar las entregas y su integración con otros componentes, diseñando y ejecutando las pruebas pertinentes para garantizar la calidad del trabajo del equipo.\n* Gestionar solicitudes provenientes de otros equipos de soporte a producción.\n* Brindar soporte posterior a la implementación de nuevas versiones de aplicaciones, incluyendo la clasificación de incidencias, análisis de causa raíz, resolución de problemas, soporte al usuario y solución oportuna de incidencias en producción.\n* Conocimiento práctico de las últimas herramientas basadas en IA que apoyan el desarrollo de software.\n\n\"\"Habilidades obligatorias:\n\n* Al menos 2 años de experiencia en roles similares.\n* Experiencia demostrable con Java, Spark, Scala y SQL (más de 2 años).\n* Experiencia con Azure Databricks y Apache Airflow.\n* Experiencia en el uso de herramientas basadas en IA para mejorar la productividad en el desarrollo.\n* Integración continua (Git, GitHub Actions).\n* Computación en la nube: Azure y AWS.\n* Experiencia con AWS EMR.\n* Conocimientos básicos de ciberseguridad y calidad (Fortify, Sonar, Raptor, etc.).\n* Nivel mínimo de inglés: B2.\n\nAmazon EMR Avanzado Obligatorio\n  \nMySQL Avanzado Obligatorio\n  \nMicrosoft Azure Avanzado Obligatorio\n  \nApache Spark Avanzado Obligatorio\n  \nData Ingestion & Transformation Avanzado Opcional\n\nModalidad: Remoto 100%"
+   },
+   "stored": {
+    "company": "TECDATA ENGINEERING",
+    "salary": ""
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": null,
+    "company": "tecdata engineering"
+   },
+   "rejected": []
+  },
+  {
+   "id": "indeed-539757",
+   "source": "Indeed",
+   "input": {
+    "title": "Desarrollador/a Java Backend, Madrid",
+    "location": "Madrid, Madrid provincia",
+    "markdown": "Desarrollador/a Java Backend\n  \nEn Arelance sabemos que las personas son el activo más importante dentro de una empresa y, por tanto, invertimos muchos esfuerzos en buscar los mejores profesionales para nuestros clientes y en ofrecer a nuestros candidatos los mejores proyectos.\n\nEn este momento, buscamos incorporar un/a Desarrollador/a Java Backend. La posición se desarrolla en modalidad 100 remota.\n\n¿Qué buscamos en ti?\n\nExperiencia profesional mínima de 6 años en desarrollo de software.\n\n**Amplia experiencia en desarrollo Backend con:**\n  \nJava\n  \nSpring Framework\n  \nServicios REST\n  \nConocimientos y experiencia trabajando con bases de datos Oracle.\n\n**Entre tus funciones:**\n  \nDesarrollo y mantenimiento de aplicaciones backend basadas en Java.\n  \nDiseño e implementación de APIs y servicios REST.\n  \nOptimización y mejora continua del rendimiento de las soluciones.\n  \nIntegración con bases de datos Oracle y otros sistemas corporativos.\n\n¿Qué ofrecemos en esta posición?\n\nContrato indefinido en Arelance.\n  \nAcceso a formación y certificaciones.\n  \n**Modalidad de trabajo:** 100 remoto desde cualquier punto de España.\n  \n**Oferta económica:** Según experiencia y conocimientos aportados.\n\nSi tienes interés en una gran oportunidad como ésta, ¡inscríbete! ¡Queremos conocerte!\n\nSólo se valoran candidatos con permiso de trabajo y residencia en España\n\nJava, Spring, Spring Boot, REST APIs, Oracle, SQL, Microservicios, Maven, Jenkins, Git, SVN, CI/CD"
+   },
+   "stored": {
+    "company": "Arelance",
+    "salary": null
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": null,
+    "company": "arelance"
+   },
+   "rejected": []
+  },
+  {
+   "id": "infojobs-605508",
+   "source": "Infojobs",
+   "input": {
+    "title": "MOZO/A ALMACEN- CARRETILLERO/A",
+    "location": "Boecillo (Valladolid)",
+    "markdown": "### Requisitos\n\nEstudios mínimos\n:   Sin estudios\n\nExperiencia mínima\n:   No Requerida\n\nConocimientos necesarios\n:    Carga y descarga  Manipulación de mercancías  Preparación de pedidos  Inventario  Recepción de pedidos  Empaquetado  Carretilla elevadora  Picking con PDA \n\nSector\n:   Logística\n\n### Descripción\n\nSomos Abanti Empleo, una consultoría de selección y trabajo temporal con cobertura en todo el territorio nacional. Con experiencia en las áreas de selección, formación y contratación, nacemos con la misión de unificar las necesidades de nuestros clientes en el ámbito de los RR.HH., de manera que podamos ser tu parte de confianza, aportando soluciones ante cualquier necesidad de servicios en materia de personal de tu empresa.\n\nSeleccionamos un/a OPERARIO/A en BOECILLO\n\nFunciones\n\n* Envasado y empaquetado del producto\n* Clasificación\n* Paletizado\n* Carga y descarga\n\nSe ofrece\n\nContrato de sustitucion\n\nSalario segun convenio\n\nJornada de 7 a 15\n\nCategoría\n:    Compras, logística y almacén  -  Almacén \n\nNivel\n:   Empleado/a\n\nPersonas a cargo\n:   0\n\nVacantes\n:   1\n\nSalario\n:   18.000€ - 23.000€ Bruto/año\n\n### 1 inscritos a esta oferta\n\n"
+   },
+   "stored": {
+    "company": "ABANTI EMPLEO ETT*",
+    "salary": "18.000€ - 23.000€ Bruto/año"
+   },
+   "deterministic": {
+    "modality": [],
+    "salary": "18.000€ - 23.000€ Bruto/año",
+    "company": "abanti empleo ett"
+   },
+   "rejected": []
+  },
+  {
+   "id": "infojobs-605537",
+   "source": "Infojobs",
+   "input": {
+    "title": "PROMOTOR/A ONG 15h L-J Turno de mañanas",
+    "location": "Valladolid (Valladolid)",
+    "markdown": "### Requisitos\n\nEstudios mínimos\n:   Sin estudios\n\nExperiencia mínima\n:   No Requerida\n\nConocimientos necesarios\n:    Captación de socios  Comunicación persuasiva  Personalidad extrovertida  Empatía  Face to Face  Actitud positiva  Gestión de objeciones  Entusiasmo \n\nSector\n:   Otras actividades\n\n### Descripción\n\n¿Te consideras una persona extrovertida, con don de gentes y ganas de ayudar a los demás?\n\nBuscamos promotores/as para representar una importante causa solidaria ayudando a recaudar fondos para Médicos sin Fronteras. Si te gusta el trato con las personas y quieres que tu trabajo tenga un impacto real, queremos conocerte.\n\n⭐ NO ES NECESARIA EXPERIENCIA. Te formamos desde el primer día y te acompañamos para que consigas tus objetivos.\n\n¿QUÉ TE OFRECEMOS?\n\n✔ Contrato laboral indefinido y alta en Seguridad Social desde el primer día.\n\n✔ Jornada de 15 horas semanales, de lunes a jueves.\n\n✔ Salario fijo de 534 € + incentivos variables sin techo.\n\n✔ Formación continua y acompañamiento por parte de tu responsable de equipo.\n\n✔ Posibilidades reales de crecimiento y promoción interna.\n\n✔ Excelente ambiente de trabajo, dinámico y motivador.\n\n✔ Compatible con estudios, otros trabajos y conciliación familiar.\n\n¿CUÁL SERÁ TU MISIÓN?\n\n* Informar y sensibilizar a la ciudadanía sobre proyectos de Médicos sin Fronteras.\n* Conseguir nuevos colaboradores que quieran apoyar esta causa de forma estable.\n* Representar la organización con profesionalidad, empatía y entusiasmo.\n\nSi te gustan los retos, disfrutas hablando con la gente y quieres formar parte de un proyecto con impacto social, inscríbete y te contactaremos lo antes posible.\n\nCategoría\n:    Comercial y ventas  -  Agente comercial \n\nNivel\n:   Empleado/a\n\nPersonas a cargo\n:   0\n\nVacantes\n:   1\n\nSalario\n:   600€ - 1.500€ Bruto/mes\n\nBeneficios sociales\n:   Otros beneficios: Table y adelanto nómina\n\n### 35 inscritos a esta oferta\n\n"
+   },
+   "stored": {
+    "company": "Grupo Inmark",
+    "salary": "600€ - 1.500€ Bruto/mes"
+   },
+   "deterministic": {
+    "modality": [],
+    "salary": "600€ - 1.500€ Bruto/mes",
+    "company": "grupo inmark"
+   },
+   "rejected": []
+  },
+  {
+   "id": "infojobs-605578",
+   "source": "Infojobs",
+   "input": {
+    "title": "Administrativo/a",
+    "location": "Oviedo (Asturias)",
+    "markdown": "### Requisitos\n\nEstudios mínimos\n:   Formación Profesional Grado Superior\n\nExperiencia mínima\n:   Al menos 2 años\n\nConocimientos necesarios\n:    Tareas administrativas  Gestión administrativa  Tramitación de documentación  Revisión de documentos  Ofimática \n\nSector\n:   Servicios de asesoría y auditoría\n\n### Descripción\n\nNecesitamos un administrativo/a para asesoría fiscal y laboral con apoyo especialmente al departamento laboral por lo que se requiere experiencia en el manejo de programas de relaciones laborales y de utilización de Webs de la seguridad social y las mutuas de accidente de trabajo.\n\nEntre otras funciones destacamos:\n\nAltas bajas trabajadores en Seguridad Social.\n\nregistrar contratos en el Servicio Público de Empleo (contrat@)\n\nsolicitud ofertas de empleo (SEPE)\n\nTramitación partes de enfermedad y accidente (DELT@)\n\nAperturas de centros de trabajo.\n\nLa jornada sería de 25 horas semanales en jornada de mañanas.\n\nBuscamos a alguien con al menos 2 años de experiencia en funciones similares y titulado/a en F.P. Grado superior. Este puesto ofrece la oportunidad de consolidarte como un perfil clave en la estructura administrativa, con posibilidad de asumir responsabilidades crecientes y participar en proyectos transversales. Trabajarás en un entorno colaborativo, donde se valora la proactividad, la precisión y el compromiso con la mejora continua.\n\nCategoría\n:    Administración de empresas  -  Consultoría \n\nNivel\n:   Empleado/a\n\nPersonas a cargo\n:   0\n\nVacantes\n:   1\n\nSalario\n:   12.000€ - 15.000€ Bruto/año\n\n### 166 inscritos a esta oferta\n\n"
+   },
+   "stored": {
+    "company": "AURA GABINETE TECNICO DE ASESORAMIENTO SL",
+    "salary": "12.000€₽-€15.000"
+   },
+   "deterministic": {
+    "modality": [],
+    "salary": "12.000€ - 15.000€ Bruto/año",
+    "company": "aura gabinete tecnico de asesoramiento"
+   },
+   "rejected": []
+  },
+  {
+   "id": "infojobs-604842",
+   "source": "Infojobs",
+   "input": {
+    "title": "Consultor/a Google Analytics - Remoto 100%",
+    "location": "Madrid (Madrid)",
+    "markdown": "### Requisitos\n\nEstudios mínimos\n:   Ciclo Formativo Grado Medio\n\nExperiencia mínima\n:   Más de 5 años\n\nConocimientos necesarios\n:    Consultoría  Google Analytics  Data Anlytics  Data Engineer  ETL  Looker studio  python  google platform \n\nSector\n:   Desarrollo de programación\n\n### Descripción\n\nEn **Grupo Hasten**  estamos buscando **un/a Data Analyst**  con experiencia de mas de 5 años en Google Analytics, para trabajar en Remoto 100%.\n\nRequisitos imprescindibles:\n\n* 4-7 años de experiencia en proyectos de datos.\n* Experiencia sólida como Data Engineer.\n* Experiencia demostrable como Data Analyst o Analytics Consultant.\n* Dominio de BigQuery.\n* Dominio de Looker Studio (antiguo Data Studio).\n* Dominio de Google Analytics (preferiblemente GA4).\n* Experiencia desarrollando procesos ETL/ELT.\n* Nivel avanzado de SQL.\n* Experiencia con Python para análisis y procesamiento de datos.\n* Experiencia en integración de múltiples fuentes de datos.\n* Capacidad para interlocución directa con negocio y definición de KPIs.\n* Experiencia en entornos Google Cloud Platform.\n\nCategoría\n:    Informática y telecomunicaciones  -  Análisis \n\nNivel\n:   Especialista\n\nPersonas a cargo\n:   0\n\nVacantes\n:   1\n\nSalario\n:   39.000€ - 43.000€ Bruto/año\n\n### 1 inscritos a esta oferta\n\n"
+   },
+   "stored": {
+    "company": "Grupo Hasten",
+    "salary": "39.000€ - 43.000€ Bruto/año"
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": "39.000€ - 43.000€ Bruto/año",
+    "company": "grupo hasten"
+   },
+   "rejected": []
+  },
+  {
+   "id": "infojobs-605501",
+   "source": "Infojobs",
+   "input": {
+    "title": "Encargado/a de Mantenimiento de Ascensores",
+    "location": "Barcelona (Barcelona)",
+    "markdown": "### Requisitos\n\nEstudios mínimos\n:   Ciclo Formativo Grado Superior\n\nExperiencia mínima\n:   Al menos 3 años\n\nConocimientos necesarios\n:    Montaje ascensores y elevadores  Mantenimiento preventivo  Electromecánica  Mantenimiento hidráulico  Bombas hidráulicas  Instalación de cuadros eléctricos  Reparaciones  Electricidad industrial \n\nSector\n:   Otros servicios de información\n\n### Descripción\n\n**KeyJob selecciona para importante empresa del sector de la elevación un/a Encargado/a de Mantenimiento de Ascensores para incorporarse a su equipo.**\n\n**¿Cuál será tu misión?**   \nSerás pieza clave en la operativa diaria del servicio de mantenimiento: coordinarás al equipo técnico, controlarás el material y te asegurarás de que cada incidencia se resuelva con rapidez y calidad.\n\n**Tus funciones**\n\n* Coordinación y seguimiento del equipo de técnicos.\n* Gestión y resolución de incidencias.\n* Elaboración y control de fichas técnicas.\n* Gestión y control de material y stock.\n* Gestión documental del servicio de mantenimiento.\n* Registro y seguimiento de la actividad mediante PDA y CRM.\n* Otras tareas propias del puesto.\n\n**Qué buscamos**\n\n* Autonomía propia y capacidad de tomar decisiones *(imprescindible)*.\n* Perfil resolutivo, con capacidad de organización y liderazgo de equipos.\n* Dominio de herramientas informáticas, PDA y CRM *(imprescindible)*.\n* Conocimiento técnico del sector de ascensores.\n* Formación y experiencia previa demostrable.\n\n**Qué ofrecemos**\n\n* Salario atractivo, en función de tu valía y experiencia.\n* Horario de lunes a jueves de 08:00h a 16:00h y viernes intensivo de 08:00h a 14:00h.\n* Puesto de responsabilidad con autonomía y proyección.\n* Tipo de contrato indefinido.\n* Ubicación: Vallés Occidental.\n\nCategoría\n:    Profesiones, artes y oficios  -  Electricidad \n\nNivel\n:   Mando intermedio\n\nPersonas a cargo\n:   6 - 10\n\nVacantes\n:   1\n\nSalario\n:   45.000€ - 50.000€ Bruto/año\n\n### 0 inscritos a esta oferta\n\n"
+   },
+   "stored": {
+    "company": "KEYJOB ETT S.L.",
+    "salary": "45.000€ - 50.000€ Bruto/año"
+   },
+   "deterministic": {
+    "modality": [],
+    "salary": "45.000€ - 50.000€ Bruto/año",
+    "company": "keyjob ett"
+   },
+   "rejected": []
+  },
+  {
+   "id": "infojobs-607988",
+   "source": "Infojobs",
+   "input": {
+    "title": "Programador/a Java",
+    "location": "Madrid (Madrid)",
+    "markdown": "### Requisitos\n\nEstudios mínimos\n:   Ciclo Formativo Grado Superior\n\nExperiencia mínima\n:   Al menos 3 años\n\nConocimientos necesarios\n:    Java  DAM Adobe Experience Manager \n\nSector\n:   Programación, Consultoria y otras Activ. informaticas\n\n### Descripción\n\n**Titulación :**  INGENIERÍA EN INFORMÁTICA\n\n**Conocimientos imprescindibles :**\n\nJava**Conocimientos deseables :**\n\n**Responsabilidad y funciones :**\n\nDesarrollo backend java para el DAM de Adobe Experience Manager\n\nSalario 29.000€ Beutos/año\n\nReferencia\n:   222026\n\nCategoría\n:    Informática y telecomunicaciones  -  Programación \n\nNivel\n:   Empleado/a\n\nVacantes\n:   1\n\nSalario\n:   29.000€ - 29.000€ Bruto/año\n\nBeneficios sociales\n:   Teletrabajo\n\n### 2 inscritos a esta oferta\n\n"
+   },
+   "stored": {
+    "company": "BSDENTERPRISE",
+    "salary": "29.000€ - 29.000€ Bruto/año"
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": "29.000€ - 29.000€ Bruto/año",
+    "company": "bsdenterprise"
+   },
+   "rejected": []
+  },
+  {
+   "id": "infojobs-605492",
+   "source": "Infojobs",
+   "input": {
+    "title": "Vendedor/a - CAMPAÑA DE NAVIDAD (14/12- 10/01) - 20h disp. FINES DE SEMANA - SPRINGFIELD - C.C. AIRE SUR - CASTILLEJA DE LA CUESTA - SEVILLA",
+    "location": "Castilleja De La Cuesta (Sevilla)",
+    "markdown": "### Requisitos\n\nEstudios mínimos\n:   Educación Secundaria Obligatoria\n\nExperiencia mínima\n:   No Requerida\n\nConocimientos necesarios\n:    Atención al público  Venta  Venta al por menor  Fidelización de clientes  Merchandising  Flexibilidad  Venta al cliente  Asesoramiento de clientes \n\nSector\n:   Industria textil, moda y calzado\n\n### Descripción\n\nSi eres un apasionado/a por la moda, tienes conocimiento de las últimas tendencias y disfrutas asesorando al cliente, ¡te estamos buscando!  \n  \nQueremos incorporar VENDEDOR/A para nuestra tienda SPRINGFIELD - C.C. AIRE SUR - CASTILLEJA DE LA CUESTA - SEVILLA\n\nOfrecemos contrato para NAVIDAD con jornada laboral de 20h semanales y disponibilidad para trabajar fines de semana   \n  \nLa incorporación sería el 14/12  \n  \nTus principales tareas serán:  \n  \n- Atención y fidelización de clientes,  \n- Atención y control de probadores,  \n- Mantener la imagen de la tienda, caja y probadores,  \n- Manejo de TPV,  \n- Organización, limpieza y orden del almacén,  \n- Colaborar en cambios de visual merchandising y de escaparates.  \n  \nConoce las nuevas tendencias y diseños, trabaja en equipo y fórmate. Para conseguirlo contarás con el apoyo de un gran equipo de trabajo. Apostamos por nuestros/as empleados/as y fomentamos su crecimiento profesional.  \n  \n  \nDe conformidad con la Ley Orgánica de Protección de Datos de Carácter Personal, no se recogerán CVs en mano en ninguna de nuestras tiendas.\n\nRequisitos mínimos:   \nResidencia en localidad o bien comunicado con la tienda.   \nExperiencia en tiendas sector textil o similar.  \nAlta orientación al cliente.  \nProactividad.  \nDisponibilidad de incorporación inmediata.\n\nReferencia\n:   Vendedores\n\nCategoría\n:    Ventas al detalle  -  Venta al detalle \n\nNivel\n:   Empleado/a\n\nPersonas a cargo\n:   0\n\nVacantes\n:   1\n\nSalario\n:   Salario no disponible\n\n### 2 inscritos a esta oferta\n\n"
+   },
+   "stored": {
+    "company": "Springfield Ofertas Tienda",
+    "salary": null
+   },
+   "deterministic": {
+    "modality": [],
+    "salary": null,
+    "company": "springfield ofertas tienda"
+   },
+   "rejected": []
+  },
+  {
+   "id": "infojobs-428239",
+   "source": "Infojobs",
+   "input": {
+    "title": "Desarrollador/a de software",
+    "location": "Barcelona (Barcelona)",
+    "markdown": "### Requisitos\n\nEstudios mínimos\n:   Ciclo Formativo Grado Superior\n\nExperiencia mínima\n:   No Requerida\n\nConocimientos necesarios\n:    Cobol  Programación  Desarrollo aplicaciones  Base de datos  Java \n\nSector\n:   Desarrollo de programación\n\n¿Te gusta esta oferta?\n----------------------\n\nPrueba el Asistente de IA y mejora tus posibilidades.\n\nAsistente IA\n\n### Descripción\n\nBuscamos programadores para incorporar en nuestros equipos de trabajo, con todo tipo de experiencia, en cualquier sector y ámbito.\n\nEmpresa dedicada al desarrollo, implantación y mantenimiento de soluciones própias Y de terceros para entidades financieras nacionales e internacionales.\n\n100% teletrabajo, con posibilidad de ir a oficinas en Barcelona y Sevilla.\n\nContratos indefinidos.\n\nCategoría\n:    Informática y telecomunicaciones  -  Análisis \n\nNivel\n:   Empleado/a\n\nPersonas a cargo\n:   1 - 5\n\nVacantes\n:   3\n\nSalario\n:   Más de 6.000€\n\nBeneficios sociales\n:   * Otros beneficios: Comisiones, formación, bonos\n\n### 2394 inscritos a esta oferta para 3 vacantes\n\nNuestro consejo: inscríbete si tienes el perfil, puede que se ajuste más que el de otros inscritos.\n\nInscribirme en esta oferta\n\nDenunciar oferta\n\nLos datos bancarios, de pago y datos personales (DNI, foto) nunca deben proporcionarse al solicitar un empleo. Consulta  nuestros consejos  para una búsqueda de empleo segura."
+   },
+   "stored": {
+    "company": "INORME,S.L.",
+    "salary": null
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": "Más de 6.000€",
+    "company": "inorme"
+   },
+   "rejected": []
+  },
+  {
+   "id": "infojobs-39544",
+   "source": "Infojobs",
+   "input": {
+    "title": "Java Full Stack Developer - Ref: MMP",
+    "location": "Madrid,",
+    "markdown": "\n### Estudios mínimos\n\nCiclo Formativo Grado Medio\n\n### Experiencia mínima\n\nAl menos 2 años\n\n### Conocimientos necesarios\n\n\t* Java\n\t* MongoDB\n\t* Jenkins\n\t* Hibernate\n\t* Spring\n\t* Github\n\t* Scrum\n\t* PostgreSQL\n\nDescripción\n----------\n\nEl principal elemento diferenciador de Abalia es \"el lado Humano de la Tecnología\", que mima al cliente y los detalles más pequeños, pero no olvida que son sus trabajadores, con un elevado grado de especialización en las más innovadoras tendencias del mercado, el motor de nuestra Organización.\n\n¿Qué buscamos?\n\nExperiencia mínima de 3 años en desarrollo Java Full Stack.\n\nConocimientos sólidos en Java 8+, Spring Boot, Hibernate.\n\nExperiencia en el desarrollo de aplicaciones frontend con Angular, React o Vue.js.\n\nManejo de bases de datos MySQL, PostgreSQL o MongoDB.\n\nExperiencia en integración y consumo de APIs RESTful.\n\nConocimiento en contenedores y herramientas como Docker, Kubernetes.\n\nExperiencia en entornos CI/CD y herramientas como Jenkins, GitHub Actions.\n\nHabilidades en metodologías ágiles (Scrum/Kanban).\n\n¿Qué ofrecemos?\n\nEntorno de trabajo dinámico y colaborativo  \n\nOportunidades de desarrollo profesional y capacitación continua  \n\nProyecto estable y de larga duración  \n\nTeletrabajo\n\nSi te encuentras en búsqueda de nuevos retos y proyectos innovadores. Abalia ¡Es tu lugar!  \n\nInscríbete en nuestra oferta, y anímate a trabajar de una manera diferente.\n\n### Tipo de industria de la oferta\n\nServicios y tecnología de la información\n### Categoría\n\nInformática y telecomunicaciones \n Programación\n### Nivel\n\nEmpleado/a\n### Número de vacantes\n\n1\n### Salario\n\nSalario no disponible\n### Beneficios sociales\n\nTeletrabajo\n\n"
+   },
+   "stored": {
+    "company": "Abalia",
+    "salary": null
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": null,
+    "company": "abalia"
+   },
+   "rejected": []
+  },
+  {
+   "id": "infojobs-525860",
+   "source": "Infojobs",
+   "input": {
+    "title": "Lead Java",
+    "location": "Barcelona (Barcelona)",
+    "markdown": "### Requisitos\n\nEstudios mínimos\n:   Ciclo Formativo Grado Superior\n\nExperiencia mínima\n:   Más de 10 años\n\nConocimientos necesarios\n:    Java  MongoDB  Software  aws  gcp  NoSQL  Escalabilidad  Arquitectura \n\nSector\n:   Servicios financieros\n\n### Descripción\n\nEn CAPITOLE conectamos a profesionales del ámbito del Software con nuevas oportunidades profesionales.\n\nEstamos buscando un/a Lead de Java enfocado a arquitectura, escalabilidad y observabilidad en entorno de microservicios y Google Cloud Platform.\n\nEn la empresa participarás en nuevos desarrollos, mantenimiento y gestión de equipo.\n\nREQUISITOS  \n+10 años de experiencia con Java (experiencia en versión 17 en adelante)  \nExperiencia con APIs robustas e integración con APIs de terceros  \nDocker  \nBases de datos NoSQL (MongoDB u otra)  \nGoogle Cloud Platform (despliegue, configuraciones)  \nExperiencia gestionando equipos  \nInglés B2\n\nPROPUESTA  \nContratación directa en cliente final  \nModalidad: remoto (solo España)  \nHorario flexible: jornadas intensivas continuas los viernes, verano y festivos  \nPaquete de beneficios sociales: Seguro médico al 50% para empleados/as; Seguro de vida y accidentes; Guardería e idiomas a través de retribución flexible y otros.\n\nSi estás buscando nuevos retos, no dudes en inscribirte.\n\n¡Queremos conocerte!\n\nCategoría\n:    Administración de empresas  -  Consultoría \n\nNivel\n:   Mando intermedio\n\nPersonas a cargo\n:   1 - 5\n\nVacantes\n:   2\n\nSalario\n:   Más de 40.000€\n\nBeneficios sociales\n:   * Teletrabajo\n    * Seguro médico\n\n### 0 inscritos a esta oferta para 2 vacantes\n\n"
+   },
+   "stored": {
+    "company": "CAPITOLE CONSULTING",
+    "salary": null
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": "Más de 40.000€",
+    "company": "capitole consulting"
+   },
+   "rejected": []
+  },
+  {
+   "id": "infojobs-608126",
+   "source": "Infojobs",
+   "input": {
+    "title": "Analista Junior Camunda. Con 1 año de experiencia. Inglés B2. Remoto.",
+    "location": "Madrid (Madrid)",
+    "markdown": "### Requisitos\n\nEstudios mínimos\n:   Ciclo Formativo Grado Superior\n\nExperiencia mínima\n:   Al menos 1 año\n\nConocimientos necesarios\n:    Camunda  Java  Agile  Confluence  API REST \n\nSector\n:   Servicios de RRHH\n\n### Descripción\n\nDesde **Exis-TI**  buscamos un perfil como **Analista Junior – Camunda Analyst** , con **1 año de experiencia** , para incorporarse a un nuevo proyecto del sector bancario:\n\n**Requisitos** :\n\nConocimiento de las siguientes tecnologías (obligatorias):\n\n* **Camunda**  8\n* Java\n* Metodologías ágiles (Scrum/Kanban)\n* JIRA\n* Confluence\n* API REST\n\n**Nivel de inglés mínimo B2.**\n\n**Modalidad:**  Teletrabajo, con presencialidad puntual en Madrid si el cliente lo requiere.\n\nReferencia\n:   MBT\n\nCategoría\n:    Informática y telecomunicaciones  -  Análisis \n\nNivel\n:   Empleado/a\n\nPersonas a cargo\n:   0\n\nVacantes\n:   1\n\nSalario\n:   Salario no disponible\n\n### 10 inscritos a esta oferta\n\n"
+   },
+   "stored": {
+    "company": "EXIS-TI",
+    "salary": null
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": null,
+    "company": "existi"
+   },
+   "rejected": []
+  },
+  {
+   "id": "infojobs-605541",
+   "source": "Infojobs",
+   "input": {
+    "title": "Operario/a de limpieza de vehículos con certificado de discapacidad",
+    "location": "Logroño (La Rioja)",
+    "markdown": "### Requisitos\n\nEstudios mínimos\n:   Sin estudios\n\nExperiencia mínima\n:   No Requerida\n\nConocimientos necesarios\n:    Lavado de coches  Limpieza  Vehículos  Coches  Herramientas profesionales de limpieza  Máquina de lavado y limpieza  Lunas  Limpieza de moquetas  atención al cliente \n\nSector\n:   ONG y servicios sociales\n\n### Descripción\n\nSe precisa incorporar personal de **limpieza de vehículos con certificado de discapacidad y carne de conducir.**\n\nLa persona seleccionada realizará las siguientes **funciones:**\n\n·Limpieza interior y exterior de vehículos.\n\n·Lavado manual y/o mediante túnel de lavado.\n\n·Aspirado de alfombras, moquetas, asientos y maletero.\n\n·Limpieza y desinfección de superficies interiores (salpicadero, paneles, cristales, etc.).\n\n·Secado y acabado de carrocerías.\n\n·Limpieza de llantas, neumáticos y pasos de rueda.\n\n·Aplicación de productos de limpieza, abrillantado y protección.\n\n·Reposición y control básico de productos y materiales de limpieza.\n\n·Movimiento y estacionamiento de vehículos dentro de las instalaciones (cuando proceda).\n\n·Mantenimiento básico del orden y limpieza de las zonas de trabajo.\n\n·Atención y orientación al cliente.\n\n. Cobro de servicios.\n\n**Se requiere:**\n\nIncorporación inmediata.\n\nCertificado de discapacidad igual o superior al 33%.\n\nCarnet de conducir.\n\nSe **valorará:**\n\nExperiencia previa en limpieza de vehículos, capacidad de aprendizaje y adaptación, actitud, responsabilidad, orientación al cliente.\n\n**Se ofrece**  contratación estable en  **jornada completa en horario de mañana.**\n\nReferencia\n:   Limpiador/a\n\nCategoría\n:    Profesiones, artes y oficios  -  Limpieza \n\nNivel\n:   Empleado/a\n\nPersonas a cargo\n:   0\n\nVacantes\n:   1\n\nSalario\n:   18.000€ - 18.000€ Bruto/año\n\n### 0 inscritos a esta oferta\n\n"
+   },
+   "stored": {
+    "company": "Asociación Inserta Empleo",
+    "salary": null
+   },
+   "deterministic": {
+    "modality": [],
+    "salary": "18.000€ - 18.000€ Bruto/año",
+    "company": "asociacin inserta empleo"
+   },
+   "rejected": []
+  },
+  {
+   "id": "tecnoempleo-607678",
+   "source": "Tecnoempleo",
+   "input": {
+    "title": "Network Engineer (Teletrabajo)",
+    "location": "",
+    "markdown": "- 100% En remoto\n- Ciberseguridad\n- Jornada completa\n- 3-5 años\n- Indefinido\n- 36.000 € - 45.000 € Bruto/año\n- cisco switching routing troubleshooting\nDesde Grupo NS buscamos incorporar un/a Network Engineer Senior para participar en un proyecto estable en modalidad 100% remoto.  \n  \nFunciones  \n  \nAdministración y operación de redes corporativas LAN/WAN.  \n  \nGestión y configuración de routers y switches Cisco.  \n  \nAdministración de routing y switching, trabajando con protocolos OSPF y BGP.  \n  \nGestión de VLANs y QoS.  \n  \nAdministración de soluciones VPN IPSec.  \n  \nResolución de incidencias complejas y troubleshooting avanzado de red.  \n  \nMonitorización de infraestructuras de comunicaciones.  \n  \nGestión y resolución de incidencias críticas en entornos de producción.  \n  \nRequisitos  \n  \nExperiencia de al menos cuatro años como Network Engineer / Ingeniero/a de Redes.  \n  \nExperiencia en administración y operación de redes LAN/WAN.  \n  \nSólidos conocimientos de Routing y Switching Cisco.  \n  \nExperiencia con protocolos OSPF y BGP.  \n  \nConocimientos de VLANs y QoS.  \n  \nExperiencia con VPN IPSec.  \n  \nExperiencia en troubleshooting avanzado de redes.  \n  \nRequisitos valorables  \n  \nExperiencia con Cisco ACI.  \n  \nConocimientos de SD-WAN.  \n  \nExperiencia con Palo Alto, Fortinet y/o F5.  \n  \nExperiencia con Aruba.  \n  \nConocimientos de automatización mediante Ansible o Python.  \n  \nCertificaciones CCNA y/o CCNP.  \n  \nExperiencia de al menos cuatro años como Network Engineer / Ingeniero/a de Redes.  \n  \nExperiencia en administración y operación de redes LAN/WAN.  \n  \nSólidos conocimientos de Routing y Switching Cisco.  \n  \nExperiencia con protocolos OSPF y BGP.  \n  \nConocimientos de VLANs y QoS.  \n  \nExperiencia con VPN IPSec.  \n  \nExperiencia en troubleshooting avanzado de redes. "
+   },
+   "stored": {
+    "company": "Grupo NS",
+    "salary": "36.000 € - 45.000 € Bruto/año"
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": "36.000 € - 45.000 € Bruto/año",
+    "company": "grupo ns"
+   },
+   "rejected": []
+  },
+  {
+   "id": "tecnoempleo-606443",
+   "source": "Tecnoempleo",
+   "input": {
+    "title": "Ingeniero/a de datos Python-Pyspark",
+    "location": "",
+    "markdown": "- 100% En remoto\n- Big Data\n- Jornada completa\n- 1 año\n- Indefinido\n- 21.000 € - 27.000 € Bruto/año\n- python pyspark\n¡Buscamos talento en datos!   \n  \nDesde Quental, estamos en a búsqueda de un perfil junior para incorporarse a nuestro equipo de Business Analytics.  \n  \n¿Qué harás?  \n  \nParticipar en el laboratorio de Big Data  \n  \nDesarrollar proyectos de codificación con grandes volúmenes de datos  \n  \nTrabajar con Python y PySpark  \n  \n ¡Y mucho más!  \n  \n Requisitos:  \n  \n Experiencia de 1-2 años con Python y PySpark  \n Valorable conocimientos en R, SQL, y certificaciones en Spark o Data Engineering  \n  \n¿Qué podemos ofrecerte?  \n  \n Modalidad: 100% remoto  \n  \n Jornada completa – ¡Viernes intensivo!  \n  \n Contrato: Indefinido  \n  \nSalario acorde a la experiencia acreditada.  \n  \nInclusión en el programa de beneficios y descuentos, para disfrutar de tus eventos, vacaciones, compras diarias y caprichos, beneficiándote de todos los descuentos que aporta el Quental Club Benefits! 🧾  \n  \nDesarrollo de carrera en un ambiente colaborativo y con bonificaciones a tu formación continua, para que siempre estés actualizado y a la última en cuanto a tecnología y tendencias en transformación digital.  \n  \n  \n Si te apasiona el mundo del dato y quieres crecer junto a grandes profesionales, ¡te estamos esperando! "
+   },
+   "stored": {
+    "company": "Quental",
+    "salary": "24000 € - 27000 € Bruto/año"
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": "21.000 € - 27.000 € Bruto/año",
+    "company": "quental"
+   },
+   "rejected": []
+  },
+  {
+   "id": "tecnoempleo-604745",
+   "source": "Tecnoempleo",
+   "input": {
+    "title": "Data Engineer Palantir- Remoto España",
+    "location": "",
+    "markdown": "- 100% En remoto\n- España\n- Big Data\n- Jornada completa\n- 3-5 años\n- Indefinido\n- Palantir Foundry Palantir AIP Python SQL\n🚀 ¿Tienes experiencia con Palantir Foundry y AIP? Esta oportunidad es para ti.  \nBuscamos un/a Palantir Engineer para incorporarse a un proyecto internacional y estable, trabajando con una de las tecnologías de datos e inteligencia artificial más demandadas del mercado.  \n📍 Ubicación: España  \n 🏠 Modalidad: 100% remoto desde España  \n 💶 Salario: Hasta 60.000 € brutos/año  \n 📄 Contrato: Indefinido  \n  \n🧑‍💻 Funciones  \nDesarrollo de soluciones avanzadas sobre Palantir Foundry.  \nImplementación de casos de uso con Palantir AIP.  \nDiseño e integración de modelos de datos.  \nAutomatización de procesos y explotación de datos para negocio.  \nColaboración con equipos técnicos y funcionales en entornos internacionales.  \n  \n✅ Requisitos  \nExperiencia demostrable en Palantir Foundry.  \nExperiencia con Palantir AIP.  \nNivel de español C2.  \nPermiso de trabajo en vigor en España.  \n  \n⭐ Se valora  \nExperiencia en Data Engineering.  \nConocimientos de Python y SQL.  \nParticipación en proyectos de analítica avanzada e IA.  \n  \n🎁 Ofrecemos  \nContrato indefinido.  \nTrabajo 100% remoto.  \nProyecto innovador dentro del ecosistema Palantir.  \nSalario de hasta 60.000 € según experiencia.  \n  \n👉 ¿Encajas con el perfil? ¡Queremos conocerte!  \n  \n#Palantir #PalantirFoundry #PalantirAIP #PalantirEngineer #EmpleoIT #RemoteWork #DataEngineering #SpainJobs "
+   },
+   "stored": {
+    "company": "PANEL Sistemas Informáticos",
+    "salary": "60.000 € brutos/año"
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": "💶 Salario: Hasta 60.000 € brutos/año",
+    "company": "panel sistemas informticos"
+   },
+   "rejected": []
+  },
+  {
+   "id": "tecnoempleo-45766",
+   "source": "Tecnoempleo",
+   "input": {
+    "title": "Engineer Senior Java Teletrabajo",
+    "location": "",
+    "markdown": "- 100% En remoto\n- Analista Programador\n- Jornada completa\n- 3-5 años\n- Indefinido\n- java Spring Boot Rest API Spring\n\n\n ¿Estás buscando una nueva oportunidad o un nuevo proyecto?  \n  \nCMV Consultores, en colaboración con importante partner del sector IT precisa incorporar un Engineer Senior experto/a en Java 11-18, para participar en un proyecto en colaboración con uno de nuestros socios comerciales más importantes del sector IT.  \n  \n Modalidad 100% TELETRABAJO!   \n  \nSe requiere:  \n- Alto nivel de conocimiento y especialización que participe en los procesos de definición, construcción, testeo e implantación de la solución.  \n  \nHerramientas:   \n- Java 11-18; Spring Boot; RESTful API, BBDD relacionales.  \n  \nSoft Skills:  \nTrabajo en equipo; Proactividad; Resolución de problemas.  \n  \nIDIOMA: Inglés.  \n  \n¿ Qué podemos ofrecerte?  \n• SALARIO: A convenir según experiencia demostrada.  \n• CONTRATO: Indefinido.  \n• MODALIDAD: 100% Teletrabajo.  \n  \n¡ Mándanos tu CV ! "
+   },
+   "stored": {
+    "company": "CMV Consultores",
+    "salary": null
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": null,
+    "company": "cmv consultores"
+   },
+   "rejected": []
+  },
+  {
+   "id": "tecnoempleo-583852",
+   "source": "Tecnoempleo",
+   "input": {
+    "title": "Programadores y Analistas Java",
+    "location": "",
+    "markdown": "- 100% En remoto\n- España\n- Analista Programador\n- Jornada completa\n- 3 años\n- Indefinido\n- 30.000 € - 36.000 € Bruto/año\n- java sql git spring\nEn Arelance sabemos que las personas son el activo más importante dentro de una empresa y por tanto invertimos muchos esfuerzos en buscar los mejores profesionales para nuestros clientes, y en ofrecer a nuestros candidatos los mejores proyectos.  \n  \nSeleccionamos Programadores y Analistas con más de 3 años de experiencia profesional en entorno Java para incorporación en diferentes proyectos.  \n  \n REQUISITOS:  \n  \n- Experiencia en desarrollo, análisis y mantenimiento de aplicaciones Java.  \n- Ecosistema Spring.  \n- Experiencia con Servicios Web (SOAP y REST).  \n- BBDD SQL y NoSQL.  \n- Persistencia JPA / Hibernate.  \n- Maven.  \n- CI/CD, Jenkins.  \n- Web Services Rest/Soap.  \n- Valorable Experiencia en pruebas unitarias con Junit, Mockito.  \n- Experiencia en desarrollo J2EE, JSF, ...  \n- SVN y/o Git.  \n- Arquitectura Microservicios con Spring Boot y monolito.  \n- Metodología Scrum.  \n  \n¿QUÉ OFRECEMOS?  \n  \n-Incorporación en proyectos en continuo desarrollo.  \n-Condiciones salariales a negociar en función de la experiencia aportada y perfil.  \n-Integración en un proyecto colaborativo en expansión.  \n  \nSi estás interesado/a en una gran oportunidad como ésta, inscríbete! Queremos conocerte! "
+   },
+   "stored": {
+    "company": "Arelance",
+    "salary": null
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": "30.000 € - 36.000 € Bruto/año",
+    "company": "arelance"
+   },
+   "rejected": []
+  },
+  {
+   "id": "tecnoempleo-85884",
+   "source": "Tecnoempleo",
+   "input": {
+    "title": "Analista Programador Java/Spring Boot",
+    "location": "",
+    "markdown": "- 100% En remoto\n- Analista Programador\n- Jornada completa\n- 3 años\n- Indefinido\n- java microservicios SPRINGBOOT kafka\n\n\n Desde Grupo NS estamos seleccionando Analistas Programadores con experiencia en Java 11/21, Spring Boot y Microservicios para los distintos proyectos que tenemos en la actualidad  \n  \nGrupo NS, es una empresa donde se valora tanto el perfil profesional tecnológico de los trabajadores, como el interés y la aptitud que demuestren a la hora de desarrollar nuevos proyectos.  \n  \nPor ello, requerimos personas constantes, con ganas de evolucionar y aprender "
+   },
+   "stored": {
+    "company": "Grupo NS",
+    "salary": null
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": null,
+    "company": "grupo ns"
+   },
+   "rejected": []
+  },
+  {
+   "id": "tecnoempleo-497290",
+   "source": "Tecnoempleo",
+   "input": {
+    "title": "Senior Java Developer con Inglés",
+    "location": "",
+    "markdown": "- 100% En remoto\n- Programador\n- Jornada completa\n- 2 años\n- Indefinido\n- java JVM JPA\nPerfil buscado (Hombre/Mujer)\n  \n  \nResponsabilidades:\n  \n  \n• Diseñar, desarrollar y mejorar funcionalidades en soluciones basadas en JVM.\n  \n• Participar en el desarrollo de conceptos arquitectónicos y contribuir a la evolución del software.\n  \n• Realizar code reviews y mentoring a otros miembros del equipo.\n  \n• Proponer mejoras continuas en procesos y soluciones.\n  \n• Colaborar en proyectos para clientes y en el crecimiento de la suite de software estándar.\n  \n  \n• ¡Impulsa tu carrera como Senior Java Engineer en un entorno internacional!\n  \n• Desarrollando de soluciones innovadoras con impacto\n  \n  \nPerfil ideal:\n  \n  \n• Experiencia sólida con Java en entornos profesionales.\n  \n• Conocimientos en principios de programación orientada a objetos, estructuras de datos y algoritmos.\n  \n• Experiencia con Git, JavaScript, bases de datos relacionales/SQL y APIs REST.\n  \n• Experiencia con JPA y metodología Scrum.\n  \n• Inglés fluido, tanto escrito como hablado.\n  \n• Capacidad analítica, atención al detalle y habilidades de resolución de problemas.\n  \n• Valorable: experiencia con Kotlin, React.js, frameworks Java EE, y troubleshooting de JVM.\n  \n  \nNuestro cliente es una compañía tecnológica global que desarrolla soluciones digitales end-to-end con un fuerte componente de IA y una cultura de trabajo colaborativa e internacional.\n  \n  \nBeneficios:\n  \n  \n• Salario competitivo según experiencia.\n  \n• Teletrabajo 100%.\n  \n• Equipo multicultural de profesionales apasionados.\n  \n• 25 días de vacaciones anuales.\n  \n• Formación, participación en conferencias y contacto directo con clientes.\n  \n• Crecimiento rápido y de alto impacto. "
+   },
+   "stored": {
+    "company": "Michael Page",
+    "salary": null
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": null,
+    "company": "michael page"
+   },
+   "rejected": []
+  },
+  {
+   "id": "glassdoor-604267",
+   "source": "Glassdoor",
+   "input": {
+    "title": "Data Engineer (Databricks / AWS)",
+    "location": "Madrid",
+    "markdown": "**Data Engineer (Databricks / AWS)**\n\nPosibilidad 100 % remoto\n\nModalidad: 100 % remoto, con presencialidad puntual en Madrid (1-2 veces al mes).\n\nBuscan un **Data Engineer con entre 3 y 5 años de experiencia** para participar desde el inicio en la evolución de una plataforma de datos basada en **Databricks sobre AWS**, dentro del sector bancario.\n\n**Funciones principales:**\n\n* Desarrollo y optimización de pipelines de datos mediante Databricks.\n* Diseño de procesos ETL/ELT de ingesta y transformación.\n* Implementación de arquitectura Medallion (Bronze, Silver y Gold).\n* Construcción de modelos y productos de datos para áreas de negocio.\n* Control de calidad, integridad y consistencia de los datos.\n* Monitorización y resolución de incidencias en pipelines.\n* Optimización del rendimiento y costes de procesamiento.\n* Gestión de catálogo, trazabilidad y permisos mediante Unity Catalog.\n\n**Requisitos técnicos clave:**\n\n* Databricks.\n* AWS.\n* Python y SQL.\n* ETL/ELT y desarrollo de pipelines.\n* Arquitectura Medallion.\n* Unity Catalog.\n* Modelado de datos y buenas prácticas de Data Engineering.\n\n**Condiciones:**\n\n* Ubicación: Madrid.\n* Modalidad: 100 % remoto, con presencialidad puntual en Madrid (1-2 veces al mes).\n* Experiencia: 3-5 años.\n* SBA: 34 K\n* Formación: Grado universitario"
+   },
+   "stored": {
+    "company": "Tecdata Engineering",
+    "salary": "34 K"
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE",
+     "ON_SITE"
+    ],
+    "salary": "SBA: 34 K",
+    "company": "tecdata engineering"
+   },
+   "rejected": []
+  },
+  {
+   "id": "glassdoor-606878",
+   "source": "Glassdoor",
+   "input": {
+    "title": "Data Engineer – Azure / AWS EMR / Spark",
+    "location": "Barcelona",
+    "markdown": "Data Engineer\n  \n\"Responsabilidades:  \n\n* Desarrollar las especificaciones requeridas mediante la entrega de servicios y componentes técnicos necesarios para su funcionamiento, orientándose al propio desarrollo profesional y a la integración con otros equipos y sistemas.\n* Trabajar con Azure Databricks y AWS EMR para el desarrollo y ejecución de *pipelines* de datos.\n* Participar en la orquestación de flujos de trabajo de datos utilizando Apache Airflow.\n* Documentar las soluciones en JIRA, Confluence, etc.\n* Certificar las entregas y su integración con otros componentes, diseñando y ejecutando las pruebas pertinentes para garantizar la calidad del trabajo del equipo.\n* Gestionar solicitudes provenientes de otros equipos de soporte a producción.\n* Brindar soporte posterior a la implementación de nuevas versiones de aplicaciones, incluyendo la clasificación de incidencias, análisis de causa raíz, resolución de problemas, soporte al usuario y solución oportuna de incidencias en producción.\n* Conocimiento práctico de las últimas herramientas basadas en IA que apoyan el desarrollo de software.\n\n\n\"\"Habilidades obligatorias:  \n\n* Al menos 2 años de experiencia en roles similares.\n* Experiencia demostrable con Java, Spark, Scala y SQL (más de 2 años).\n* Experiencia con Azure Databricks y Apache Airflow.\n* Experiencia en el uso de herramientas basadas en IA para mejorar la productividad en el desarrollo.\n* Integración continua (Git, GitHub Actions).\n* Computación en la nube: Azure y AWS.\n* Experiencia con AWS EMR.\n* Conocimientos básicos de ciberseguridad y calidad (Fortify, Sonar, Raptor, etc.).\n* Nivel mínimo de inglés: B2.\n\n\nAmazon EMR Avanzado Obligatorio\n  \nMySQL Avanzado Obligatorio\n  \nMicrosoft Azure Avanzado Obligatorio\n  \nApache Spark Avanzado Obligatorio\n  \nData Ingestion & Transformation Avanzado Opcional\n\nEn remoto 100%\n\n35k"
+   },
+   "stored": {
+    "company": "Tecdata Engineering",
+    "salary": "35k"
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": "35k",
+    "company": "tecdata engineering"
+   },
+   "rejected": []
+  },
+  {
+   "id": "glassdoor-606876",
+   "source": "Glassdoor",
+   "input": {
+    "title": "Analista Senior Java Conocimiento del ecosistema Caixa",
+    "location": "Barcelona",
+    "markdown": "**Analista Senior Java**\n\nPrioridad crítica – Urgente\n\n**Objetivo del puesto:** buscan un perfil senior, autónomo y con capacidad para realizar análisis funcional y técnico, gestionar equipos y mantener interlocución directa con el cliente.\n\n**Requisitos imprescindibles:**\n\nExperiencia como analista senior Java.\n\n**Conocimiento del ecosistema Caixa** (requisito clave).\n\nJava 11 o superior.\n\nSpring Boot.\n\nOracle y JPA.\n\nAPIs REST.\n\nApache Kafka.\n\nClean Code y principios SOLID.\n\nCapacidad de análisis, coordinación y gestión de equipos.\n\nAutonomía y experiencia en trato directo con cliente.\n\n**Condiciones:**\n\nUbicación: Barcelona.\n\nModalidad: posibilidad de 100 % remoto\n\nSector: Seguros.\n\nSBA: 42 K\n\nPrioridad: crítica."
+   },
+   "stored": {
+    "company": "Tecdata Engineering",
+    "salary": "42 K"
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": "SBA: 42 K",
+    "company": "tecdata engineering"
+   },
+   "rejected": []
+  },
+  {
+   "id": "glassdoor-499633",
+   "source": "Glassdoor",
+   "input": {
+    "title": "Analista/programador para diseño de soluciones IA",
+    "location": "España",
+    "markdown": "**Descripción de la empresa**\n\nOrganización\n\n*Inetum es líder europeo en servicios digitales. El equipo de Inetum, formado por 28.000 consultores y especialistas, se esfuerza cada día por generar un impacto digital en las empresas, las entidades del sector público y la sociedad. Las soluciones de Inetum tienen como objetivo contribuir al desempeño y la innovación de sus clientes, así como al bien común.*\n\n*Presente en 19 países con una densa red de sitios, Inetum se asocia con los principales editores de software para afrontar los desafíos de la transformación digital con proximidad y flexibilidad.*\n\n*Impulsado por su ambición de crecimiento y escala, Inetum generó unas ventas de 2.500 millones de euros en 2023.*\n\nTop Employer Europe 2024\n\n **Descripción del empleo**\n\nDiseñar, desarrollar e integrar soluciones basadas en Inteligencia Artificial dentro del ecosistema tecnológico corporativo, garantizando escalabilidad, seguridad y alineación con los objetivos de negocio.\n\n **Requisitos**\n\nNivel base obligatorio\n\n✔ Backend\n\n* Java 17+ (preferible 21)\n* Spring Boot\n* APIs REST\n* Seguridad (OAuth2 / JWT)\n* Testing (JUnit, Mockito)\n* SQL y bases relacionales\n\n✔ Fundamentos IA\n\nNivel medio deseable\n\n✔ IA aplicada\n\n✔ Python básico\n\n **Información adicional**\n\n**¿Qué ofrecemos?**\n\n‍ Programa de formación por parte de la empresa para que puedas seguir desarrollándote y promocionar dentro del plan de carrera que existe para ti.\n\n✍ Contrato indefinido y estabilidad.\n\nRetribución flexible y más beneficios\n\nFlexibilidad horaria.\n\nModalidad de teletrabajo\n\n¡Todos los viernes en jornada intensiva!\n\n️ ¡Julio y agosto disfrutaras de todas las tardes libres!\n\nTe ofrecemos un entorno dinámico, en el que tu plan de carrera y crecimiento será nuestro objetivo.\n\nBuen ambiente de trabajo, abiertos e inclusivos.\n\n* ️ Formarás parte de un gran equipo de profesionales con inquietud y motivación por la tecnología."
+   },
+   "stored": {
+    "company": "Inetum",
+    "salary": null
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": null,
+    "company": "inetum"
+   },
+   "rejected": []
+  },
+  {
+   "id": "glassdoor-336874",
+   "source": "Glassdoor",
+   "input": {
+    "title": "Senior Software Developer (Java / Go)",
+    "location": "Madrid",
+    "markdown": "**Descripción:**\n----------------\n\n\nEn LAUDE buscamos incorporar un Senior Software Developers para un proyecto estratégico en el ámbito de la innovación y desarrollo de soluciones cloud-native.\n\n  \n\nResponsabilidades\n\n  \n\n* Participar en el análisis, diseño e implementación del nuevo servicio SBOM Handling Service.\n* Desarrollar e integrar servicios cloud-native con tecnologías modernas.\n* Asegurar un ciclo completo de desarrollo (diseño, integración, despliegue y operación continua).\n* Contribuir a la definición de buenas prácticas y metodologías en el uso y gestión de FOSS y COTS.\n* Colaborar con equipos internacionales en un entorno ágil e innovador.\n\n\n**Requisitos:**\n---------------\n\n\n* Amplia experiencia en desarrollo de software y proyectos de I+D.\n* Conocimiento sólido en arquitecturas cloud-native (diseño, integración, CI/CD, despliegue y operación).\n* Experiencia demostrable en Java y Go (Golang).\n* Familiaridad con herramientas, procesos y métodos de gestión de FOSS y COTS.\n* Inglés nivel C1 o superior (trabajo diario en entorno internacional).\n* Se valorará positivamente experiencia previa en entornos de desarrollo de software complejos (ADP u otros frameworks similares).\n\n  \n\nQué ofrecemos\n\n  \n\n* Incorporación a un proyecto de innovación tecnológica con impacto internacional.\n* Contrato indefinido con LAUDE.\n* Modalidad 100% remoto\n* Condiciones económicas competitivas, acordes con la experiencia aportada.\n* Entorno técnico avanzado, colaboración con equipos sénior y oportunidades reales de crecimiento.\n"
+   },
+   "stored": {
+    "company": "LAUDE",
+    "salary": null
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": null,
+    "company": "laude"
+   },
+   "rejected": []
+  },
+  {
+   "id": "glassdoor-607906",
+   "source": "Glassdoor",
+   "input": {
+    "title": "Desarrollador/a Apache Spark y Kubernetes",
+    "location": "Madrid",
+    "markdown": "**Desarrollador/a Apache Spark y Kubernetes**\n\nBuscamos un/a Desarrollador/a Big Data con experiencia en Apache Spark y Kubernetes para incorporarse a un proyecto tecnológico.\n\nRequisitos principales\n\n* Experiencia en desarrollo y procesamiento de datos con Apache Spark.\n* Conocimientos sólidos de Scala, Python o Java.\n* Experiencia trabajando con Kubernetes, despliegue y gestión de contenedores.\n* Conocimientos de Docker y arquitecturas distribuidas.\n* Experiencia en desarrollo de procesos ETL/ELT y tratamiento de grandes volúmenes de datos.\n* Conocimientos de integración de datos, optimización de procesos y rendimiento.\n* Manejo de herramientas de control de versiones como Git\n\n* Experiencia con plataformas cloud (Azure, AWS o GCP).\n* Conocimientos de Kafka, Airflow o herramientas de orquestación.\n* Experiencia en entornos CI/CD y metodologías ágiles.\n* Experiencia en arquitecturas Big Data y sistemas de procesamiento distribuido."
+   },
+   "stored": {
+    "company": "Tecdata Engineering",
+    "salary": null
+   },
+   "deterministic": {
+    "modality": [],
+    "salary": null,
+    "company": "tecdata engineering"
+   },
+   "rejected": []
+  },
+  {
+   "id": "glassdoor-606879",
+   "source": "Glassdoor",
+   "input": {
+    "title": "Fullstack .Net Cloud AWS",
+    "location": "Madrid",
+    "markdown": "### **435767 | Analista Funcional Medios de Pago (Banca / COBOL)**\n\nBuscamos un analista funcional para un equipo de soporte N2 especializado en medios de pago, dentro del área de Operaciones de RSI.\n\n**Requisitos principales**\n\nExperiencia en análisis funcional y soporte N2.\n\nConocimiento del sector bancario y, especialmente, de medios de pago.\n\nExperiencia con tarjetas bancarias, comercios, Bizum, centros autorizadores y Redsys.\n\nConocimiento de los procesos y normativas asociados a medios de pago.\n\nAnálisis y elaboración de diseños funcionales y técnicos.\n\nGestión y resolución de incidencias y pequeños evolutivos.\n\nAtención y comunicación directa con clientes.\n\nSoporte a equipos N0 y N1 y coordinación con equipos internos.\n\n**Tecnologías valoradas**\n\nDB2 y Oracle.\n\nHPS.\n\nCOBOL\n\nServicios Web y APIs.\n\nSOA.\n\nJava.\n\nCICS.\n\n**Condiciones**\n\nUbicación: Madrid.\n\nModalidad: híbrida, preferiblemente 75 % presencial y 25 % teletrabajo.\n\n33 K"
+   },
+   "stored": {
+    "company": "Tecdata Engineering",
+    "salary": null
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE",
+     "ON_SITE"
+    ],
+    "salary": "33 K",
+    "company": "tecdata engineering"
+   },
+   "rejected": []
+  },
+  {
+   "id": "linkedin-608835",
+   "source": "Linkedin",
+   "input": {
+    "title": "Fullstack Engineer - Knowledge Graph",
+    "location": "Barcelona, Cataluña, España",
+    "markdown": "Híbrido, Jornada completa\n\nAcerca del empleo\n-----------------\n\n**About The Position**  **Can you imagine building an Enterprise Knowledge Graph that connects trusted data with AI-powered insights? 🧠🚀**  Join our expert team to work on a project in the enterprise data and AI sector, contributing to the development of an **Enterprise Knowledge Graph platform**  that enables semantic search, ontology management and conversational analytics. You will apply your knowledge of **RDF, SPARQL, Java and TypeScript**  to build scalable semantic applications and automated validation workflows.  \n  \nAt ERNI, you are never just a number. Even if you work on an external project, you will feel part of the team and always supported.  \n  \n**How do we make this happen? 🤔**  With people. Besides your team and manager, you will have several support figures like a godparent, who will help you with the practical and administrative aspects of daily life during your first 6 months.  \n  \nAnd the second most important person after you, your mentor, who will guide you through your entire onboarding and career at ERNI. You will have regular 1:1 meetings with them, and recurrently, you will work on your development plan to define your short-, medium-, and long-term goals.  \n  \nAt ERNI, we highly value experience and technical knowledge. As a senior profile, you will have the space to continue growing, whether by deepening your technical skills or having greater influence on project decisions, with autonomy and the opportunity to share knowledge with other experts.  \n  \nAnd if you are interested in mentoring, there is also space for that: supporting other ERNIans while still focusing on the technical excellence that sets us apart.  \n  \n**What You Will Bring 🤝**  \n\n* Strong hands-on experience with RDF and SPARQL, including query development, optimization and working with RDF triplestores.\n* Solid knowledge of Semantic Web technologies including OWL, SHACL, SKOS and Knowledge Graph fundamentals.\n* Strong software engineering skills with Java for backend development and HTML5, TypeScript, Web Components or React for frontend extensions.\n* Working knowledge of Python for integrations and automation, alongside Git-based workflows, CI/CD pipelines and automated testing.\n* Understanding of SQL and relational-to-RDF mapping concepts, with R2RML/RML experience considered a plus, and fluent English.\n\n\nYou will be responsible for d esigning and evolving Enterprise Knowledge Graph capabilities, extending semantic modeling tools and implementing governance workflows. Developing frontend and backend features while optimizing SPARQL queries and graph performance. Building automated validation pipelines and security controls, ensuring reliable deployments and collaborating with engineering teams to connect semantic assets with enterprise AI platforms.  \n  \n**What if the project ends?😅**  We work on a wide variety of projects, technologies, and sectors, allowing you to keep growing in different environments. If a project ends or you feel ready for a new challenge, we will find another one that aligns with your professional development.  \n  \n**Our working model 👩‍🔬**  We ask you to be available for key meetings. Need to leave for a doctor’s appointment or to pick up your child from school? No problem. We trust you to deliver quality work within your 40-hour workweek.  \n  \nOur model is hybrid: we usually go to the office 2 days a week, though this depends on the project and team, but we love seeing each other’s faces; the best stories always happen in the office!  \n  \nYou will also enjoy:  \n  \n🎓 We cover your certifications and reward technical achievements up to €1,500.  \n  \n🏥 Private health insurance.  \n  \n💯 Full coverage for sick leave  \n  \n🧘‍♀️ Free emotional, legal, and family support.  \n  \n🏋️‍♀️ Gym discounts or sports compensation.  \n  \n💳 Flexible remuneration: meals, transport, childcare, etc.  \n  \n🤝 Referral bonuses: up to €6,000 per candidate and €5,000 per client.  \n  \n🌴 23 working days of vacation.  \n  \n🗣️ Free language courses: English, Spanish, Catalan and German.  \n  \n**And the salary? 💸**  We will discuss it during the first call. If it is important to you, feel free to ask! 💬  \n  \n**WOULD YOU LIKE TO BECOME AN ERNIan? APPLY NOW! 🚀**\n\n---\n\nBeneficios encontrados en el anuncio\n\nSeguro médico"
+   },
+   "stored": {
+    "company": "ERNI",
+    "salary": null
+   },
+   "deterministic": {
+    "modality": [
+     "HYBRID"
+    ],
+    "salary": "🤝 Referral bonuses: up to €6,000 per candidate and €5,000 per client.",
+    "company": "erni"
+   },
+   "rejected": [
+    {
+     "field": "salary",
+     "reason": "this is not the salary, is a referal bonus",
+     "rejected_value": "🤝 Referral bonuses: up to €6,000 per candidate and €5,000 per client."
+    }
+   ]
+  },
+  {
+   "id": "linkedin-609235",
+   "source": "Linkedin",
+   "input": {
+    "title": "AI Engineer - Agentic Software Development - Industrial sector",
+    "location": "Barcelona, Cataluña, España",
+    "markdown": "Híbrido\n\nAcerca del empleo\n-----------------\n\n**Are you ready to bring AI agents into the software development lifecycle and help engineering teams work in new ways? 🤖🚀**  Join our expert team to work on AI-Native and Agentic Software Development, contributing to the development of reusable solutions that help engineering teams integrate AI into their daily workflows.  \n  \nYou will apply your knowledge of software engineering, Generative AI, RAG and MCP to improve developer productivity, software quality and engineering efficiency.  \n  \nAt ERNI, you are never just a number. Even if you work on an external project, you will feel part of the team and always supported.  \n  \n**How do we make this happen? 🤔**  With people. Besides your team and manager, you will have several support figures like a godparent, who will help you with the practical and administrative aspects of daily life during your first 6 months.  \n  \nAnd the second most important person after you, your mentor, who will guide you through your entire onboarding and career at ERNI. You will have regular 1:1 meetings with them, and recurrently, you will work on your development plan to define your short-, medium-, and long-term goals.  \n  \nAt ERNI, we highly value experience and technical knowledge. As a senior profile, you will have the space to continue growing, whether by deepening your technical skills or having greater influence on project decisions, with autonomy and the opportunity to share knowledge with other experts.  \n  \nAnd if you are interested in mentoring, there is also space for that: supporting other ERNIans while still focusing on the technical excellence that sets us apart.  \n  \n**What You Will Bring 🤝**  \n\n* A strong software engineering background, ideally with more experience in backend than frontend, and hands-on programming experience in Python, TypeScript or another modern language such as Java, .NET or Node.js.\n* Practical knowledge of Generative AI, LLMs, Agentic AI and context engineering, including implementing RAG solutions and developing or integrating MCP servers.\n* Familiarity with AI-Native software development practices, especially Spec-Driven Development, and experience with agentic development tools such as Kiro, Claude Code, Codex or GitHub Copilot.\n* Strong understanding of the software development lifecycle, Git, CI/CD, pull requests, automated testing, code review, LLMOps, AI observability, security and guardrails.\n* Fluent English, strong ownership and communication skills, and the ability to listen actively and collaborate with stakeholders across teams.\n\n\nYou will build and evolve reusable AI capabilities for engineering teams, including RAG solutions, MCP integrations, specialised agents and agentic workflows. You will gather needs across projects, integrate AI into software development practices, and help establish standards, guardrails, quality checks and documentation. You will also evaluate emerging approaches and support teams in adopting them.  \n  \n**What if the project ends?😅**  We work on a wide variety of projects, technologies, and sectors, allowing you to keep growing in different environments. If a project ends or you feel ready for a new challenge, we will find another one that aligns with your professional development.  \n  \n**Our working model 👩‍🔬**  We ask you to be available for key meetings. Need to leave for a doctor’s appointment or to pick up your child from school? No problem. We trust you to deliver quality work within your 40-hour workweek.  \n  \nOur model is hybrid: we usually go to the office 2 days a week, though this depends on the project and team, but we love seeing each other’s faces; the best stories always happen in the office!  \n  \n**You Will Also Enjoy**  🎓 We cover your certifications and reward technical achievements up to €1,500.  \n  \n🏥 Private health insurance.  \n  \n💯 Full coverage for sick leave  \n  \n🧘‍♀️ Free emotional, legal, and family support.  \n  \n🏋️‍♀️ Gym discounts or sports compensation.  \n  \n💳 Flexible remuneration: meals, transport, childcare, etc.  \n  \n🤝 Referral bonuses: up to €6,000 per candidate and €5,000 per client.  \n  \n🌴 23 working days of vacation.  \n  \n🗣️ Free language courses: English, Spanish, Catalan and German.  \n  \n**And the salary? 💸**  We will discuss it during the first call. If it is important to you, feel free to ask! 💬  \n  \n**WOULD YOU LIKE TO BECOME AN ERNIan? APPLY NOW! 🚀**\n\n---\n\nBeneficios encontrados en el anuncio\n\nMedical insurance"
+   },
+   "stored": {
+    "company": "ERNI",
+    "salary": null
+   },
+   "deterministic": {
+    "modality": [
+     "HYBRID"
+    ],
+    "salary": "🤝 Referral bonuses: up to €6,000 per candidate and €5,000 per client.",
+    "company": "erni"
+   },
+   "rejected": [
+    {
+     "field": "salary",
+     "reason": null,
+     "rejected_value": "🤝 Referral bonuses: up to €6,000 per candidate and €5,000 per client."
+    }
+   ]
+  },
+  {
+   "id": "linkedin-608844",
+   "source": "Linkedin",
+   "input": {
+    "title": "Backend Engineer I (They/She/He)",
+    "location": "Barcelona, Cataluña, España",
+    "markdown": "Híbrido, Jornada completa\n\nAcerca del empleo\n-----------------\n\nGlovo is part of the Delivery Hero Group, the world’s pioneering local delivery platform, our mission is to deliver an amazing experience—fast, easy, and to your door. We operate in around 70 countries worldwide. Headquartered in Berlin, Germany. Delivery Hero has been listed on the Frankfurt Stock Exchange since 2017 and is part of the MDAX stock market index.  \n  \n**Job Description**  **YOUR MISSION**  We are hiring for multiple teams at Glovo, with diverse scopes, Growth, Customer, Qcommerce, Partners, etc. We are looking for someone that is able to solve complex and ambiguous problems autonomously at scale.  \n  \n**THE JOURNEY**  \n\n* Actively collaborate with your colleagues and learn from each other in a supportive environment that allows you to grow, develop and make a difference\n* Develop software using modern engineering approaches and agile principles\n* Make our technology and our team scale as the business grows\n* Own your deliverables from start to finish\n* Deliver high quality solutions\n* Participate in high-level technical decisions\n* Mentor and empower other developers around you\n\n\n**Qualifications**  **WHAT YOU WILL BRING TO THE RIDE**  \n\n* An empathetic, inclusive and curious attitude\n* Computer Science or similar degree\n* From 6 months up to 2 years of relevant full-time experience\n* Strong Java or other high level language skills.\n* Strong in depth understanding of data-structures and space & time complexity of the algorithms\n* Knowledge of object-oriented programming and software architecture\n* Ability to write good unit tests is a must\n* Knowledge of relational databases and other approaches to data management\n* Analytical and problem-solving skills\n* Vivid interest in at least one area outside of coding (architecture, algorithms, optimization, automation, scalability, etc.)\n* You have strong written and verbal communication skills in English, which is our working language. Please ensure your CV is submitted in English.\n\n\nEven if it seems you don't meet our musts don't let it stop you, we are all about finding the best talent out there! **Skills can be learned, and embracing diversity is invaluable.**  **We Believe Driven Talent Deserves**  \n\n* 🌟 An enticing equity plan \\*if applicable\n* 💪 Top-notch private health insurance to keep you at your peak.\n* 🍔 Monthly Glovo credit to satisfy your cravings!\n* 💳 Discounts on transportation, food, and even kindergarten expenses or office-based nursery.\n* 🏊 Discounted gym memberships to keep you energized.\n* 🏖️ The freedom to work from home two days a week, and the opportunity to work from anywhere for up to three weeks a year. .\n* 👪 Enhanced parental leave (\\*if applicable)\n* 🧠 Online therapy and wellbeing benefits\n\n\nWe’ll deliver a **non-vanilla culture built on talent, where we work to amplify the impact on millions of people** , paving the way forward together.  \n  \nAt Glovo, we truly **value diversity**  for the positive impact it brings to our teams, products, and culture. We're dedicated to providing **equal opportunities for talent**  from all backgrounds.  \n  \nFeel free to note your pronouns in your application (e.g., she/her/hers, he/him/his, they/them/theirs, etc).  \n  \nDelve into our culture by taking a peek at our [Instagram](https://www.linkedin.com/safety/go/?url=https%3A%2F%2Fwww%2Einstagram%2Ecom%2Flifeatglovo%2F&urlhash=vDfL&mt=WrlPVL3BdnREGuWbx4zdpjDdk6JbIqorgF04sM9Gw0hjbx3qb0ZvJQSDrGJIO9BOV5_H3XHgnLBVQu98wBHQVCi_m219mlaPL6oSUvhyrU8y80f4saB9JOTpWBv2HpYAgtlV5_P2ebb-DmnAXm7obSc4CGb5HQsESn8cMmZGrRQ&isSdui=true) and check out our [Linkedin](https://www.linkedin.com/company/glovo-app/) and [website](https://www.linkedin.com/safety/go/?url=https%3A%2F%2Fabout%2Eglovoapp%2Ecom%2F&urlhash=oGPS&mt=YUzqyOh2QOB1iS87juKipNHtEc9OE3-u0TBgPzJZOS6IFqQ1k3N5IHDwqQEv_PVWEqGmquu0WHSORO88Eg0fnLzyzqg6qc-b5efgODsDryxJPiwijHt-0a1JvQSmPumhvWGiXugpmQTVSKLch3IOMLd8qUGYOdTVAOX5mxnqHiY&isSdui=true)!  \n  \n**Additional Information**  At Glovo, your success is defined by both results and behaviors. We hire for excellence in craft and for the Leadership Principles that shape how we think, decide, and collaborate. What you achieve matters and how you achieve it defines us. Together, they move the business forward and deliver great experiences. **Learn more about our Leadership Principles**  [**here**](https://www.linkedin.com/safety/go/?url=https%3A%2F%2Fcareers%2Edeliveryhero%2Ecom%2Fleadership-principles&urlhash=VKqE&mt=SoOE9iHuSbS-kfSItZWJEDZYB74NpaiPSnhvKuiWdqw-lyFZ3-Qae7jJ6wU6eO0rVXgHWdOcgPlAS_W6K917FNH8h_9YsyzW0IeGLKWSxzLKZMaTKl8jy-K4YgbB5WEc1pP0mkpGBDW16vhABAVxSLoVeDC1FNdXxk5mkecLorg&isSdui=true) **.**  Here at Glovo, we thrive on diversity, we believe it enhances our teams, products, and culture. We know that the best ideas come from a mashup of brilliant diverse minds. This is why we are committed to providing equal opportunities to talent from all backgrounds – all genders, racial/diverse backgrounds, abilities, ages, sexual orientations and all other unique characteristics that make you YOU. We will encourage you to bring your authentic self to work, fostering an inclusive environment where everyone feels heard.  \n  \nFeel free to note your pronouns in your application (e.g., she/her/hers, he/him/his, they/them/theirs, etc).  \n  \n**So, ready to take the wheel and make this the ride of your life?**  Delve into our culture by taking a peek at our [Instagram](https://www.linkedin.com/safety/go/?url=https%3A%2F%2Fwww%2Einstagram%2Ecom%2Flifeatglovo%2F&urlhash=vDfL&mt=iFvPu6YWaEYgam9PCAP_kFI6QnKJK8PUpRGyRbCrxFHdUULMqfUqZiEWwPi4gUSCdVkP_mv9ueGOpZkejFf2RK3z24342X-R2YhDlJBRuKF1z6r2BjX61k8aiiHKIjGJQVqKyKpR70peeaTTAZTUBjoo5Td1INu822mzZin1AXA&isSdui=true) and check out our [LinkedIn](https://www.linkedin.com/company/glovo-app/) and [website](https://www.linkedin.com/safety/go/?url=https%3A%2F%2Fabout%2Eglovoapp%2Ecom%2F&urlhash=oGPS&mt=c6xYsfilvEvq651yCIJnucpSM_HRc9CYUZz0uQzmPix8YLiFZZCYJD0pozEUWGtslqc2Qw7PGfoWxdZ3sJkoxRsVlaJaXh8TydfZZhPSP5ZWymA1N5pjMupDN6LYwk1ZqAR6ujBmqXtlYDlcxDVqUpSVqaIf8enjq4cKZGNWX9U&isSdui=true)!"
+   },
+   "stored": {
+    "company": "Glovo",
+    "salary": null
+   },
+   "deterministic": {
+    "modality": [
+     "HYBRID"
+    ],
+    "salary": null,
+    "company": "glovo"
+   },
+   "rejected": [
+    {
+     "field": "hybrid_info",
+     "reason": "why is it in spanish? I dont find this info in the job detail",
+     "rejected_value": "Jornada completa, 2 días a la semana en el office"
+    }
+   ]
+  },
+  {
+   "id": "linkedin-608836",
+   "source": "Linkedin",
+   "input": {
+    "title": "Senior Software Engineer – Developer Platform",
+    "location": "Madrid, Comunidad de Madrid, España",
+    "markdown": "En remoto, Jornada completa\n\nAcerca del empleo\n-----------------\n\n**Who We Are:**  **Alpaca is a US-headquartered, global leader in agent-first brokerage infrastructure**  for stocks, ETFs, options, crypto, fixed income, 24/5 trading, and more.  \n  \nAmongst our subsidiaries, Alpaca is a licensed financial services company, serving hundreds of financial institutions across 40 countries with our institutional-grade APIs. This includes broker-dealers, investment advisors, wealth managers, hedge funds, and crypto exchanges, totalling over 10 million brokerage accounts.  \n  \nOur global team is a diverse group of experienced engineers, traders, and brokerage professionals who are working to achieve our mission of opening financial services to everyone on the planet. We're deeply committed to open-source contributions and fostering a vibrant community, continuously enhancing our award-winning, developer-friendly API and the robust infrastructure behind it.  \n  \n**Alpaca is proudly backed by $400 million in funding from top-tier global investors including Portage Ventures, Spark Capital, Tribe Capital, Social Leverage, Horizons Ventures, Opera Tech Ventures, SBI Group, Derayah Financial, Unbound, Peak XV, Elefund, and Y Combinator.**  **Our Team Members:**  We're a dynamic team of 400+ globally distributed members who thrive working from our favorite places around the world, with teammates spanning the USA, Canada, Japan, Hungary, Nigeria, Brazil, the UK, and beyond!  \n  \nWe're searching for passionate individuals eager to contribute to Alpaca's rapid growth. If you align with our core values—Stay Curious, Have Empathy, and Be Accountable—and are ready to make a significant impact, we encourage you to apply.  \n  \n**Your Role:**  We’re looking for a **Senior Software Engineer**  to build the developer platform that agents and partners use to integrate and build on. You evolve Alpaca’s API standards, governance, documentation and the SDKs, CLI, MCPs and other AI tools for end users to build, integrate and operate on Alpaca.  \n  \nYou play a central role to define the API and the tooling that makes Alpaca the easiest and fastest trading infrastructure to build, integrate and operate on. You ensure the Developer and Agent surfaces are consistent, reliable, secure, and easy to evolve. You will also build backend systems that will power API experiences across the end users journeys.  \n  \nThis is a hands-on role. You will lead through architecture, code, design reviews, and mentorship. You will partner with Product, Compliance, Risk, and Platform Engineering teams.  \n  \n**Things You Get To Do:**  \n\n* Build the developer and agent platform for developers and partners to integrate and build on top of Alpaca, including SDK/CLI/MCP architecture and API design and evolution.\n* Build backend systems that will power API experiences across the end users journeys.\n* Contribute to API standardization, versioning, security, governance and documentation across external APIs.\n* Own and evolve services responsible for API governance and the developer experience.\n* Drive best practices for observability, performance, and reliability at the application layer.\n* Review API and architectural designs across teams and guide complex technical decisions.\n* Contribute to shared frameworks, libraries, and tooling.\n* Mentor senior engineers and raise the bar for backend and API craftsmanship.\n\n\n**Who You Are (Must-Haves):**  \n\n* 5+ years of software engineering experience, with ownership of production systems that other developers use.\n* Shipped a developer-facing API, SDK, or developer platform as a primary contributor.\n* Strong expertise in API design, including schemas, compatibility, and responses other developers can rely on.\n* Proficiency in Golang, C# or Java (or equivalent backend experience).\n* Deep understanding of observability and operational excellence.\n* Experience defining and influencing engineering standards across teams.\n* Strong architectural judgment and ability to balance long-term design with delivery.\n* Familiarity with frontend systems (React/TypeScript) and API consumption patterns.\n* Algo trading experience (either professional or personal).\n\n\n**Who You Might Be (Nice-to-Haves):**  \n\n* Experience with MCP architecture.\n* Experience with agent identity, authorization and safety, such as OAuth, delegated access and policy enforcement systems.\n* Experience or understanding of financial markets\n* Production experience with Go.\n* Experience working at a startup.\n* Experience working remotely.\n\n\n**How We Take Care of You:**  \n\n* Competitive Salary & Stock Options\n* Health Benefits\n* New Hire Home-Office Setup: One-time USD $500\n* Monthly Stipend: USD $150 per month via a Brex Card\n\n\n*Alpaca is proud to be an equal opportunity workplace dedicated to pursuing and hiring a diverse workforce.*[*Recruitment Privacy Policy*](https://www.linkedin.com/safety/go/?url=https%3A%2F%2Ffiles%2Ealpaca%2Emarkets%2Fdisclosures%2FAlpacaRecruitmentPrivacyPolicy%2Epdf&urlhash=ONpo&mt=BsZjpOc2moUWOaCbun21b1UZdi73mmcJhs1OcLfL9DQdkamoCW1UMznkbqwVt2_vJ5JcjESJ5P3PsJOIJ8xxcKvju6G5lNdRi2tA576fSXRmQcLWJlJ3zYfGU2z-af7LXc0VaR_tQ4eWvEIXu895MM6yGjq8qLPIoHjfZWY_6X4&isSdui=true)"
+   },
+   "stored": {
+    "company": "Alpaca",
+    "salary": null
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": "New Hire Home-Office Setup: One-time USD $500",
+    "company": "alpaca"
+   },
+   "rejected": [
+    {
+     "field": "salary",
+     "reason": "home office setup, not salary",
+     "rejected_value": "New Hire Home-Office Setup: One-time USD $500"
+    }
+   ]
+  },
+  {
+   "id": "linkedin-608322",
+   "source": "Linkedin",
+   "input": {
+    "title": "Software Development Engineer",
+    "location": "Barcelona, Cataluña, España",
+    "markdown": "49,6K €/yr - 74,4K €/yr, Híbrido, Jornada completa\n\nAcerca del empleo\n-----------------\n\n* Location: Barcelona, Spain\n\n\n**About The Job**  Join Sanofi's Global eCommerce organization and help build the digital infrastructure that connects healthcare professionals, institutions, and patients to our portfolio of life-changing medicines. As a **Software Development Engineer III** , you will design, build, and operate production full-stack systems that power digital commerce experiences across multiple geographies and customer segments.  \n  \nThis is a high-impact individual contributor role. You will own well-scoped features and services end to end, write high-quality code across the stack, and contribute to technical design discussions. You will work with increasing independence, with guidance from senior engineers on complex architectural and cross-team decisions, partnering closely with Product Owners, Designers, Commercial, and Operations stakeholders. Reliability, performance, and user experience directly affect Sanofi's ability to deliver medicines to patients worldwide.  \n  \n**About Sanofi**  Sanofi is dedicated to supporting people through their health challenges. We are a global biopharmaceutical company focused on human health, committed to chasing the miracles of science to improve people's lives. Our team, across some 100 countries, is dedicated to transforming the practice of medicine by working to turn the impossible into the possible. We provide potentially life-changing treatment options and life-saving vaccine protection to millions of people globally, while putting sustainability and social responsibility at the center of our ambitions.  \n  \nAt Sanofi, we believe our people are our greatest strength, and we are committed to creating an inclusive environment where diverse perspectives drive innovation. Our values — Aim Higher, Act for Patients, Be Bold, and Lead Together — guide everything we do.  \n  \n**Main Responsibilities**  \n\n* Build and ship full-stack features and services across frontend (React, TypeScript), backend (Node.js, Java), APIs, and databases\n* Contribute to technical design by authoring design documents, proposing options with clear trade-offs, and refining team standards\n* Deliver high-quality software with unit, integration, and end-to-end testing, CI/CD pipelines, and thoughtful code reviews\n* Build secure, performant microservices and APIs (REST, GraphQL), managing service communication, data consistency, and fault tolerance\n* Translate business needs into well-defined technical tasks alongside Product Owners and Designers\n* Implement observability and monitoring (e.g., DataDog), participate in on-call rotations, and drive root cause analysis and reliability improvements\n* Support junior engineers and new joiners through code reviews, documentation, and team demos\n\n\n**About You**  \n\n* Experience: 5+ years of professional software engineering experience building and shipping full-stack web applications, with a track record of delivering features to production with increasing scope and independence\n* Technical skills: Proficiency in JavaScript/TypeScript (Node.js) and at least one object-oriented language (Java, Python, C++, or similar); solid experience with React or an equivalent framework; experience building RESTful APIs and microservices; hands-on experience with a cloud platform (AWS, GCP, or Azure), Docker, and CI/CD; SQL and/or NoSQL databases; observability tools such as DataDog, Grafana, or similar\n* Nice to have: Infrastructure as Code (Terraform, CloudFormation), Kubernetes, and SAP Commerce Cloud or Salesforce Commerce Cloud experience\n* Soft skills: Ownership, pragmatic problem-solving, clear communication with technical and non-technical stakeholders, and a continuous learner mindset\n* Experience in B2B, enterprise, or regulated industries is a plus\n* Languages: Fluent English (written and verbal)\n\n\n**Why choose us?**  \n\n* Global impact at scale: your work will directly support patients and healthcare professionals across dozens of markets\n* Complex, meaningful challenges: build high-scale systems at the intersection of healthcare and digital commerce\n* Modern technology: work with cloud-native stacks on a platform that is actively being transformed\n* Growth and collaboration: join talented engineers, product owners, and business leaders in a culture that invests in your development\n* Flexibility and inclusion: competitive compensation, hybrid flexibility, and a people-first culture where every voice matters\n* Mission-driven work: every line of code helps make life-changing medicines more accessible worldwide\n\n\n**Pursue**  ***Progress*** . **Discover**  ***Extraordinary*** .  \n  \nJoin Sanofi and step into a new era of science - where your growth can be just as transformative as the work we do. We invest in you to reach further, think faster, and do what’s never-been-done-before. You’ll help push boundaries, challenge convention, and build smarter solutions that reach the communities we serve. Ready to chase the miracles of science and improve people’s lives? Let’s Pursue *Progress* and Discover *Extraordinary* – together.  \n  \nAt Sanofi, we provide equal opportunities to all regardless of race, color, ancestry, religion, sex, national origin, sexual orientation, age, citizenship, marital status, disability, gender identity, protected veteran status or other characteristics protected by law.  \n  \n#BarcelonaHub #SanofiHubs"
+   },
+   "stored": {
+    "company": "Sanofi",
+    "salary": "49,6K €/yr - 74,4K €/yr"
+   },
+   "deterministic": {
+    "modality": [
+     "HYBRID"
+    ],
+    "salary": null,
+    "company": "sanofi"
+   },
+   "rejected": [
+    {
+     "field": "hybrid_info",
+     "reason": null,
+     "rejected_value": "Jornada completa (full-time work schedule)"
+    }
+   ]
+  },
+  {
+   "id": "linkedin-608142",
+   "source": "Linkedin",
+   "input": {
+    "title": "Senior Reverse Engineer",
+    "location": "Madrid, Comunidad de Madrid, España",
+    "markdown": "En remoto, Jornada completa\n\nAcerca del empleo\n-----------------\n\n**Description & Requirements**  Electronic Arts creates next-level entertainment experiences that inspire players and fans around the world. Here, everyone is part of the story. Part of a community that connects across the globe. A place where creativity thrives, new perspectives are invited, and ideas matter. A team where everyone makes play happen.  \n  \nSenior Reverse Engineer  \n  \nYou will perform anti-cheat assessments. These assessments will cover everything from client-side tampering (external/internal) to network-based cheating. You will also include source code review of thick clients. The goal is to gauge against cheat/hack tools.  \n  \nThe EA Security team protects us by reducing our exposure to security risks. We raise risk awareness for the entire company and provide measured, proportionate security and risk management controls, services and solutions.  \n  \nThe Senior Reverse Engineer I is a member of EA Security's Secure Platform Engineering & Anti-Cheat Response (SPEAR) team and will report to the manager of the Gameplay Integrity Operations sub-team.  \n  \nAs a Senior Reverse Engineer I, your primary job will be to analyse cheats developed against EA's games and to make it harder for cheat developers to create new cheats. Your work will help ensure fair and fun gaming experiences for EA's customers across all of EA's games.  \n  \nYou will perform anti-cheat assessments. These assessments will cover everything from client-side tampering (external/internal) to network-based cheating. You will also include source code review of thick clients. The goal is to gauge against cheat/hack tools.  \n  \n**Responsibilities**  \n\n* Reverse Engineer obfuscated user-mode and kernal-mode cheats developed for PC, mobile and consoles\n* Document and report on the functionality of the cheats you've analysed\n* Solve well-defined technical problems in the cheating space\n* Use architecture and design documentation to create anti-cheat assessment scoping documents and define cheating test-cases for upcoming anti-cheat assessments\n* Perform anti-cheat assessments of pre-release products\n* Consult with us and advise EA game teams on how to reduce classes of cheats\n* Develop tools, scripts, and extensions for automation and reverse engineering, both in user space and kernel space\n* Identify cheat variants that defeat previous mitigations, and suggest solutions\n\n\n**Qualifications**  \n\n* Knowledge of the ARM architecture\n* Knowledge of operating system internals for Windows, Android & Linux\n* Knowledge of operating system fundamentals (processes, threads, virtual memory)\n* Read x86/x64 assembly language\n* Experience with debuggers such as WinDbg, x64dbg, OllyDbg, or gdb\n* Experience with disassemblers such as Ghidra, IDA Pro, Binary Ninja, or radare2\n* Understand three or more of C++, C#, Java, or .NET CIL\n* Knowledge of cryptography and obfuscation techniques\n* Drive chanhge throughout all of the Secure Platform Engineering & Anti-Cheat Response (SPEAR) organisation\n\n\n**Additional Qualifications**  \n\n* Bachelor's Degree in Computer Science or Information Security\n* Information Security certifications such as CEH, CISSP, GSEC, OSCP, OSCE, and Security+\n* Experience building tools that automate cheat-related tasks\n* Hands-on experience with reverse engineering or anti-cheat/anti-malware development\n\n\n**Pay Transparency - Europe**  **POLAND**  At the time of the posting, EA has listed the base salary ranges it in good faith expects to pay applicants for this role in the location listed. EA notes that it may ultimately pay outside the posted range as a result of various relevant business and candidate factors including, for example, education, qualifications, certifications, experience, skills, and business or organizational needs.  \n  \n**Compensation**  \n\n* Base Salary: \\*zł273,500 - zł328,700 PLN\n* Pension Contribution: EA provides a monthly employer contribution of 1.5% of the employee’s gross salary, subject to the employee's active participation in the plan\n* Annual Leave:\n\n\n⇒ Up to 10 years seniority: 20 days + public holidays  \n  \n⇒ More than 10 years seniority: 26 days + public holidays  \n  \n\n* Other Benefits: Medical and dental insurance, Life and Disability Insurance.\n\n\n**SPAIN**  The starting base salary range for this role in Spain is €72,300 – €89,900 gross per year. La retribución bruta anual inicial para este puesto en España se sitúa entre 72,300 € y 89,900 €.  \n  \nThe final offer will be determined within this range based on objective, job-related criteria. This position is governed by the Collective Agreement for the Offices and Clerical Sector of the Community of Madrid (Convenio Colectivo del Sector de Oficinas y Despachos de la Comunidad de Madrid). EA does not ask candidates about their current or past salary.  \n  \nLa oferta final se determinará dentro de esta banda conforme a criterios objetivos relacionados con el puesto. Este puesto se rige por el Convenio Colectivo del Sector de Oficinas y Despachos de la Comunidad de Madrid. EA no solicita a las personas candidatas información sobre su retribución actual o anterior.  \n  \n**About Electronic Arts**  We’re proud to have an extensive portfolio of games and experiences, locations around the world, and opportunities across EA. We value adaptability, resilience, creativity, and curiosity. From leadership that brings out your potential, to creating space for learning and experimenting, we empower you to do great work and pursue opportunities for growth.  \n  \nWe adopt a holistic approach to our benefits programs, emphasizing physical, emotional, financial, career, and community wellness to support a balanced life. Our packages are tailored to meet local needs and may include healthcare coverage, mental well-being support, retirement savings, paid time off, family leaves, complimentary games, and more. We nurture environments where our teams can always bring their best to what they do.  \n  \nElectronic Arts is an equal opportunity employer. All employment decisions are made without regard to race, color, national origin, ancestry, sex, gender, gender identity or expression, sexual orientation, age, genetic information, religion, disability, medical condition, pregnancy, marital status, family status, veteran status, or any other characteristic protected by law. We will also consider employment qualified applicants with criminal records in accordance with applicable law. EA also makes workplace accommodations for qualified individuals with disabilities as required by applicable law.\n\n---\n\nBeneficios encontrados en el anuncio\n\nDental insurance, Disability insurance, Medical insurance"
+   },
+   "stored": {
+    "company": "Electronic Arts (EA)",
+    "salary": "€72,300 – €89,900"
+   },
+   "deterministic": {
+    "modality": [
+     "REMOTE"
+    ],
+    "salary": "SPAIN The starting base salary range for this role in Spain is €72,300 – €89,900 gross per year.",
+    "company": "electronic arts"
+   },
+   "rejected": [
+    {
+     "field": "salary",
+     "reason": "too verbose",
+     "rejected_value": "SPAIN The starting base salary range for this role in Spain is €72,300 – €89,900 gross per year."
+    }
+   ]
+  },
+  {
+   "id": "linkedin-608129",
+   "source": "Linkedin",
+   "input": {
+    "title": "Software Developer",
+    "location": "Barcelona, Cataluña, España",
+    "markdown": "Híbrido, Jornada completa\n\nAcerca del empleo\n-----------------\n\n**Job Description:**  **We Dream. We Do. We Deliver.**  At **Merkle** , a dentsu company, we power the experience economy. Whether we’re building the next great app, running CRM at scale for global brands, delivering technology architectures that support millions of users, or providing world-class data, identity, and insights solutions, it’s all in the name of crafting experiences that set brands apart from the competition. Backed by dentsu's legacy of innovation and creativity originating in Japan, we’ve spent over 35 years helping brands build loyalty, drive growth, and connect meaningfully with their audiences.  \n  \nWe’ve been named a global “Leader” by top industry analyst firms in categories as wide-ranging as digital transformation and commerce, experience design, engineering and technology integration, digital marketing, data science, CRM and loyalty, and customer data management.  \n  \n**Job Description**  We're located in sunny **Barcelona, Spain** , around 20/30 mins away from the beach, and we're looking for **Java Developers**  at all levels to join our agile teams, working for one of the biggest telecommunications and media companies worldwide.  \n  \nReporting to your Team Lead, you will be ready to push the boundaries of digital change and join a growing team with an amazing work environment.  \n  \nJoin us and experience the joy of working with top professionals and our vibrant social calendar – we look forward to welcoming you to our team!  \n  \n**Key Responsibilities**  \n\n* Design and code Java backend applications using a test-driven development approach.\n* Focus on the quality of your codebase (refactoring, testing, clean code).\n* Be involved in all phases of the development cycle (from Analysis to Delivery).\n* Deliver a valuable increment to the Business in every sprint.\n* Participate in translating High-level requirements into comprehensive technical design.\n* Help improve your teams way of working.\n* Support consumers of your team's components.\n\n\n**Qualifications**  \n\n* Technical background (Degree in software engineering, computer science or engineering telecommunications)\n* Experience with Java/J2EE (1+/2+ years)\n* Knowledge of Object-Oriented Design and programming an advantage\n* Enthusiastic\n* You will be a great Team player (teamwork is our main objective)\n* You will need a good level of English.\n* EU work permission.\n* Experience working in an Agile environment (Scrum methodology)\n* Experience developing RESTful Web Services\n* Experience with Test-driven Development (TDD)\n* Behavior-driven Development (BDD)\n* Knowledge of relational databases and SQL (Oracle)\n* Any Spring, Hibernate, iBatis, Maven, GIT, Docker, or Jenkins.\n\n\n**Additional Information**  Whether it's the joy of working with people at the top of their game ***or***  the Merkle social calendar, people love working here – and we hope you will too:  \n  \n\n* Attractive compensation package.\n* Spanish/English Lessons\n* Free Life and Health Insurance\n* Career development through Merkle University\n* Day off on your birthday\n* Annual wellness days\n* Merkle Care Employee Assistance Program\n* Merkle Benefits Club\n* 2 volunteering days per year\n* Flexible salary compensation scheme\n* Flexible hybrid home office work conditions\n* At dentsu, Diversity, Equity, and Inclusion (DEI) is central to our vision: \"To be at the forefront of people-centered transformations that shape society.\" We cherish the unique talents and perspectives of all individuals, welcoming applicants regardless of gender, gender identity, nationality, religion, ethnicity, cultural background, sexual orientation, age, physical or mental ability. By embracing diverse perspectives, we create meaningful change and sustainable growth for our people, clients, and society. Our hiring decisions are guided by qualifications and role-specific requirements, ensuring a workplace free from discrimination and harassment.\n\n\n**Location:**  Barcelona  \n  \n**Brand:**  Merkle  \n  \n**Time Type:**  Full time  \n  \n**Contract Type:**  Permanent"
+   },
+   "stored": {
+    "company": "Merkle",
+    "salary": null
+   },
+   "deterministic": {
+    "modality": [
+     "HYBRID"
+    ],
+    "salary": null,
+    "company": "merkle"
+   },
+   "rejected": [
+    {
+     "field": "hybrid_info",
+     "reason": null,
+     "rejected_value": "Jornada completa, 20/30 mins away from the beach"
+    }
+   ]
+  },
+  {
+   "id": "linkedin-608492",
+   "source": "Linkedin",
+   "input": {
+    "title": "Data& Knowledge platform Engineer",
+    "location": "Madrid, Comunidad de Madrid, España",
+    "markdown": "Híbrido, Jornada completa\n\nAcerca del empleo\n-----------------\n\nJob description:  \n  \n\nWe are seeking an experienced **Senior Data & Knowledge Platform Engineer**  to design, build and operate the data foundations behind SICPA’s sovereign intelligence and AI initiatives.\n\nThe role combines production data engineering with entity-centric, graph and semantic data modelling. You will turn heterogeneous internal, government and open-source data into trusted, traceable and reusable data products that support analytics, knowledge graphs, AI agents and decision-support applications.\n\n**Key responsibilities**\n\n·         Design and implement scalable pipelines for structured, unstructured, geospatial, OSINT ( Open source intelligence)  and SICPA data.\n\n·         Define reusable data models supporting relational, graph, geospatial and AI workloads.\n\n·         Build capabilities for data quality, enrichment, entity resolution, provenance and lineage.\n\n·         Develop and operate data platforms, repositories and APIs for applications such as SICPA Pulse.\n\n·         Operationalise taxonomies, ontologies and knowledge graphs.\n\n·         Prepare reliable data pipelines for RAG systems and AI agents.\n\n·         Implement testing, CI/CD, monitoring and observability for data products.\n\n·         Collaborate with data scientists, software engineers, domain experts and academic partners to productionise analytical and graph-based solutions.\n\nProfile description:  \n  \n\n**Required qualifications**\n\n·         Master’s degree in Computer Science, Data Engineering, Software Engineering or a related field, with 5+ years of experience building production data platforms.\n\n·         Strong proficiency in Python and SQL.\n\n·         Experience integrating heterogeneous data from APIs, databases, files or messaging systems.\n\n·         Solid knowledge of data modelling, schema evolution, data quality, lineage and provenance.\n\n·         Experience with workflow orchestration, automated testing, Docker and CI/CD.\n\n·         Experience with relational databases and at least one additional data technology such as graph, document, vector, search or geospatial databases.\n\n·         Strong software-engineering and problem-solving skills.\n\n·         Excellent communication skills with technical and non-technical stakeholders.\n\n**Preferred qualifications**\n\n·         Knowledge graphs and technologies such as Neo4j, Cypher, RDF or SPARQL.\n\n·         Ontology, taxonomy or semantic-data modelling.\n\n·         Entity resolution, record linkage and temporal data modelling.\n\n·         Geospatial data engineering, including PostGIS or GeoJSON.\n\n·         Data pipelines for RAG, LLM and agentic systems.\n\n·         Experience with OSINT, multilingual, government, financial or fraud-related data.\n\n·         Familiarity with graph analytics or graph machine learning.\n\n·         Experience with Azure, AWS, hybrid or on-premise deployments.\n\n**Join Us!**\n\nAt SICPA, we believe that:\n\n * Our success comes from our highly skilled and talented employees.\n * Respectful entrepreneurship and a long-term vision are key to success.\n * Our people contribute to a more secure world.\n * Diversity at all levels of the organization is a strength.\n \n\nWe offer an exciting and challenging role with significant opportunities for professional growth within a unique organization operating in a fascinating and fast-growing industry.\n\nYour application will be handled with the utmost confidentiality and discretion."
+   },
+   "stored": {
+    "company": "SICPA",
+    "salary": null
+   },
+   "deterministic": {
+    "modality": [
+     "HYBRID"
+    ],
+    "salary": null,
+    "company": "sicpa"
+   },
+   "rejected": [
+    {
+     "field": "hybrid_info",
+     "reason": null,
+     "rejected_value": "Jornada completa (Full-time)"
+    }
+   ]
+  }
+ ]
+}

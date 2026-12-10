@@ -3,9 +3,11 @@ from transformers import AutoModelForCausalLM, AutoTokenizer, pipeline
 from commonlib.environmentUtil import getEnv
 from commonlib.observability import get_logger
 
+from .config import get_hf_model_id
+
 logger = get_logger("aiEnrichSkill.llm_client")
 
-MODEL_ID = getEnv('AI_ENRICHSKILL_HF_MODEL_ID', "Qwen/Qwen2.5-1.5B-Instruct")
+MODEL_ID = get_hf_model_id()
 _PIPELINE = None
 
 

@@ -34,6 +34,15 @@ class TestQueryOllama:
         assert query_ollama("prompt", **kwargs) == "x"
         assert post.call_args[1]["json"].get("format") == expected_format
 
+    def test_thinking_is_disabled_for_structured_extraction(self, post, single):
+        assert query_ollama("prompt") == "x"
+        assert post.call_args[1]["json"]["think"] is False
+
+    def test_thinking_can_be_enabled(self, monkeypatch, post, single):
+        monkeypatch.setenv("COMMONLIB_OLLAMA_THINK", "true")
+        assert query_ollama("prompt") == "x"
+        assert post.call_args[1]["json"]["think"] is True
+
     def test_schema_and_metadata_are_returned(self, post, single):
         post.return_value.json.return_value = {
             "response": '{"ok": true}',

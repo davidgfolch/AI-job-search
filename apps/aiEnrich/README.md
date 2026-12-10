@@ -83,7 +83,7 @@ AI_ENRICH_BACKEND_URL=http://backend:8000
 
 #### Ollama backend (default)
 
-The default model is `ollama/qwen2.5:3b` (optimized for CPU inference). To change the model, set the `AI_ENRICH_OLLAMA_MODEL` environment variable in your `.env` file:
+The default model follows `COMMONLIB_LLM_PROFILE` (`auto` detects the accelerator, `cpu` uses `qwen2.5:3b`, `gpu` uses `qwen2.5:7b`; see [LLM providers](../../READMEs/LLM_PROVIDERS.md#model-selection)). To pin a model regardless of the profile, set the `AI_ENRICH_OLLAMA_MODEL` environment variable in your `.env` file:
 
 ```bash
 AI_ENRICH_LLM_BACKEND=ollama

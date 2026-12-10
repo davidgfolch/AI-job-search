@@ -14,7 +14,7 @@ export interface ScrapperStateUpdateDto {
 
 export type ProviderModel = { id: string; label: string; free: boolean };
 export type ProviderModels = { provider: string; models: ProviderModel[]; source: string; cached: boolean; fetched_at: number | null };
-export type OllamaDiscoveryModule = { module: string; label: string; envKey: string; configured: string; auto: boolean; candidates: string[]; resolvedUrl: string | null; serverIp: string | null; isLan: boolean; reachable: boolean; discoveryEnabled: boolean; lastKnownUrl: string | null; options: string[]; persisted: boolean; persistedValue: string | null };
+export type OllamaDiscoveryModule = { module: string; label: string; envKey: string; configured: string; auto: boolean; candidates: string[]; resolvedUrl: string | null; serverIp: string | null; isLan: boolean; reachable: boolean; discoveryEnabled: boolean; lastKnownUrl: string | null; options: string[] };
 export type MysqlDiscovery = { envKey: string; configured: string; auto: boolean; candidates: string[]; resolvedHost: string | null; reachable: boolean; options: string[]; persisted: boolean; persistedValue: string | null };
 
 export const settingsApi = {

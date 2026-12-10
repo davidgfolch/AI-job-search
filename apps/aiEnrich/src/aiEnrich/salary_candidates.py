@@ -26,6 +26,13 @@ _NEGATIVE = re.compile(
 _BENEFIT = re.compile(
     r"\b(?:beneficios?|benefits?|seguros?|insurance|equity|tickets?|gimnasio|gym|wellness|relocation|guarder[íi]a|childcare)\b", re.I)
 _ADDRESS = re.compile(r"\b(?:avenida|avda|calle|plaza|paseo|pol[íi]gono|street|road)\b", re.I)
+# One-off perks that carry a currency and a plausible amount but are not the offer's pay.
+# The pay label is checked separately: "Salario base 40.000 € + bonus anual" still counts.
+_PERK_PAYMENT = re.compile(
+    r"\b(?:referrals?|sign[- ]?on|signing|relocation)\b|\bone[- ]time\b|\bhome[- ]?office\b|\bhomeoffice\b"
+    r"|\b(?:equipment|stipend|allowances?)\b|\b(?:certificaci[oó]n|certificaciones|certificados?|certifications?)\b"
+    r"|\brewards?\b|\bpremios?\b|\bperks?\b|\bwelcome (?:pack|kit)\b", re.I,
+)
 # (plausible range for the stated period, period cue); a yearly salary is 5-6 digits,
 # an hourly rate 2-3, so the range makes "40 €/hora" and "250 €/día" valid amounts.
 _PERIODS = (
@@ -88,6 +95,8 @@ def is_salary_value(text) -> bool:
     value = str(text or "").strip()
     numbers = amounts(value)
     if not numbers:
+        return False
+    if _PERK_PAYMENT.search(value) and not _LABEL.search(value):
         return False
     if _NEGATIVE.search(value) or _ADDRESS.search(value):
         return False

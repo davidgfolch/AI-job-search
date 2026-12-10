@@ -27,11 +27,16 @@ _MODULE_OLLAMA_URL_ENVS = (
 MAX_NEW_TOKENS_ENVS = ("AI_ENRICH_MAX_NEW_TOKENS", "AI_ENRICHSKILL_MAX_NEW_TOKENS")
 NUM_CTX_ENVS = ("AI_ENRICH_NUM_CTX", "AI_ENRICHSKILL_NUM_CTX")
 REPEAT_PENALTY_ENVS = ("COMMONLIB_REPEAT_PENALTY", "AI_ENRICHSKILL_REPEAT_PENALTY")
+THINK_ENVS = ("COMMONLIB_OLLAMA_THINK",)
 # Ollama's repeat_penalty also penalizes tokens already present in the prompt, so any value above 1.0
 # suppresses repeating the very technologies named in the job offer: at 1.3 the extraction collapsed to
 # the shortest schema-valid output (empty technology lists, null salary) instead of degenerating into
 # loops. Degenerate loops are already bounded by num_predict and detected through done_reason="length".
 DEFAULT_REPEAT_PENALTY = 1.0
+# Thinking models spend `num_predict` tokens reasoning before the JSON starts, so the extraction truncates
+# (done_reason="length") on slower/smaller machines. Structured extraction gains nothing from that trace,
+# so thinking is off unless explicitly enabled.
+DEFAULT_THINK = False
 MAX_NUM_CTX = 32768
 
 
@@ -104,6 +109,14 @@ def get_num_ctx(prompt: str, num_predict: int) -> int:
     required = len(prompt) // 3 + num_predict
     bucketed = max(2048, ((required + 2047) // 2048) * 2048)
     return min(bucketed, MAX_NUM_CTX)
+
+
+def get_think() -> bool:
+    for env in THINK_ENVS:
+        value = getEnv(env)
+        if value:
+            return value.strip().lower() in ("1", "true", "yes", "on")
+    return DEFAULT_THINK
 
 
 def get_repeat_penalty() -> float:

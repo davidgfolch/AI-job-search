@@ -120,15 +120,22 @@ def test_update_scrapper_state_returns_input_on_error(mock_repo, log_records):
     assert "Exception" in records[0]["exception"]
 
 
-@patch("services.settings_service.maybe_persist_discovered_url", return_value=False)
 @patch("services.settings_service.ollama_discovery_status", return_value={"configured":"", "auto":True, "candidates":["http://a"], "resolvedUrl":"http://a", "serverIp":"1.2.3.4", "isLan":True, "reachable":True, "discoveryEnabled":True, "lastKnownUrl":"http://a"})
 @patch("services.settings_service.getEnvFile", return_value="")
-def test_get_ollama_discovery(_get_file, _status, _persist):
+def test_get_ollama_discovery(_get_file, _status):
     result = settings_service.get_ollama_discovery()
     assert len(result["modules"]) == 2
     assert result["modules"][0]["envKey"] == "AI_ENRICH_OLLAMA_BASE_URL"
     assert result["modules"][0]["resolvedUrl"] == "http://a"
     assert "auto" in result["modules"][0]["options"]
+
+
+@patch("services.settings_service.ollama_discovery_status", return_value={"configured":"", "auto":False, "candidates":["http://mine:11434"], "resolvedUrl":"http://other:11434", "serverIp":"1.2.3.4", "isLan":False, "reachable":True, "discoveryEnabled":True, "lastKnownUrl":"http://other:11434"})
+@patch("services.settings_service.getEnvFile", return_value="http://mine:11434")
+def test_get_ollama_discovery_keeps_the_selected_url(_get_file, _status):
+    result = settings_service.get_ollama_discovery()
+    assert result["modules"][0]["configured"] == "http://mine:11434"
+    assert result["modules"][0]["resolvedUrl"] == "http://other:11434"
 
 
 @patch("commonlib.sql.connection_manager.mysql_discovery_status", return_value={"envKey":"COMMONLIB_DB_HOST", "configured":"", "auto":True, "candidates":["mysql_db"], "resolvedHost":"mysql_db", "reachable":True, "options":["auto","mysql_db"], "persisted":False, "persistedValue":None})

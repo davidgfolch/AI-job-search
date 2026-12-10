@@ -20,7 +20,7 @@ def _get_ollama_base_url() -> str:
     return _resolved_ollama_url or get_ollama_base_url()
 
 
-def _query_job(prompt: str, backend: str, model: str, response_schema: dict | None = None):
+def _query_job(prompt: str, backend: str, model: str, response_schema: dict | None = None, *, ollama_url: str | None = None):
     if backend == "openrouter":
         return query_openrouter(
             prompt=prompt, model=model, base_url=get_openrouter_base_url(), timeout=get_timeout_job(), json_mode=False,
@@ -33,18 +33,18 @@ def _query_job(prompt: str, backend: str, model: str, response_schema: dict | No
             timeout=get_timeout_job(), json_mode=False, model=model,
         )
     return query_ollama(
-        prompt=prompt, model=model, primary_url=_get_ollama_base_url(), timeout=get_timeout_job(), json_mode=True,
+        prompt=prompt, model=model, primary_url=ollama_url or _get_ollama_base_url(), timeout=get_timeout_job(), json_mode=True,
         response_schema=response_schema or EXTRACTION_SCHEMA, return_metadata=True, log=logger,
     )
 
 
-def _query_company(prompt: str, backend: str, model: str):
+def _query_company(prompt: str, backend: str, model: str, *, ollama_url: str | None = None):
     """Company-only request, constrained with COMPANY_SCHEMA.
 
     EXTRACTION_SCHEMA must never be reused here: Ollama grammar-constrains the reply to it and its
     additionalProperties=false forbids `company`, so every response failed with "missing fields: company".
     """
-    return _query_job(prompt, backend, model, COMPANY_SCHEMA)
+    return _query_job(prompt, backend, model, COMPANY_SCHEMA, ollama_url=ollama_url)
 
 
 def ping_backend() -> bool:

@@ -34,17 +34,14 @@ def test_get_job_enabled(env_val, expected):
     assert get_job_enabled() is expected
 
 
-@pytest.mark.parametrize("env_val, expected", [
+@pytest.mark.parametrize("file_val, expected", [
     pytest.param(None, OLLAMA_TEST_URL, id="default"),
     pytest.param("http://custom:11434", "http://custom:11434", id="custom"),
 ])
-def test_get_ollama_base_url(env_val, expected):
-    if env_val is None:
-        os.environ.pop("AI_ENRICH_OLLAMA_BASE_URL", None)
-    else:
-        os.environ["AI_ENRICH_OLLAMA_BASE_URL"] = env_val
-    from aiEnrich.aiEnrich_config import get_ollama_base_url
-    assert get_ollama_base_url() == expected
+def test_get_ollama_base_url(monkeypatch, file_val, expected):
+    from aiEnrich import aiEnrich_config
+    monkeypatch.setattr(aiEnrich_config, "getEnvFile", lambda key, default=None: file_val if file_val is not None else default)
+    assert aiEnrich_config.get_ollama_base_url() == expected
 
 
 @pytest.mark.parametrize("env_val, expected", [

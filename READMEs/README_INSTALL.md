@@ -114,9 +114,14 @@ Download and install from [ollama.com/download](https://ollama.com/download).
 
 Run the following command to pull the models used by the AI modules:
 
+The model follows `COMMONLIB_LLM_PROFILE` (see [LLM_PROVIDERS.md](LLM_PROVIDERS.md#model-selection)): `auto` detects the accelerator, `cpu` uses the small model and `gpu` the larger variant of the same family. An explicit `AI_ENRICH_OLLAMA_MODEL` / `AI_ENRICHSKILL_OLLAMA_MODEL` always wins. `scripts/install.sh` / `scripts/install.bat` pull whichever model that resolves to, so these are only the manual equivalents:
+
 ```bash
-# Required: default model for aiEnrich and aiEnrichSkill
+# CPU profile (the auto default on a machine without an accelerator)
 ollama pull qwen2.5:3b
+
+# GPU profile (COMMONLIB_LLM_PROFILE=gpu)
+ollama pull qwen2.5:7b
 
 # Optional alternatives (recommended in apps/aiEnrich/README.md)
 ollama pull phi3.5:3b
@@ -126,7 +131,7 @@ ollama pull llama3.2:1b
 If you are running the Dockerized Ollama server (`docker-compose up -d ollama`), pull the models through the container instead:
 
 ```bash
-docker exec ai-job-search-ollama ollama pull qwen2.5:3b
+docker exec ai-job-search-ollama ollama pull qwen2.5:3b   # or qwen2.5:7b for the gpu profile
 ```
 
 ### 6.1 ISP blocking the Ollama registry (e.g. Movistar)
@@ -134,7 +139,7 @@ docker exec ai-job-search-ollama ollama pull qwen2.5:3b
 Some ISPs (e.g. Movistar) block or time out the model download host `r2.cloudflarestorage.com` (Cloudflare R2), so `ollama pull` hangs and fails with `dial tcp ...:443: i/o timeout`. Pull the same models from HuggingFace instead and alias them to the expected names:
 
 ```bash
-# qwen2.5:3b (aiEnrich / aiEnrichSkill default)
+# qwen2.5:3b (cpu profile) — use Qwen2.5-7B-Instruct-GGUF:q4_k_m / qwen2.5:7b for the gpu profile
 ollama pull hf.co/Qwen/Qwen2.5-3B-Instruct-GGUF:q4_k_m
 ollama cp hf.co/Qwen/Qwen2.5-3B-Instruct-GGUF:q4_k_m qwen2.5:3b
 ollama rm hf.co/Qwen/Qwen2.5-3B-Instruct-GGUF:q4_k_m   # alias shares the same files; keep the list clean

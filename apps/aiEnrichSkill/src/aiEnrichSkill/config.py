@@ -1,6 +1,7 @@
 from commonlib.cloud_llm import get_module_model, is_cloud
 from commonlib.environmentUtil import getEnv, getEnvBool
 from commonlib.envFileUtil import getEnvFile
+from commonlib.llm_profile import hf_model, text_model
 from commonlib.ollama_config import OLLAMA_HOST_BASE_URL
 
 
@@ -14,7 +15,7 @@ def get_backend() -> str:
 
 
 def get_ollama_model() -> str:
-    return getEnv("AI_ENRICHSKILL_OLLAMA_MODEL", "ollama/qwen2.5:3b")
+    return getEnvFile("AI_ENRICHSKILL_OLLAMA_MODEL", "") or text_model()
 
 
 def is_cloud_backend() -> bool:
@@ -26,7 +27,7 @@ def get_provider_model() -> str:
 
 
 def get_ollama_base_url() -> str:
-    return getEnv("AI_ENRICHSKILL_OLLAMA_BASE_URL", OLLAMA_HOST_BASE_URL)
+    return getEnvFile("AI_ENRICHSKILL_OLLAMA_BASE_URL", OLLAMA_HOST_BASE_URL)
 
 
 def get_max_new_tokens() -> int:
@@ -34,7 +35,7 @@ def get_max_new_tokens() -> int:
 
 
 def get_hf_model_id() -> str:
-    return getEnv("AI_ENRICHSKILL_HF_MODEL_ID", "Qwen/Qwen2.5-1.5B-Instruct")
+    return getEnvFile("AI_ENRICHSKILL_HF_MODEL_ID", "") or hf_model()
 
 
 def get_hf_temperature() -> float:

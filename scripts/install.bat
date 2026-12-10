@@ -15,7 +15,12 @@ rem host.docker.internal -> localhost -> compose service -> LAN scan) so models
 rem land on the host that will serve them, including a server on the LAN.
 call :ollama_resolve_url
 if defined OLLAMA_HOST echo Ollama server: %OLLAMA_HOST%
-call :ollama_pull qwen2.5:3b
+rem The model follows the LLM profile (COMMONLIB_LLM_PROFILE) or an explicit
+rem *_MODEL override. Resolve it through commonlib so the installer and the
+rem workers cannot disagree about which model to download.
+call :ollama_resolve_models
+for /f "usebackq delims=" %%m in ("%OLLAMA_MODELS_FILE%") do call :ollama_pull "%%m"
+del "%OLLAMA_MODELS_FILE%" 2>nul
 
 rem Resolve an existing install first so it is never re-downloaded. The installer
 rem updates PATH only for new shells, so also check its fixed Windows location.
@@ -140,6 +145,24 @@ if defined RESOLVED_URL set "OLLAMA_HOST=%RESOLVED_URL%"
 del "%TEMP%\install-ollama-resolve.py" 2>nul
 exit /b 0
 
+rem Resolve the model(s) the workers will load: an explicit *_MODEL in .env wins,
+rem otherwise COMMONLIB_LLM_PROFILE picks the CPU or GPU variant. Writes one tag
+rem per line so the caller can pull each distinct model once.
+:ollama_resolve_models
+set "OLLAMA_MODELS_FILE=%TEMP%\install-ollama-models.txt"
+set "MODEL_SCRIPT=%TEMP%\install-ollama-models.py"
+echo from commonlib.environmentUtil import getEnv > "%MODEL_SCRIPT%"
+echo from commonlib.llm_profile import text_model >> "%MODEL_SCRIPT%"
+echo default = text_model() >> "%MODEL_SCRIPT%"
+echo models = [getEnv('AI_ENRICH_OLLAMA_MODEL') or default, getEnv('AI_ENRICHSKILL_OLLAMA_MODEL') or default] >> "%MODEL_SCRIPT%"
+echo print('\n'.join(dict.fromkeys(m.removeprefix('ollama/') for m in models))) >> "%MODEL_SCRIPT%"
+pushd apps\commonlib
+poetry run python "%MODEL_SCRIPT%" > "%OLLAMA_MODELS_FILE%" 2>nul
+popd
+del "%MODEL_SCRIPT%" 2>nul
+for %%s in ("%OLLAMA_MODELS_FILE%") do if %%~zs equ 0 echo WARNING: could not resolve the Ollama model list from commonlib; skipping the pull.
+exit /b 0
+
 :ollama_pull
 set "MODEL=%~1"
 call :ollama_has_model "!MODEL!"
@@ -159,7 +182,7 @@ if defined CID (
         rem No local CLI and no container: try a remote Ollama host over HTTP.
         if defined REMOTE_HOST (
             echo Pulling !MODEL! via remote Ollama host !REMOTE_HOST!...
-            if /i "!MODEL!"=="qwen2.5:3b" set "HF_SPEC=hf.co/Qwen/Qwen2.5-3B-Instruct-GGUF:q4_k_m"
+            call :ollama_hf_spec "!MODEL!"
             if defined HF_SPEC (
                 echo {"name": "!HF_SPEC!"} > "%TEMP%\install-ollama-pull.json"
                 curl.exe -s -m 120 -X POST "!REMOTE_HOST!/api/pull" -H "Content-Type: application/json" -d "@%TEMP%\install-ollama-pull.json" >nul 2>&1
@@ -180,7 +203,7 @@ if defined CID (
         exit /b 0
     )
 )
-if /i "!MODEL!"=="qwen2.5:3b" set "HF_SPEC=hf.co/Qwen/Qwen2.5-3B-Instruct-GGUF:q4_k_m"
+call :ollama_hf_spec "!MODEL!"
 set "R2_OK=1"
 if /i "!OLLAMA_PULL_SOURCE!"=="hf" set "R2_OK=0"
 if /i "!OLLAMA_PULL_SOURCE!"=="ollama" set "R2_OK=1"
@@ -201,6 +224,12 @@ if "!R2_OK!"=="1" (
     echo Pulling !MODEL! via !RUN_CMD!...
     !RUN_CMD! pull "!MODEL!"
 )
+exit /b 0
+
+rem HuggingFace mirror for a model, used when the Ollama registry is blocked.
+:ollama_hf_spec
+if /i "%~1"=="qwen2.5:3b" set "HF_SPEC=hf.co/Qwen/Qwen2.5-3B-Instruct-GGUF:q4_k_m"
+if /i "%~1"=="qwen2.5:7b" set "HF_SPEC=hf.co/Qwen/Qwen2.5-7B-Instruct-GGUF:q4_k_m"
 exit /b 0
 
 rem Check whether a model is already on the server (a remote LAN host included),
