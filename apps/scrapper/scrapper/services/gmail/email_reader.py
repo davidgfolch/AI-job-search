@@ -4,6 +4,7 @@ import email
 import imaplib
 from email.header import decode_header
 from typing import List
+from commonlib.environmentUtil import getEnv
 from commonlib.observability import get_logger
 from commonlib.terminalColor import yellow
 from .email_exceptions import GmailConnectionError, VerificationCodeExtractionError
@@ -17,11 +18,12 @@ def _message_ref(email_id) -> str:
 
 
 class EmailReader:
-    def __init__(self, email_address: str, app_password: str):
+    def __init__(self, email_address: str, app_password: str, folder: str = None):
         self.email_address = email_address
         self.app_password = app_password
         self.imap_server = None
         self.imap = None
+        self.folder = folder or getEnv("SCRAPPER_GMAIL_OTP_FOLDER") or "INBOX"
 
     def connect(self) -> bool:
         """Connect to Gmail IMAP server"""
@@ -38,7 +40,7 @@ class EmailReader:
     def select_inbox(self) -> bool:
         """Select the inbox folder"""
         try:
-            self.imap.select("inbox")
+            self.imap.select(f'"{self.folder}"')
             return True
         except Exception as e:
             logger.error("gmail.inbox_select_failed", error=str(e), console=yellow(f"Failed to select inbox: {e}"))

@@ -17,6 +17,7 @@ class TestGlassdoorAuthenticator:
     def mock_selenium(self):
         mock = MagicMock()
         mock.driver.window_handles = ["handle1"]
+        mock.getTitle.return_value = "Sign in"
         return mock
 
     @pytest.fixture

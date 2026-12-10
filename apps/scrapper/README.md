@@ -60,6 +60,7 @@ See `.env` and `scripts/.env.secrets.example`.
 - `SCRAPPER_INDEED_EMAIL`: Indeed/Glassdoor login email.
 - `SCRAPPER_GMAIL_EMAIL`: Gmail address for 2FA verification (required for Indeed and Glassdoor OTP).
 - `SCRAPPER_GMAIL_APP_PASSWORD`: 16-digit Gmail app password (required for Indeed and Glassdoor OTP).
+- `SCRAPPER_GMAIL_OTP_FOLDER`: Gmail folder/label where the OTP emails arrive (default `INBOX`). Set the label path (e.g. `INBOX/Trabajo`) when a Gmail filter archives them out of the inbox.
 - `SCRAPPER_INDEED_SCRAPLING=true`: Use the Cloudflare-bypassing Scrapling implementation for Indeed.
 - `SCRAPPER_INDEED_PROXIES`: Comma-separated proxy list (e.g., `http://username:pass@ip:port,http://...`).
 - `SCRAPPER_LINKEDIN_QUERY_MODE`: `keywords` (default) uses plain search terms; `ai` uses a natural-language remote query (higher remote precision, lower recall).
@@ -93,6 +94,7 @@ Remote scrappers send the same records to the backend; see [Distributed executio
    ```bash
    SCRAPPER_GMAIL_EMAIL=your-gmail@gmail.com
    SCRAPPER_GMAIL_APP_PASSWORD=your-16-digit-app-password
+   SCRAPPER_GMAIL_OTP_FOLDER=INBOX   # or the label path where OTP emails are filtered, e.g. INBOX/Trabajo
    SCRAPPER_INDEED_EMAIL=your-indeed-email@example.com  
    ```
 

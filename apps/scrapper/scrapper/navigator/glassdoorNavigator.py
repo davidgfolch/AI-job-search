@@ -7,6 +7,7 @@ from ..services.selenium.seleniumService import SeleniumService
 from ..services.selenium.browser_service import sleep
 from .baseNavigator import BaseNavigator
 from .components.glassdoorAuthenticator import GlassdoorAuthenticator
+from .components.exceptionHandler import wait_for_cloudflare_challenge
 
 logger = get_logger("scrapper.glassdoorNavigator")
 
@@ -60,6 +61,7 @@ class GlassdoorNavigator(BaseNavigator):
         return int(total)
 
     def check_results(self, keywords: str, url: str) -> bool:  # noqa: ARG002 - navigator interface
+        wait_for_cloudflare_challenge(self.selenium)
         noResultElm = self.selenium.getElms(CSS_SEL_NO_RESULTS)
         if len(noResultElm) == 0:
             return True

@@ -31,6 +31,12 @@ class TestEmailReader:
             email_reader.imap.select.side_effect = side_effect
         assert email_reader.select_inbox() is expected
 
+    def test_select_inbox_uses_configured_folder(self):
+        email_reader = EmailReader("test@example.com", "password", folder="INBOX/Trabajo")
+        email_reader.imap = Mock()
+        assert email_reader.select_inbox() is True
+        email_reader.imap.select.assert_called_once_with('"INBOX/Trabajo"')
+
     @pytest.mark.parametrize("api_return, expected", [
         (( "OK", [b"1 2 3"]), [b"3", b"2", b"1"]),
         (( "OK", [None]), []), 

@@ -5,7 +5,7 @@ from ...services.selenium.browser_service import sleep
 from ...services.gmail.glassdoor_gmail_service import GlassdoorGmailService
 from ...core import baseScrapper
 from .captchaHandler import _detect_captcha
-from .exceptionHandler import raise_if_otp_invalid
+from .exceptionHandler import raise_if_otp_invalid, wait_for_cloudflare_challenge
 
 logger = get_logger("scrapper.glassdoorAuthenticator")
 
@@ -41,6 +41,7 @@ class GlassdoorAuthenticator:
         self.selenium.switch_to_window(self._popup_handle)
         self.selenium.set_window_size(1370, 1000)
         sleep(3, 3)
+        wait_for_cloudflare_challenge(self.selenium)
         logger.info("glassdoor.auth.email_filling", console="Filling email in popup...")
         self.selenium.sendKeys(CSS_SEL_EMAIL_INPUT, self.USER_EMAIL)
         self._accept_cookies_if_present()

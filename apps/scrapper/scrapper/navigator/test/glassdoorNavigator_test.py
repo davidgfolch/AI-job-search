@@ -27,11 +27,20 @@ class TestGlassdoorNavigator:
 
     def test_check_results_returns_true_when_no_error_element(self, mock_sleep, navigator, mock_selenium):
         mock_selenium.getElms.return_value = []
+        mock_selenium.getTitle.return_value = "5 empleos de java en España | Glassdoor"
         assert navigator.check_results("python", "http://url") is True
 
     def test_check_results_returns_false_when_error_element_present(self, mock_sleep, navigator, mock_selenium):
-        mock_selenium.getElms.return_value = [MagicMock()]
+        mock_selenium.getElms.side_effect = lambda sel, *a, **kw: [MagicMock()] if 'ErrorPage' in sel or 'notice_NoticeContainer' in sel else []
+        mock_selenium.getTitle.return_value = "0 empleos de clojure en España | Glassdoor"
         assert navigator.check_results("clojure", "http://url") is False
+
+    @pytest.mark.parametrize("title", ["Just a moment...", "Just a moment"])
+    def test_check_results_waits_for_cloudflare_title(self, mock_sleep, title, navigator, mock_selenium):
+        mock_selenium.getTitle.side_effect = [title, "5 empleos de java en España | Glassdoor"]
+        mock_selenium.getElms.side_effect = lambda sel, *a, **kw: [] 
+        assert navigator.check_results("python", "http://url") is True
+        assert mock_selenium.getTitle.call_count == 2
 
     def test_load_main_page(self, mock_sleep, navigator, mock_selenium):
         navigator.load_main_page()
