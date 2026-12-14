@@ -167,6 +167,7 @@
 }
 
 .tab-button {
+  position: relative;
   flex: 0 1 auto;
   text-align: center;
   min-width: var(--button-size);

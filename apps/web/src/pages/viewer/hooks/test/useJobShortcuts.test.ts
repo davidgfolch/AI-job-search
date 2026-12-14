@@ -27,6 +27,12 @@ describe('useJobShortcuts', () => {
         expect(onAction).toHaveBeenCalledWith('ignore');
     });
 
+    it('fires the edit action on alt+e', () => {
+        render();
+        fireEvent.keyDown(window, { key: 'e', altKey: true });
+        expect(onAction).toHaveBeenCalledWith('edit');
+    });
+
     it('uses env-defined ctrl combos', () => {
         mockUseEnvSettings.mockReturnValue({ data: { WEB_UI_SHORTCUTS_IGNORE: 'ctrl+i' } });
         render();

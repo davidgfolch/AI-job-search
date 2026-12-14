@@ -123,8 +123,21 @@ describe('JobEditForm', () => {
         fireEvent.click(screen.getByText('Edit All'));
         expect(screen.getByText('Edit Less')).toBeInTheDocument();
 
-        rerender(<JobEditForm job={{ ...mockJob, comments: 'New comment' }} onUpdate={onUpdateMock} />);
-        expect(screen.queryByText('Edit Less')).toBeInTheDocument();
+        rerender(<JobEditForm job={{ ...mockJob, id: 2, comments: 'New comment' }} onUpdate={onUpdateMock} />);
+        expect(screen.getByText('Edit Less')).toBeInTheDocument();
+        expect(screen.getByLabelText('Title *')).toBeInTheDocument();
+    });
+
+    it('opens with all fields visible on a wide screen', () => {
+        const original = window.matchMedia;
+        window.matchMedia = ((query: string) => ({ matches: true, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() })) as unknown as typeof window.matchMedia;
+        try {
+            render(<JobEditForm job={mockJob} onUpdate={onUpdateMock} />);
+            expect(screen.getByText('Edit Less')).toBeInTheDocument();
+            expect(screen.getByLabelText('Title *')).toBeInTheDocument();
+        } finally {
+            window.matchMedia = original;
+        }
     });
 
 });
