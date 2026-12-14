@@ -31,7 +31,7 @@ class CombinedStatsRepository:
         finally:
             cnx.close()
 
-    def _build_union_query(self, dimension: str, source_expr: str, group_by: str, order_by: str,
+    def _build_union_query(self, dimension: str, jobs_dim_expr: str, snaps_dim_expr: str, order_by: str,
                           start_date: Optional[str] = None, end_date: Optional[str] = None) -> tuple[str, list]:
         jobs_cond, jobs_params = self._build_date_conditions(start_date, end_date)
         snaps_cond, snaps_params = self._build_snapshot_date_conditions(start_date, end_date)
@@ -41,9 +41,9 @@ class CombinedStatsRepository:
         query = f"""
             SELECT {dimension}, source, SUM(total) as total
             FROM (
-                SELECT {source_expr} as {dimension}, web_page as source, COUNT(*) as total FROM jobs{where_jobs} GROUP BY {group_by}, web_page
+                SELECT {jobs_dim_expr} as {dimension}, COALESCE(web_page, 'Other') as source, COUNT(*) as total FROM jobs{where_jobs} GROUP BY {jobs_dim_expr}, COALESCE(web_page, 'Other')
                 UNION ALL
-                SELECT {source_expr.replace('created', 'original_created_at').replace('web_page', 'platform')} as {dimension}, platform as source, COUNT(*) as total FROM job_snapshots{where_snaps} GROUP BY {group_by.replace('created', 'original_created_at').replace('web_page', 'platform')}, platform
+                SELECT {snaps_dim_expr} as {dimension}, COALESCE(platform, web_page, 'Other') as source, COUNT(*) as total FROM job_snapshots{where_snaps} GROUP BY {snaps_dim_expr}, COALESCE(platform, web_page, 'Other')
             ) combined
             GROUP BY {dimension}, source
             ORDER BY {order_by}
@@ -73,9 +73,9 @@ class CombinedStatsRepository:
             query = """
                 SELECT dateCreated, source, SUM(total) as total
                 FROM (
-                    SELECT date(created) as dateCreated, web_page as source, COUNT(*) as total FROM jobs GROUP BY dateCreated, source
+                    SELECT date(created) as dateCreated, COALESCE(web_page, 'Other') as source, COUNT(*) as total FROM jobs GROUP BY dateCreated, COALESCE(web_page, 'Other')
                     UNION ALL
-                    SELECT date(original_created_at) as dateCreated, platform as source, COUNT(*) as total FROM job_snapshots GROUP BY dateCreated, source
+                    SELECT date(original_created_at) as dateCreated, COALESCE(platform, web_page, 'Other') as source, COUNT(*) as total FROM job_snapshots GROUP BY dateCreated, COALESCE(platform, web_page, 'Other')
                 ) combined
                 GROUP BY dateCreated, source
                 ORDER BY dateCreated
@@ -89,16 +89,16 @@ class CombinedStatsRepository:
                     SELECT DATE_ADD(dateCreated, INTERVAL 1 DAY) FROM date_range WHERE dateCreated < CAST(%s AS DATE)
                 ),
                 job_counts AS (
-                    SELECT date(created) as dateCreated, web_page as source, COUNT(*) as total
+                    SELECT date(created) as dateCreated, COALESCE(web_page, 'Other') as source, COUNT(*) as total
                     FROM jobs
                     WHERE DATE(created) >= CAST(%s AS DATE) AND DATE(created) <= CAST(%s AS DATE)
-                    GROUP BY dateCreated, web_page
+                    GROUP BY dateCreated, COALESCE(web_page, 'Other')
                 ),
                 snapshot_counts AS (
-                    SELECT date(original_created_at) as dateCreated, platform as source, COUNT(*) as total
+                    SELECT date(original_created_at) as dateCreated, COALESCE(platform, web_page, 'Other') as source, COUNT(*) as total
                     FROM job_snapshots
                     WHERE DATE(original_created_at) >= CAST(%s AS DATE) AND DATE(original_created_at) <= CAST(%s AS DATE)
-                    GROUP BY dateCreated, platform
+                    GROUP BY dateCreated, COALESCE(platform, web_page, 'Other')
                 ),
                 combined_counts AS (
                     SELECT dateCreated, source, total FROM job_counts
@@ -117,9 +117,9 @@ class CombinedStatsRepository:
         return self._execute(query, params)
 
     def get_combined_sources_by_hour_df(self, start_date: Optional[str] = None, end_date: Optional[str] = None) -> pd.DataFrame:
-        query, params = self._build_union_query("hour", "HOUR(created)", "HOUR(created), web_page", "source, hour", start_date, end_date)
+        query, params = self._build_union_query("hour", "HOUR(created)", "HOUR(original_created_at)", "source, hour", start_date, end_date)
         return self._execute(query, params)
 
     def get_combined_sources_by_weekday_df(self, start_date: Optional[str] = None, end_date: Optional[str] = None) -> pd.DataFrame:
-        query, params = self._build_union_query("weekday", "DAYOFWEEK(created)", "DAYOFWEEK(created), web_page", "weekday, source", start_date, end_date)
+        query, params = self._build_union_query("weekday", "DAYOFWEEK(created)", "DAYOFWEEK(original_created_at)", "weekday, source", start_date, end_date)
         return self._execute(query, params)

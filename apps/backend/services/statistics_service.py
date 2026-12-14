@@ -2,6 +2,7 @@ from typing import List, Dict, Any
 from repositories.statistics_repository import StatisticsRepository
 from repositories.filter_configurations_repository import FilterConfigurationsRepository
 from repositories.jobs_repository import JobsRepository
+from utils.statistics_records import to_records
 
 
 class StatisticsService:
@@ -29,19 +30,19 @@ class StatisticsService:
             return []
 
         # Convert to list of dicts for JSON response
-        return df.to_dict(orient="records")
+        return to_records(df)
 
     def get_sources_by_date(
         self, start_date: str = None, end_date: str = None
     ) -> List[Dict[str, Any]]:
         df = self.repo.get_sources_by_date_df(start_date=start_date, end_date=end_date)
-        return df.to_dict(orient="records")
+        return to_records(df)
 
     def get_sources_by_hour(
         self, start_date: str = None, end_date: str = None
     ) -> List[Dict[str, Any]]:
         df = self.repo.get_sources_by_hour_df(start_date=start_date, end_date=end_date)
-        return df.to_dict(orient="records")
+        return to_records(df)
 
     def get_sources_by_weekday(
         self, start_date: str = None, end_date: str = None
@@ -49,7 +50,7 @@ class StatisticsService:
         df = self.repo.get_sources_by_weekday_df(
             start_date=start_date, end_date=end_date
         )
-        return df.to_dict(orient="records")
+        return to_records(df)
 
     def get_filter_configuration_stats(
         self, start_date: str = None, end_date: str = None
@@ -63,15 +64,14 @@ class StatisticsService:
                     continue
 
                 filters = config.get("filters", {})
-                # A selected chart range already defines the date window. Reusing the config's own
-                # day window would intersect it and hide jobs outside that window (e.g. a config saved
-                # with days_old=1 counted only today inside a 90-day chart).
-                days_old = None if (start_date or end_date) else filters.get("days_old")
+                # The chart range is the only date window: with no range ("All") the count must cover
+                # every job, and a selected range replaces the config's own day window. Applying the
+                # config's days_old would intersect that window and show fewer jobs than the range.
                 where_clauses, params = self.jobs_repo.build_where(
                     search=filters.get("search"),
                     status=None,
                     not_status=None,
-                    days_old=days_old,
+                    days_old=None,
                     salary=filters.get("salary"),
                     sql_filter=filters.get("sql_filter"),
                     boolean_filters=None,

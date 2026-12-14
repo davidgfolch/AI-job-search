@@ -146,6 +146,19 @@ def test_get_snapshots_by_reason(service, mock_snapshots_repo):
     assert len(result) == 2
 
 
+def test_get_combined_sources_by_hour_returns_json_safe_records_for_null_source(service, mock_combined_repo):
+    # A NULL platform/web_page becomes NaN in pandas and breaks JSON serialization.
+    mock_combined_repo.get_combined_sources_by_hour_df.return_value = pd.DataFrame(
+        {"hour": [9, 10], "source": [float("nan"), "Indeed"], "total": [1.0, 2.0]}
+    )
+
+    result = service.get_combined_sources_by_hour()
+
+    assert result[0]["source"] is None
+    assert result[0]["hour"] == 9
+    assert result[1]["source"] == "Indeed"
+
+
 def test_get_snapshots_by_platform(service, mock_snapshots_repo):
     mock_df = pd.DataFrame({"platform": ["linkedin"], "count": [10]})
     mock_snapshots_repo.get_snapshot_count_by_platform.return_value = mock_df

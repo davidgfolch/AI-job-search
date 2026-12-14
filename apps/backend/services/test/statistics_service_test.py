@@ -81,7 +81,7 @@ def test_get_filter_configuration_stats_removes_boolean_filters(service, mock_fi
 
     # Check that other filters are preserved
     assert call_kwargs.get("search") == "python"
-    assert call_kwargs.get("days_old") == 7
+    assert call_kwargs.get("days_old") is None
 
 
 def test_get_history_stats_with_dates(service, mock_repo):
@@ -162,6 +162,34 @@ def test_get_filter_configuration_stats_builds_the_count_query_from_the_config_f
     assert "created >= %s" in where
     assert "created < DATE_ADD(DATE(%s), INTERVAL 1 DAY)" in where
     assert params == ["%jvm%", "%jvm%", "30", "30", 4, 5, "2026-09-14", "2026-12-14"]
+
+
+def test_get_filter_configuration_stats_without_range_drops_config_days_old(service, mock_filter_repo, mock_jobs_repo):
+    # With the "All" range there is no date window, so the config's days_old must not hide old jobs.
+    mock_filter_repo.find_all.return_value = [
+        {"name": "Test", "statistics": True, "filters": {"days_old": 1}}
+    ]
+    prepare_jobs_repo(mock_jobs_repo, count=5)
+
+    service.get_filter_configuration_stats()
+
+    call_kwargs = mock_jobs_repo.build_where.call_args[1]
+    assert call_kwargs.get("days_old") is None
+    assert call_kwargs.get("start_date") is None
+    assert call_kwargs.get("end_date") is None
+
+
+def test_get_sources_by_weekday_returns_json_safe_records_for_null_source(service, mock_repo):
+    # A NULL web_page becomes NaN in pandas and breaks JSON serialization; it must come back as None.
+    mock_repo.get_sources_by_weekday_df.return_value = pd.DataFrame(
+        {"weekday": [1, 2], "source": [float("nan"), "Linkedin"], "total": [4.0, 7.0]}
+    )
+
+    result = service.get_sources_by_weekday()
+
+    assert result[0]["source"] is None
+    assert result[0]["total"] == 4.0
+    assert result[1]["source"] == "Linkedin"
 
 
 def test_get_filter_configuration_stats_with_range_drops_config_days_old(service, mock_filter_repo, mock_jobs_repo):
