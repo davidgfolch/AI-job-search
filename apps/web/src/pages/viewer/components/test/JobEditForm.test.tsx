@@ -12,8 +12,11 @@ const mockJob = createMockJob();
 
 describe('JobEditForm', () => {
     let onUpdateMock: Mock<(data: Partial<Job>) => void>;
+    let originalMatchMedia: typeof window.matchMedia;
 
     beforeEach(() => {
+        originalMatchMedia = window.matchMedia;
+        window.matchMedia = ((query: string) => ({ matches: false, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() })) as unknown as typeof window.matchMedia;
         const MockObserver = class {
             observe = vi.fn();
             unobserve = vi.fn();
@@ -27,6 +30,7 @@ describe('JobEditForm', () => {
     });
 
     afterEach(() => {
+        window.matchMedia = originalMatchMedia;
         cleanupFakeTimers();
     });
 
