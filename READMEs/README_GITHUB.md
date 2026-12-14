@@ -85,6 +85,7 @@ The `.github/workflows/dependabot-auto-merge.yml` workflow enables GitHub's nati
 
 - It runs when a Dependabot PR is opened, labeled, updated, reopened, or marked ready for review against `staging`.
 - It uses `pull_request_target` (not `pull_request`): workflows triggered by Dependabot get a read-only token and no repository secrets, so the previous `pull_request` version could never enable auto-merge. `pull_request_target` runs in the base repository context with a write-capable `github.token`; nothing from the PR is checked out, and the token is only used for the merge call.
+- Since 2 December 2026 GitHub blocks `pull_request_target` by default in public repositories, so the repository has an Actions policy (`Allow pull_request_target for Dependabot auto-merge`) that allows the event **only** for `.github/workflows/dependabot-auto-merge.yml`. Without it every run ends as `startup_failure` with zero jobs.
 - It only acts on **grouped** minor/patch PRs (branch names contain the group identifiers `minor-patch` or `github-actions`).
 - It enables auto-merge with **squash** merging.
 - GitHub only performs the merge once **all required checks pass** (green CI).
@@ -112,7 +113,11 @@ Before a Dependabot PR is merged, the agent **builds and runs** every affected c
 
 ### Prerequisites (one-time, repo admin)
 
-1. **Repo Settings → General → Pull Requests**: enable **"Allow auto-merge"**.
+1. **Repo Settings → General → Pull Requests**: enable **"Allow auto-merge"**. Also keep the Actions policy that allows `pull_request_target` for `dependabot-auto-merge.yml` (Settings → Actions → Policies):
+   ```bash
+   gh api -X POST repos/{owner}/{repo}/actions/policies -H "X-GitHub-Api-Version: 2026-03-10" --input policy.json
+   ```
+   with `{"name": "Allow pull_request_target for Dependabot auto-merge", "enforcement": "active", "conditions": {"workflow_path": {"include": [".github/workflows/dependabot-auto-merge.yml"], "exclude": []}}, "rules": [{"type": "restrict_action_events", "parameters": {"allowed_events": ["pull_request_target"]}}]}`.
 2. Create the `staging` branch from `master`.
 3. Add a **branch protection rule / Ruleset** on `master` that **requires the `CI` check**. Without a branch protection requirement the auto-merge action cannot enable auto-merge.
 4. No PAT secret is needed: `dependabot-auto-merge.yml` uses the built-in `github.token`. Merges performed by that token **do not trigger downstream `push` workflows** (GitHub's recursion guard); the persistent promotion PR is merged locally by the `dependabot-agent` session, so its push does trigger CI on `master`.
