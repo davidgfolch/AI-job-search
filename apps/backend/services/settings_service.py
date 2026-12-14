@@ -5,7 +5,7 @@ from commonlib.envFileUtil import getEnvFile
 from commonlib.environmentUtil import getEnv, getEnvAll, setEnv
 from commonlib.observability import get_logger
 from commonlib.ollama_config import OLLAMA_DOCKER_BASE_URL, OLLAMA_HOST_BASE_URL, OLLAMA_HOST_FROM_DOCKER_BASE_URL, get_configured_ollama_url
-from commonlib.ollama_probe import discovery_status as ollama_discovery_status
+from commonlib.ollama_discovery import discovery_status as ollama_discovery_status
 from repositories.scrapper_state_repository import ScrapperStateRepository
 
 logger = get_logger("backend.services.settings_service")

@@ -1,32 +1,10 @@
-import pytest
 from unittest.mock import MagicMock
+
 import pandas as pd
-from services.statistics_service import StatisticsService
-from repositories.statistics_repository import StatisticsRepository
-from repositories.filter_configurations_repository import FilterConfigurationsRepository
+
 from repositories.jobs_repository import JobsRepository
-
-
-@pytest.fixture
-def mock_repo():
-    return MagicMock(spec=StatisticsRepository)
-
-
-@pytest.fixture
-def mock_filter_repo():
-    return MagicMock(spec=FilterConfigurationsRepository)
-
-
-@pytest.fixture
-def mock_jobs_repo():
-    return MagicMock(spec=JobsRepository)
-
-
-@pytest.fixture
-def service(mock_repo, mock_filter_repo, mock_jobs_repo):
-    return StatisticsService(
-        repo=mock_repo, filter_repo=mock_filter_repo, jobs_repo=mock_jobs_repo
-    )
+from services.statistics_service import StatisticsService
+from services.test.statisticsSupport import prepare_jobs_repo
 
 
 def test_get_history_stats(service, mock_repo):
@@ -70,10 +48,7 @@ def test_get_sources_by_hour(service, mock_repo):
     mock_repo.get_sources_by_hour_df.assert_called_once()
 
 
-def test_get_filter_configuration_stats_removes_boolean_filters(
-    service, mock_filter_repo, mock_jobs_repo
-):
-    # Setup
+def test_get_filter_configuration_stats_removes_boolean_filters(service, mock_filter_repo, mock_jobs_repo):
     config = {
         "name": "Test Config",
         "statistics": True,
@@ -87,27 +62,16 @@ def test_get_filter_configuration_stats_removes_boolean_filters(
         },
     }
     mock_filter_repo.find_all.return_value = [config]
+    prepare_jobs_repo(mock_jobs_repo, count=10)
 
-    # Mock db context manager from jobs_repo
-    mock_db = MagicMock()
-    # Mock context manager return value
-    mock_jobs_repo.get_db.return_value.__enter__.return_value = mock_db
-    mock_jobs_repo._count_jobs.return_value = 10
-
-    # Mock build_where to return something
-    mock_jobs_repo.build_where.return_value = (["1=1"], [])
-
-    # Execute
     result = service.get_filter_configuration_stats()
 
-    # Assert
     assert len(result) == 1
     assert result[0]["count"] == 10
 
     # CRITICAL ASSERTION: Check that build_where was called with None for status, not_status and boolean_filters
     mock_jobs_repo.build_where.assert_called_once()
 
-    # Get kwargs
     call_kwargs = mock_jobs_repo.build_where.call_args[1]
 
     # Check that boolean/stat filters are explicitly None
@@ -138,16 +102,11 @@ def test_get_history_stats_with_dates(service, mock_repo):
     )
 
 
-def test_get_filter_configuration_stats_with_dates(
-    service, mock_filter_repo, mock_jobs_repo
-):
+def test_get_filter_configuration_stats_with_dates(service, mock_filter_repo, mock_jobs_repo):
     mock_filter_repo.find_all.return_value = [
         {"name": "Test", "statistics": True, "filters": {}}
     ]
-    mock_db = MagicMock()
-    mock_jobs_repo.get_db.return_value.__enter__.return_value = mock_db
-    mock_jobs_repo._count_jobs.return_value = 5
-    mock_jobs_repo.build_where.return_value = (["1=1"], [])
+    prepare_jobs_repo(mock_jobs_repo, count=5)
 
     service.get_filter_configuration_stats(
         start_date="2023-01-01", end_date="2023-12-31"
@@ -158,26 +117,19 @@ def test_get_filter_configuration_stats_with_dates(
     assert call_kwargs.get("end_date") == "2023-12-31"
 
 
-def test_get_filter_configuration_stats_skips_configs_with_statistics_off(
-    service, mock_filter_repo, mock_jobs_repo
-):
+def test_get_filter_configuration_stats_skips_configs_with_statistics_off(service, mock_filter_repo, mock_jobs_repo):
     mock_filter_repo.find_all.return_value = [
         {"name": "Shown", "statistics": True, "filters": {}},
         {"name": "Hidden", "statistics": False, "filters": {}},
     ]
-    mock_db = MagicMock()
-    mock_jobs_repo.get_db.return_value.__enter__.return_value = mock_db
-    mock_jobs_repo._count_jobs.return_value = 3
-    mock_jobs_repo.build_where.return_value = (["1=1"], [])
+    prepare_jobs_repo(mock_jobs_repo, count=3)
 
     result = service.get_filter_configuration_stats()
 
     assert result == [{"name": "Shown", "count": 3}]
 
 
-def test_get_filter_configuration_stats_builds_the_count_query_from_the_config_filters(
-    mock_filter_repo,
-):
+def test_get_filter_configuration_stats_builds_the_count_query_from_the_config_filters(mock_filter_repo):
     # The count must come from the configuration filters, so the real builder is used here.
     mock_filter_repo.find_all.return_value = [
         {
@@ -212,17 +164,12 @@ def test_get_filter_configuration_stats_builds_the_count_query_from_the_config_f
     assert params == ["%jvm%", "%jvm%", "30", "30", 4, 5, "2026-09-14", "2026-12-14"]
 
 
-def test_get_filter_configuration_stats_with_range_drops_config_days_old(
-    service, mock_filter_repo, mock_jobs_repo
-):
+def test_get_filter_configuration_stats_with_range_drops_config_days_old(service, mock_filter_repo, mock_jobs_repo):
     # A chart range replaces the config's own day window, so both filters do not intersect.
     mock_filter_repo.find_all.return_value = [
         {"name": "Test", "statistics": True, "filters": {"days_old": 1}}
     ]
-    mock_db = MagicMock()
-    mock_jobs_repo.get_db.return_value.__enter__.return_value = mock_db
-    mock_jobs_repo._count_jobs.return_value = 5
-    mock_jobs_repo.build_where.return_value = (["1=1"], [])
+    prepare_jobs_repo(mock_jobs_repo, count=5)
 
     service.get_filter_configuration_stats(
         start_date="2023-10-01", end_date="2023-12-31"
