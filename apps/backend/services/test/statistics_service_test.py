@@ -156,3 +156,79 @@ def test_get_filter_configuration_stats_with_dates(
     call_kwargs = mock_jobs_repo.build_where.call_args[1]
     assert call_kwargs.get("start_date") == "2023-01-01"
     assert call_kwargs.get("end_date") == "2023-12-31"
+
+
+def test_get_filter_configuration_stats_skips_configs_with_statistics_off(
+    service, mock_filter_repo, mock_jobs_repo
+):
+    mock_filter_repo.find_all.return_value = [
+        {"name": "Shown", "statistics": True, "filters": {}},
+        {"name": "Hidden", "statistics": False, "filters": {}},
+    ]
+    mock_db = MagicMock()
+    mock_jobs_repo.get_db.return_value.__enter__.return_value = mock_db
+    mock_jobs_repo._count_jobs.return_value = 3
+    mock_jobs_repo.build_where.return_value = (["1=1"], [])
+
+    result = service.get_filter_configuration_stats()
+
+    assert result == [{"name": "Shown", "count": 3}]
+
+
+def test_get_filter_configuration_stats_builds_the_count_query_from_the_config_filters(
+    mock_filter_repo,
+):
+    # The count must come from the configuration filters, so the real builder is used here.
+    mock_filter_repo.find_all.return_value = [
+        {
+            "name": "JVM Spring",
+            "statistics": True,
+            "filters": {
+                "search": "jvm",
+                "salary": "30",
+                "sql_filter": "title LIKE '%java%'",
+                "ids": [4, 5],
+            },
+        }
+    ]
+    jobs_repo = JobsRepository()
+    jobs_repo.get_db = MagicMock()
+    jobs_repo.get_db.return_value.__enter__.return_value = MagicMock()
+    jobs_repo._count_jobs = MagicMock(return_value=987)
+    service = StatisticsService(repo=MagicMock(), filter_repo=mock_filter_repo, jobs_repo=jobs_repo)
+
+    result = service.get_filter_configuration_stats(
+        start_date="2026-09-14", end_date="2026-12-14"
+    )
+
+    assert result == [{"name": "JVM Spring", "count": 987}]
+    where, params = jobs_repo._count_jobs.call_args[0][1:]
+    assert "title LIKE %s" in where
+    assert "(title LIKE '%java%')" in where
+    assert "salary RLIKE %s" in where
+    assert "id IN (%s, %s)" in where
+    assert "created >= %s" in where
+    assert "created < DATE_ADD(DATE(%s), INTERVAL 1 DAY)" in where
+    assert params == ["%jvm%", "%jvm%", "30", "30", 4, 5, "2026-09-14", "2026-12-14"]
+
+
+def test_get_filter_configuration_stats_with_range_drops_config_days_old(
+    service, mock_filter_repo, mock_jobs_repo
+):
+    # A chart range replaces the config's own day window, so both filters do not intersect.
+    mock_filter_repo.find_all.return_value = [
+        {"name": "Test", "statistics": True, "filters": {"days_old": 1}}
+    ]
+    mock_db = MagicMock()
+    mock_jobs_repo.get_db.return_value.__enter__.return_value = mock_db
+    mock_jobs_repo._count_jobs.return_value = 5
+    mock_jobs_repo.build_where.return_value = (["1=1"], [])
+
+    service.get_filter_configuration_stats(
+        start_date="2023-10-01", end_date="2023-12-31"
+    )
+
+    call_kwargs = mock_jobs_repo.build_where.call_args[1]
+    assert call_kwargs.get("days_old") is None
+    assert call_kwargs.get("start_date") == "2023-10-01"
+    assert call_kwargs.get("end_date") == "2023-12-31"

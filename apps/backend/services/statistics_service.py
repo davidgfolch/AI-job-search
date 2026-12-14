@@ -63,11 +63,15 @@ class StatisticsService:
                     continue
 
                 filters = config.get("filters", {})
+                # A selected chart range already defines the date window. Reusing the config's own
+                # day window would intersect it and hide jobs outside that window (e.g. a config saved
+                # with days_old=1 counted only today inside a 90-day chart).
+                days_old = None if (start_date or end_date) else filters.get("days_old")
                 where_clauses, params = self.jobs_repo.build_where(
                     search=filters.get("search"),
                     status=None,
                     not_status=None,
-                    days_old=filters.get("days_old"),
+                    days_old=days_old,
                     salary=filters.get("salary"),
                     sql_filter=filters.get("sql_filter"),
                     boolean_filters=None,
