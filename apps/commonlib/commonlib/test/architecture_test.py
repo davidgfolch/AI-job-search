@@ -1,6 +1,5 @@
 
 import pytest
-import warnings
 from commonlib.test.architecture.architecture_util import get_project_root
 from commonlib.test.architecture.architecture_metrics import getLongFiles
 from commonlib.test.architecture.architecture_layers import check_layer
@@ -27,8 +26,10 @@ def test_files_exceed_200_lines():
                 color = YELLOW
             return f"{color}{path}: {lines} lines{RESET}"
             
-        message = "\nFound files with more than 200 lines:\n" + "\n".join(format_line(f) for f in files)
-        warnings.warn(UserWarning(message), stacklevel=2)
+        message = f"\n{YELLOW}Found code files with more than 200 lines:{RESET}\n"
+        message += "\n".join(format_line(f) for f in files)
+        message += f"\n{YELLOW}Split each file so it stays under 200 lines.{RESET}"
+        pytest.fail(message)
 
 def test_env_keys_use_module_prefixes():
     violations = get_env_key_violations()
