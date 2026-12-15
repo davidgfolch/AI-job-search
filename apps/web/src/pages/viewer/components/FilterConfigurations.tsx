@@ -150,7 +150,6 @@ export default function FilterConfigurations({ currentFilters, onLoadConfig, onM
             <PinnedConfigurations
                 pinnedConfigs={pinnedConfigs}
                 onLoad={handleLoadConfiguration}
-                onUnpin={togglePin}
                 results={watcherResults}
                 selectedConfigName={savedConfigName}
             />
