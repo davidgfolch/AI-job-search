@@ -48,6 +48,31 @@ export async function setupDefaultJobsRoute(page: Page) {
     });
 }
 
+export async function setupDuplicatedJobsRoute(page: Page) {
+    const original = { ...MOCK_JOB_1, duplicated_id: 2 };
+    const duplicated = { ...MOCK_JOB_2, title: 'Frontend Engineer (duplicated)', duplicated_id: null };
+    await page.route(/.*\/api\/jobs.*/, async (route) => {
+        const url = route.request().url();
+        if (url.includes('/applied-by-company')) {
+            await route.fulfill({ json: [] });
+            return;
+        }
+        if (/\/api\/jobs\/\d+$/.test(url)) {
+            await route.fulfill({ json: url.endsWith('/2') ? duplicated : original });
+            return;
+        }
+        if (url.includes('/history')) {
+            await route.fulfill({ json: [] });
+            return;
+        }
+        if (/\/api\/jobs(\?|$)/.test(url)) {
+            await route.fulfill({ json: { items: [original, duplicated], total: 2, page: 1, size: 20 } });
+            return;
+        }
+        await route.fallback();
+    });
+}
+
 export async function setupPaginatedJobsRoute(page: Page) {
     const requestedPages: number[] = [];
     await page.route(/.*\/api\/jobs.*/, async (route) => {

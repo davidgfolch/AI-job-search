@@ -44,8 +44,8 @@ export default function JobDetailHeader({ job, duplicatedJobs = [], onOpenDuplic
                 </a>
             </h2>
             {onOpenDuplicated && duplicatedJobs.length > 1 && (
-                <div className="duplicated-picker" ref={pickerRef} onKeyDown={event => { if (event.key === 'Escape') setPickerOpen(false); }}>
-                    <button type="button" className="create-job-btn duplicated-btn duplicated-picker-toggle"
+                <div className="duplicated-picker" ref={pickerRef} onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); setPickerOpen(false); } }}>
+                    <button type="button" id="open-duplicated-btn" className="create-job-btn duplicated-btn duplicated-picker-toggle"
                         aria-haspopup="listbox" aria-expanded={pickerOpen} title="Open a duplicated job"
                         onClick={() => setPickerOpen(!pickerOpen)}>
                         Open Duplicated ({duplicatedJobs.length})
@@ -66,7 +66,7 @@ export default function JobDetailHeader({ job, duplicatedJobs = [], onOpenDuplic
                 </div>
             )}
             {onOpenDuplicated && duplicatedJobs.length <= 1 && duplicatedIds.length === 1 && (
-                <button className="create-job-btn duplicated-btn"
+                <button id="open-duplicated-btn" className="create-job-btn duplicated-btn"
                     title={`Open duplicated job (${duplicatedIds[0]})`}
                     onClick={() => onOpenDuplicated(duplicatedJobs.length === 1 ? duplicatedJobs[0].id : duplicatedIds[0])}>
                     Open Duplicated

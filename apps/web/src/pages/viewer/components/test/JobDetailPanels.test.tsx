@@ -63,6 +63,33 @@ describe('JobDetailPanels', () => {
         expect(props.onCloseDuplicated).toHaveBeenCalled();
     });
 
+    it('closes the comparison with Escape', async () => {
+        renderWithProviders(<JobDetailPanels {...props}
+            selectedJob={createMockJob({ id: 1, duplicated_id: 2 })}
+            duplicatedJob={createMockJob({ id: 2, title: 'Old duplicated', duplicated_id: null })} />);
+
+        await waitFor(() => expect(screen.getByText('Old duplicated')).toBeInTheDocument());
+        fireEvent.keyDown(window, { key: 'Escape' });
+        expect(props.onCloseDuplicated).toHaveBeenCalled();
+    });
+
+    it('does not close the comparison with Escape while a modal is open or a field has focus', async () => {
+        renderWithProviders(<JobDetailPanels {...props}
+            selectedJob={createMockJob({ id: 1, duplicated_id: 2 })}
+            duplicatedJob={createMockJob({ id: 2, title: 'Old duplicated', duplicated_id: null })} />);
+
+        await waitFor(() => expect(screen.getByText('Old duplicated')).toBeInTheDocument());
+        const input = document.createElement('input');
+        document.body.appendChild(input);
+        fireEvent.keyDown(input, { key: 'Escape' });
+        input.remove();
+        const modal = document.createElement('div');
+        modal.className = 'modal-overlay';
+        document.body.appendChild(modal);
+        try { fireEvent.keyDown(window, { key: 'Escape' }); } finally { modal.remove(); }
+        expect(props.onCloseDuplicated).not.toHaveBeenCalled();
+    });
+
     it('hides the button when the duplicated job has no duplicate', async () => {
         const selectedJob = createMockJob({ id: 1, duplicated_id: 2 });
         const duplicatedJob = createMockJob({ id: 2, title: 'Old duplicated', duplicated_id: null });
