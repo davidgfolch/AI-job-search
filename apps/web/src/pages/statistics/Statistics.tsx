@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import ChartCard from './components/ChartCard';
 import StatisticsControls from './components/StatisticsControls';
 import {
-    renderWeekdayChart, renderDateChart, renderHourChart, renderFilterConfigChart, renderHistoryChart
+    renderWeekdayChart, renderDateChart, renderHourChart, renderFilterConfigChart, renderHistoryChart, renderSkillDemandChart
 } from './utils/statisticsChartRenderers';
 import './Statistics.css';
 import { useStatistics } from './useStatistics';
@@ -39,6 +39,7 @@ const Statistics = () => {
         timeRange, setTimeRange, includeOldJobs, setIncludeOldJobs, site, setSite,
         historyData, sourcesDateWide, sourcesDateKeys, sourcesHourWide, sourcesHourKeys,
         sourcesWeekdayWide, sourcesWeekdayKeys, filterConfigData, keywordStats,
+        skillDemand, skillCategories, skillMode, setSkillMode, skillCategory, setSkillCategory, skillLimit, setSkillLimit,
     } = useStatistics();
 
     React.useEffect(() => {
@@ -118,6 +119,40 @@ const Statistics = () => {
                         onExpandChange={handleExpandChange} onFilterChange={handleFilterChange} expandedChart={expandedChart}
                     >
                         {(data: ChartDataset | null) => renderHistoryChart(data || historyData || [])}
+                    </ChartCard>
+                    <ChartCard
+                        title="Demanding skills"
+                        chartType="skillDemand"
+                        parentTimeRange={timeRange}
+                        parentIncludeOldJobs={includeOldJobs}
+                        expandedChart={expandedChart}
+                        onExpandChange={handleExpandChange}
+                        onFilterChange={handleFilterChange}
+                        skillMode={skillMode}
+                        skillCategory={skillCategory}
+                        skillLimit={skillLimit}>
+                        {(data) => (
+                            <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+                                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: 8, alignItems: 'center' }}>
+                                    <label>Type
+                                        <select aria-label="Skill type" value={skillMode} onChange={(e) => setSkillMode(e.target.value as 'required' | 'optional' | 'all')} style={{ marginLeft: 6 }}>
+                                            <option value="required">Required</option>
+                                            <option value="optional">Optional</option>
+                                            <option value="all">All</option>
+                                        </select>
+                                    </label>
+                                    <label>Category
+                                        <select aria-label="Skill category" value={skillCategory} onChange={(e) => setSkillCategory(e.target.value)} style={{ marginLeft: 6 }}>
+                                            {skillCategories.map((c) => <option key={c} value={c}>{c}</option>)}
+                                        </select>
+                                    </label>
+                                    <label>Top
+                                        <input aria-label="Top N skills" type="number" min={1} max={200} value={skillLimit} onChange={(e) => setSkillLimit(Math.max(1, Math.min(200, Number(e.target.value) || 50)))} style={{ marginLeft: 6, width: 72 }} />
+                                    </label>
+                                </div>
+                                <div style={{ flex: 1, minHeight: 0 }}>{renderSkillDemandChart((data as typeof skillDemand) || skillDemand || [])}</div>
+                            </div>
+                        )}
                     </ChartCard>
                 </div>
             </main>

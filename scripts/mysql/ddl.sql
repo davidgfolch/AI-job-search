@@ -144,6 +144,8 @@ CREATE TABLE if not exists `job_snapshots` (
   `interview_tech` tinyint(1) DEFAULT '0',
   `interview_technical_test` tinyint(1) DEFAULT '0',
   `web_page` varchar(100) DEFAULT NULL,
+  `required_technologies` varchar(1000) DEFAULT NULL,
+  `optional_technologies` varchar(1000) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_snapshot_reason` (`snapshot_reason`),
   KEY `idx_snapshot_at` (`snapshot_at`),
@@ -218,5 +220,12 @@ ALTER TABLE jobs ADD INDEX idx_jobs_pending_created (ai_enriched, created);
 -- second so the per-source COUNT(*) reads the index instead of the rows.
 --
 ALTER TABLE job_snapshots ADD INDEX idx_snapshots_original_created_at (original_created_at, platform);
+
+--
+-- Migration: persist job skills on snapshots for skill-demand statistics.
+-- Snapshots created before this migration keep NULL (no backfill possible).
+--
+ALTER TABLE job_snapshots ADD COLUMN required_technologies VARCHAR(1000) DEFAULT NULL;
+ALTER TABLE job_snapshots ADD COLUMN optional_technologies VARCHAR(1000) DEFAULT NULL;
 
 

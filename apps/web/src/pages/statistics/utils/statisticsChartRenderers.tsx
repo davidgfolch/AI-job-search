@@ -76,6 +76,18 @@ export const renderFilterConfigChart = (data: ChartDataset) => (
     </ResponsiveContainer>
 );
 
+export const renderSkillDemandChart = (data: ChartDataset) => (
+    <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={data || []}>
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis dataKey="name" angle={-45} textAnchor="end" height={120} interval={0} />
+            <YAxis allowDecimals={false} />
+            <RechartsTooltip content={<CustomTooltip />} />
+            <Bar dataKey="count" fill="#82ca9d" name="Jobs" />
+        </BarChart>
+    </ResponsiveContainer>
+);
+
 export const renderHistoryChart = (data: ChartDataset) => (
     <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data}>

@@ -1,32 +1,36 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
-    getHistoryStats, getSourcesByDate, getSourcesByHour, getSourcesByWeekday, getFilterConfigStats, getKeywordStats
+    getHistoryStats, getSourcesByDate, getSourcesByHour, getSourcesByWeekday, getFilterConfigStats, getKeywordStats, getSkillDemandStats
 } from '../api/StatisticsApi';
-import type { HistoryStat, SourceDateStat, SourceHourStat, SourceWeekdayStat, FilterConfigStat, KeywordStat } from '../api/StatisticsApi';
+import type { HistoryStat, SourceDateStat, SourceHourStat, SourceWeekdayStat, FilterConfigStat, KeywordStat, SkillDemandStat } from '../api/StatisticsApi';
 import { processChartData, getDateRange, type ChartDataset } from '../utils/chartUtils';
 import StatisticsFilters from './StatisticsFilters';
 import { ALL_SITES, KEYWORD_SITES, SCRAPER_SITES } from '../sites';
 
-type ChartData = HistoryStat[] | SourceDateStat[] | SourceHourStat[] | SourceWeekdayStat[] | FilterConfigStat[] | KeywordStat[];
+type ChartData = HistoryStat[] | SourceDateStat[] | SourceHourStat[] | SourceWeekdayStat[] | FilterConfigStat[] | KeywordStat[] | SkillDemandStat[];
 
 interface ChartCardProps {
     title: string;
     children: React.ReactNode | ((data: ChartDataset | null) => React.ReactNode);
-    chartType: 'weekday' | 'date' | 'hour' | 'filterConfig' | 'history' | 'keyword';
+    chartType: 'weekday' | 'date' | 'hour' | 'filterConfig' | 'history' | 'keyword' | 'skillDemand';
     parentTimeRange: string;
     parentIncludeOldJobs: boolean;
     site?: string;
     onExpandChange: (chartTitle: string | null) => void;
     onFilterChange: (timeRange: string, includeOldJobs: boolean) => void;
     expandedChart: string | null;
+    skillMode?: string;
+    skillCategory?: string;
+    skillLimit?: number;
 }
 
 const allowed = new Set(SCRAPER_SITES);
 const keywordAllowed = new Set(KEYWORD_SITES);
 
 const ChartCard: React.FC<ChartCardProps> = ({
-    title, children, chartType, parentTimeRange, parentIncludeOldJobs, site = ALL_SITES, onExpandChange, onFilterChange, expandedChart
+    title, children, chartType, parentTimeRange, parentIncludeOldJobs, site = ALL_SITES, onExpandChange, onFilterChange, expandedChart,
+    skillMode = 'required', skillCategory = 'All', skillLimit = 50
 }) => {
     const [localTimeRange, setLocalTimeRange] = useState(parentTimeRange);
     const [localIncludeOldJobs, setLocalIncludeOldJobs] = useState(parentIncludeOldJobs);
@@ -51,17 +55,22 @@ const ChartCard: React.FC<ChartCardProps> = ({
             case 'weekday': return getSourcesByWeekday(startDate, endDate, localIncludeOldJobs);
             case 'filterConfig': return getFilterConfigStats(startDate, endDate);
             case 'keyword': return getKeywordStats(startDate, endDate);
+            case 'skillDemand': return getSkillDemandStats(startDate, endDate, localIncludeOldJobs, skillMode, skillCategory, skillLimit).then(r => r.items);
         }
-    }, [chartType, startDate, endDate, localIncludeOldJobs]);
+    }, [chartType, startDate, endDate, localIncludeOldJobs, skillMode, skillCategory, skillLimit]);
 
     const usesSite = chartType === 'date' || chartType === 'hour' || chartType === 'weekday' || chartType === 'keyword';
     const { data: rawData, isFetching } = useQuery<ChartData>({
         // The filter-configs and keyword endpoints do not take includeOldJobs, so it is not part of the cache key.
-        queryKey: chartType === 'filterConfig' || chartType === 'history'
-            ? (chartType === 'history' ? ['statistics', chartType, startDate, endDate, localIncludeOldJobs] : ['statistics', chartType, startDate, endDate])
-            : ['statistics', chartType, startDate, endDate, localIncludeOldJobs, site],
+        queryKey: chartType === 'filterConfig'
+            ? ['statistics', chartType, startDate, endDate]
+            : chartType === 'keyword'
+                ? ['statistics', chartType, startDate, endDate, localIncludeOldJobs, site]
+                : chartType === 'skillDemand'
+                    ? ['statistics', chartType, startDate, endDate, localIncludeOldJobs, skillMode, skillCategory, skillLimit]
+                    : (chartType === 'history' ? ['statistics', chartType, startDate, endDate, localIncludeOldJobs] : ['statistics', chartType, startDate, endDate, localIncludeOldJobs, site]),
         queryFn: fetchData,
-        enabled: isThisChartExpanded && (hasLocalFiltersChanged || usesSite)
+        enabled: isThisChartExpanded && (hasLocalFiltersChanged || usesSite || chartType === 'skillDemand')
     });
 
     useEffect(() => {
