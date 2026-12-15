@@ -1,4 +1,3 @@
-
 import pytest
 
 from commonlib.company_normalizer import UNSPECIFIED_COMPANY
@@ -44,7 +43,6 @@ def test_iter_pending_enrichment_batches_uses_default_batch_size():
     assert params == (10,)
 
 
-
 def test_iter_pending_enrichment_batches_priority_excludes_ai_enriched_filter():
     mock_mysql, repo = mockRepo()
     mock_mysql.configs_result = [(1, "Backend", '{"ai_enriched": true, "applied": true}')]
@@ -73,7 +71,7 @@ def test_get_enrichment_error_id_retry():
     mock_mysql, repo = mockRepo()
     mock_mysql.fetch_all_result = [(10,)]
     assert repo.get_enrichment_error_id_retry() == 10
-    
+
     mock_mysql.fetch_all_result = []
     assert repo.get_enrichment_error_id_retry() is None
 
@@ -105,7 +103,7 @@ def test_update_enrichment_error():
     repo.update_enrichment_error(1, "Error message", is_enrichment=True)
     assert "ai_enrich_error" in mock_mysql.last_query
     assert mock_mysql.last_params["ai_enriched"] is False
-    
+
     repo.update_enrichment_error(1, "Error", is_enrichment=False)
     assert "cv_match_percentage" in mock_mysql.last_query
 

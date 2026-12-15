@@ -11,7 +11,7 @@ from commonlib.sql.mysqlUtil import MysqlUtil
 from commonlib.sql.connection_manager import wait_for_db
 from commonlib.services.metrics_collector import MetricsCollector
 from commonlib.ollama_client import resolve_ollama_url
-from commonlib.ollama_probe import maybe_persist_discovered_url
+from commonlib.ollama_discovery import maybe_persist_discovered_url
 from .config import get_enabled, get_backend, get_ollama_base_url, get_max_ollama_failures
 from .repositories.skill_repository import SkillRepository
 from .services.enrichment_service import enrich_skills

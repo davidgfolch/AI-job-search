@@ -11,6 +11,13 @@ test.use({
     bypassCSP: true,
 });
 
+/** Wide screens already open the form as "Edit All"; only click when it is collapsed. */
+const showAllFields = async (page: import('@playwright/test').Page) => {
+    const toggle = page.locator('.toggle-edit-btn button');
+    await toggle.waitFor({ state: 'visible', timeout: 10000 });
+    if ((await toggle.textContent())?.includes('Edit All')) await toggle.click();
+};
+
 test.describe('Job Detail Comment Editing', () => {
     test.beforeEach(async ({ page }) => {
         setupPageLogging(page);
@@ -36,10 +43,7 @@ test.describe('Job Detail Comment Editing', () => {
         await page.locator('#tab-button-edit').click();
         await expect(page.locator('.job-edit-form:has(.toggle-edit-btn)')).toBeVisible({ timeout: 10000 });
 
-        // Click "Edit All" button to show the comments field
-        const editAllButton = page.locator('.toggle-edit-btn button');
-        await editAllButton.waitFor({ state: 'visible', timeout: 10000 });
-        await editAllButton.click();
+        await showAllFields(page);
 
         // Find the comments textarea
         const commentsTextarea = page.locator('#job-1-comments');
@@ -76,10 +80,7 @@ test.describe('Job Detail Comment Editing', () => {
         await page.locator('#tab-button-edit').click();
         await expect(page.locator('.job-edit-form:has(.toggle-edit-btn)')).toBeVisible({ timeout: 10000 });
 
-        // Click "Edit All" button to show the comments field
-        const editAllButton = page.locator('.toggle-edit-btn button');
-        await editAllButton.waitFor({ state: 'visible', timeout: 10000 });
-        await editAllButton.click();
+        await showAllFields(page);
 
         // Find the comments textarea
         const commentsTextarea = page.locator('#job-1-comments');
@@ -118,10 +119,7 @@ test.describe('Job Detail Comment Editing', () => {
         await page.locator('#tab-button-edit').click();
         await expect(page.locator('.job-edit-form:has(.toggle-edit-btn)')).toBeVisible({ timeout: 10000 });
 
-        // Click "Edit All" button to show the comments field
-        const editAllButton = page.locator('.toggle-edit-btn button');
-        await editAllButton.waitFor({ state: 'visible', timeout: 10000 });
-        await editAllButton.click();
+        await showAllFields(page);
 
         // Find the comments textarea
         const commentsTextarea = page.locator('#job-1-comments');
@@ -157,10 +155,7 @@ test.describe('Job Detail Comment Editing', () => {
         await page.locator('#tab-button-edit').click();
         await expect(page.locator('.job-edit-form:has(.toggle-edit-btn)')).toBeVisible({ timeout: 10000 });
 
-        // Click "Edit All" button to show the comments field
-        const editAllButton = page.locator('.toggle-edit-btn button');
-        await editAllButton.waitFor({ state: 'visible', timeout: 10000 });
-        await editAllButton.click();
+        await showAllFields(page);
 
         // Find the comments textarea
         const commentsTextarea = page.locator('#job-1-comments');
