@@ -130,6 +130,15 @@ describe('jobsApi', () => {
         });
     });
 
+    describe('updateSalaryHistoryEntry', () => {
+        it('updates the salary of a salary history record', async () => {
+            mockAxios.patch.mockResolvedValue({ data: { updated: 1 } });
+            const result = await jobsApi.updateSalaryHistoryEntry('abc123', '55k');
+            expect(mockAxios.patch).toHaveBeenCalledWith('/jobs/history/abc123', { salary: '55k' });
+            expect(result).toEqual({ updated: 1 });
+        });
+    });
+
     describe('deleteSalaryHistoryEntry', () => {
         it('deletes a salary history record by id', async () => {
             mockAxios.delete.mockResolvedValue({ data: { deleted: 1 } });

@@ -37,7 +37,7 @@ test.describe('Viewer E2E', () => {
         await page.locator('#job-row-1').click();
         await expect(page.locator('#job-detail-title')).toBeVisible();
         await expect(page.locator('#job-detail-title')).toContainText('Frontend Engineer');
-        await expect(page.getByText('Job Description')).toBeVisible();
+        await expect(page.getByRole('paragraph').filter({ hasText: 'Job Description' })).toBeVisible();
     });
 
     test('should filter jobs', async ({ page }) => {
