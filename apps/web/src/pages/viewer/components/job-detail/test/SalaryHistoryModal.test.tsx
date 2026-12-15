@@ -5,7 +5,7 @@ import { jobsApi, type Job, type SalaryHistoryEntry } from '../../../api/ViewerA
 import { renderWithProviders } from '../../../test/test-utils';
 
 vi.mock('../../../api/ViewerApi', () => ({
-    jobsApi: { deleteSalaryHistoryEntry: vi.fn() },
+    jobsApi: { deleteSalaryHistoryEntry: vi.fn(), updateSalaryHistoryEntry: vi.fn(), updateJob: vi.fn() },
 }));
 
 const job = { id: 7, company: 'Acme' } as unknown as Job;
@@ -85,6 +85,71 @@ describe('SalaryHistoryModal', () => {
         fireEvent.click(screen.getByText('Confirm'));
 
         expect(await screen.findByText('Error deleting salary history entry: boom')).toBeInTheDocument();
+    });
+
+    it('shows an input when the salary is clicked', () => {
+        renderWithProviders(
+            <SalaryHistoryModal job={job} isOpen onClose={vi.fn()} records={[entry()]} />,
+        );
+
+        expect(screen.queryByLabelText('Salary value')).not.toBeInTheDocument();
+        fireEvent.click(screen.getByTitle('Edit salary history entry'));
+
+        expect(screen.getByLabelText('Salary value')).toHaveValue('50k');
+    });
+
+    it('saves the new salary on Enter', async () => {
+        vi.mocked(jobsApi.updateSalaryHistoryEntry).mockResolvedValue({ updated: 1 });
+        vi.mocked(jobsApi.updateJob).mockResolvedValue(job);
+        renderWithProviders(
+            <SalaryHistoryModal job={job} isOpen onClose={vi.fn()} records={[entry()]} />,
+        );
+
+        fireEvent.click(screen.getByTitle('Edit salary history entry'));
+        fireEvent.change(screen.getByLabelText('Salary value'), { target: { value: '55k' } });
+        fireEvent.keyDown(screen.getByLabelText('Salary value'), { key: 'Enter' });
+
+        await waitFor(() => expect(jobsApi.updateSalaryHistoryEntry).toHaveBeenCalledWith('a1', '55k'));
+        expect(jobsApi.updateJob).toHaveBeenCalledWith(7, { salary: '55k' });
+    });
+
+    it('does not touch the job salary for a record of another job', async () => {
+        vi.mocked(jobsApi.updateSalaryHistoryEntry).mockResolvedValue({ updated: 1 });
+        renderWithProviders(
+            <SalaryHistoryModal job={job} isOpen onClose={vi.fn()} records={[entry({ job_id: 99 })]} />,
+        );
+
+        fireEvent.click(screen.getByTitle('Edit salary history entry'));
+        fireEvent.change(screen.getByLabelText('Salary value'), { target: { value: '55k' } });
+        fireEvent.keyDown(screen.getByLabelText('Salary value'), { key: 'Enter' });
+
+        await waitFor(() => expect(jobsApi.updateSalaryHistoryEntry).toHaveBeenCalledWith('a1', '55k'));
+        expect(jobsApi.updateJob).not.toHaveBeenCalled();
+    });
+
+    it('does not save on Enter when the salary did not change', () => {
+        renderWithProviders(
+            <SalaryHistoryModal job={job} isOpen onClose={vi.fn()} records={[entry()]} />,
+        );
+
+        fireEvent.click(screen.getByTitle('Edit salary history entry'));
+        fireEvent.keyDown(screen.getByLabelText('Salary value'), { key: 'Enter' });
+
+        expect(jobsApi.updateSalaryHistoryEntry).not.toHaveBeenCalled();
+        expect(screen.getByTitle('Edit salary history entry')).toBeInTheDocument();
+    });
+
+    it('closes the input without saving on Escape', () => {
+        renderWithProviders(
+            <SalaryHistoryModal job={job} isOpen onClose={vi.fn()} records={[entry()]} />,
+        );
+
+        fireEvent.click(screen.getByTitle('Edit salary history entry'));
+        fireEvent.change(screen.getByLabelText('Salary value'), { target: { value: '55k' } });
+        fireEvent.keyDown(screen.getByLabelText('Salary value'), { key: 'Escape' });
+
+        expect(jobsApi.updateSalaryHistoryEntry).not.toHaveBeenCalled();
+        expect(screen.queryByLabelText('Salary value')).not.toBeInTheDocument();
     });
 
     it('shows the empty state when there is no history', () => {

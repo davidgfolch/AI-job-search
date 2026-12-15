@@ -79,6 +79,24 @@ test.describe('Viewer Keyboard Shortcuts E2E', () => {
         expect(activeClass).toContain('job-table-container');
     });
 
+    test('should open the edit view with Alt+e', async ({ page }) => {
+        await page.goto(BASE_URL);
+        await page.locator('#job-row-1').click();
+        await page.keyboard.press('Alt+e');
+        await expect(page.locator('#tab-button-edit')).toHaveClass(/active/);
+        await expect(page.locator('.job-edit-form:has(.toggle-edit-btn)')).toBeVisible();
+    });
+
+    test('should return to the list view and focus it with Alt+l from another view', async ({ page }) => {
+        await page.goto(BASE_URL);
+        await page.locator('#job-row-1').click();
+        await page.keyboard.press('Alt+e');
+        await expect(page.locator('#tab-button-edit')).toHaveClass(/active/);
+        await page.keyboard.press('Alt+l');
+        await expect(page.locator('#tab-button-list')).toHaveClass(/active/);
+        await expect.poll(() => page.evaluate(() => document.activeElement?.className || '')).toContain('job-table-container');
+    });
+
     test('should focus the job detail with Alt+j', async ({ page }) => {
         await page.goto(BASE_URL);
         await page.locator('#job-row-1').click();
@@ -121,7 +139,8 @@ test.describe('Viewer Shortcut Hints E2E', () => {
         await expect(toolbarBadges.filter({ hasText: 'Alt+I' })).toBeVisible();
         await expect(toolbarBadges.filter({ hasText: 'Alt+A' })).toBeVisible();
         await expect(toolbarBadges.filter({ hasText: 'Alt+N' })).toBeVisible();
-        await expect(page.locator('.shortcut-badge').filter({ hasText: 'Alt+L' })).toBeVisible();
+        await expect(page.locator('.shortcut-badge').filter({ hasText: 'Alt+L' }).first()).toBeVisible();
+        await expect(page.locator('#tab-button-edit .shortcut-badge')).toHaveText('Alt+E');
         await page.keyboard.up('Alt');
         await expect(page.locator('.shortcut-badge')).toHaveCount(0);
     });

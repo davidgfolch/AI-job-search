@@ -1,22 +1,14 @@
-import { useEffect, useState, useRef, useCallback, type ReactNode } from 'react';
-import EditorImport from 'react-simple-code-editor';
-import Prism from 'prismjs';
-import 'prismjs/components/prism-json';
-import 'prismjs/themes/prism-tomorrow.css';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import PageHeader from '../common/components/PageHeader';
 import { settingsApi, type MysqlDiscovery, type OllamaDiscoveryModule } from './api/SettingsApi';
-import { groupSettingsByKey, getSubgroupTitle } from './utils/SettingsUtils';
+import { groupSettingsByKey } from './utils/SettingsUtils';
 import MessageContainer from '../common/components/core/MessageContainer';
-import { FormField } from '../common/components/core/FormField';
 import { useEnvSettings } from '../common/hooks/useEnvSettings';
 import { SETTINGS_MANAGED_KEYS } from './llmProviders.ts';
 import LlmProviders from './LlmProviders.tsx';
+import DiscoverySection from './components/DiscoverySection';
+import { renderGroup, renderScrapperEditor } from './components/EnvGroups';
 import './Settings.css';
-
-type SetStateAction<T> = React.Dispatch<React.SetStateAction<T>>;
-type CodeEditorProps = { value: string; onValueChange: (code: string) => void; highlight: (code: string) => ReactNode; padding: number; className: string };
-
-const Editor = ((EditorImport as unknown as { default?: unknown }).default ?? EditorImport) as React.ComponentType<CodeEditorProps>;
 
 export default function Settings() {
     const { data: envSettingsData, isError: isEnvError, updateSettings } = useEnvSettings();
@@ -124,87 +116,5 @@ export default function Settings() {
                 </div>
             </main>
         </>
-    );
-}
-
-function renderGroup(groupName: string, groupedSettings: Record<string, string[]>, envSettings: Record<string, string>, setEnvSettings: SetStateAction<Record<string, string>>) {
-    if (!groupedSettings[groupName]) return null;
-    const keys = groupedSettings[groupName];
-    const subGroups = keys.reduce((acc, key) => { const sub = getSubgroupTitle(key); (acc[sub] ??= []).push(key); return acc; }, {} as Record<string, string[]>);
-    return (
-        <div key={groupName} className="env-group">
-            <div className="env-group-header"><h3>{groupName}</h3></div>
-            <div className="env-items-scrollable">
-                {Object.entries(subGroups).sort(([a], [b]) => sortSubGroups(a, b, groupName)).map(([subTitle, subKeys]) => subKeys.length === 1 ? renderInlineItem(subKeys[0], envSettings, setEnvSettings) : renderSubgroup(subTitle, subKeys, envSettings, setEnvSettings))}
-            </div>
-        </div>
-    );
-}
-
-function sortSubGroups(a: string, b: string, groupName: string) {
-    if (groupName !== 'Scrapper') return a.localeCompare(b);
-    const top = ['SCRAPPER_JOBS', 'SCRAPPER_RUN', 'SCRAPPER_USE'];
-    const aIdx = top.findIndex(t => a.startsWith(t)), bIdx = top.findIndex(t => b.startsWith(t));
-    if (aIdx !== -1 && bIdx !== -1 && aIdx !== bIdx) return aIdx - bIdx;
-    if (aIdx !== -1 && bIdx === -1) return -1;
-    if (bIdx !== -1 && aIdx === -1) return 1;
-    return a.localeCompare(b);
-}
-
-function renderInlineItem(key: string, envSettings: Record<string, string>, setEnvSettings: SetStateAction<Record<string, string>>) {
-    const isPassword = key.includes('PWD') || key.includes('PASSWORD') || key.includes('EMAIL') || key.includes('API_KEY') || key.endsWith('_TOKEN');
-    return (<FormField key={key} id={`env-${key}`} label={<span className="env-key-label">{key}</span>} className="env-item inline-item"><input id={`env-${key}`} name={key} className="env-input compact-input" type={isPassword ? "password" : "text"} value={envSettings[key] || ''} onChange={(e) => setEnvSettings({ ...envSettings, [key]: e.target.value })} /></FormField>);
-}
-
-function renderSubgroup(subTitle: string, subKeys: string[], envSettings: Record<string, string>, setEnvSettings: SetStateAction<Record<string, string>>) {
-    return (<div key={subTitle} className="env-subgroup">
-        <h4 className="env-subgroup-title">{subTitle}</h4>
-        <div className="env-items">{subKeys.map(key => renderInlineItem(key, envSettings, setEnvSettings))}
-        </div>
-    </div>);
-}
-
-function renderScrapperEditor(scrapperState: string, setScrapperState: SetStateAction<string>, handleRefresh: () => void, handleSave: () => void) {
-    return (
-    <div className="env-subgroup"><h4 className="env-subgroup-title">Scrapper State</h4>
-        <div className="scrapper-editor-wrapper">
-            <Editor value={scrapperState} onValueChange={code => setScrapperState(code)}
-                highlight={code => Prism.highlight(code, Prism.languages.json, 'json')} padding={12} className="scrapper-editor" />
-        </div>
-        <div className="scrapper-actions">
-            <button className="scrapper-refresh-btn" onClick={handleRefresh}>↻ Refresh</button>
-            <button className="scrapper-save-btn" onClick={handleSave}>Save</button>
-        </div>
-    </div>);
-}
-
-function DiscoverySection({ ollama, mysql, onSelect }: { ollama: OllamaDiscoveryModule[]; mysql: MysqlDiscovery | null; onSelect: (key: string, value: string) => Promise<void> }) {
-    return (
-        <div className="settings-section discovery-section">
-            <h2>Service discovery</h2>
-            <p className="llm-providers-hint">Selections are saved as-is; the resolved endpoint is shown for reference and is never written back over your choice.</p>
-            <div className="llm-providers-flex">
-                {ollama.map(m => (
-                    <div key={m.envKey} className="llm-provider-group">
-                        <FormField id={`discovery-${m.envKey}`} label={<span className="env-key-label">{m.label} ({m.envKey})</span>} className="env-item inline-item">
-                            <select id={`discovery-${m.envKey}`} className="env-input compact-input" value={m.configured || 'auto'} onChange={e => void onSelect(m.envKey, e.target.value)}>
-                                {m.options.map(o => <option key={o} value={o}>{o}</option>)}
-                            </select>
-                        </FormField>
-                        <small className="llm-fallback-note">resolved: {m.resolvedUrl || 'none'}{m.serverIp ? ` (${m.serverIp}${m.isLan ? ', LAN' : ''})` : ''} · {m.reachable ? 'reachable' : 'unreachable'}</small>
-                    </div>
-                ))}
-                {mysql && (
-                    <div className="llm-provider-group">
-                        <FormField id="discovery-mysql" label={<span className="env-key-label">MySQL ({mysql.envKey})</span>} className="env-item inline-item">
-                            <select id="discovery-mysql" className="env-input compact-input" value={mysql.configured || 'auto'} onChange={e => void onSelect(mysql.envKey, e.target.value)}>
-                                {mysql.options.map(o => <option key={o} value={o}>{o}</option>)}
-                            </select>
-                        </FormField>
-                        <small className="llm-fallback-note">resolved: {mysql.resolvedHost || 'none'} · {mysql.reachable ? 'reachable' : 'unreachable'}{mysql.persisted ? ' · persisted' : ''}</small>
-                    </div>
-                )}
-            </div>
-        </div>
     );
 }

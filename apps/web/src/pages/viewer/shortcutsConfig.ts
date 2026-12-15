@@ -1,4 +1,4 @@
-export type ShortcutAction = 'ignore' | 'apply' | 'next' | 'previous' | 'openUrl' | 'listFocus' | 'detailFocus';
+export type ShortcutAction = 'ignore' | 'apply' | 'next' | 'previous' | 'openUrl' | 'edit' | 'listFocus' | 'detailFocus';
 
 export interface ShortcutActionInfo {
     action: ShortcutAction;
@@ -19,7 +19,8 @@ export const SHORTCUT_ACTIONS: ShortcutActionInfo[] = [
     { action: 'next', label: 'Next job', description: 'Select the next job in the list' },
     { action: 'previous', label: 'Previous job', description: 'Select the previous job in the list' },
     { action: 'openUrl', label: 'Open job URL', description: 'Open the selected job link in a new tab' },
-    { action: 'listFocus', label: 'List scroll focus', description: 'Focus the jobs list to scroll with arrow keys' },
+    { action: 'edit', label: 'Edit job', description: 'Open the edit view for the selected job' },
+    { action: 'listFocus', label: 'List scroll focus', description: 'Show the list view and focus it to scroll with arrow keys' },
     { action: 'detailFocus', label: 'Job detail scroll focus', description: 'Focus the job detail to scroll with arrow keys' },
 ];
 
@@ -29,6 +30,7 @@ export const DEFAULT_SHORTCUTS: Record<ShortcutAction, string> = {
     next: 'alt+n',
     previous: 'alt+p',
     openUrl: 'alt+o',
+    edit: 'alt+e',
     listFocus: 'alt+l',
     detailFocus: 'alt+j',
 };
@@ -39,6 +41,7 @@ export const SHORTCUT_ENV_KEYS: Record<ShortcutAction, string> = {
     next: 'WEB_UI_SHORTCUTS_NEXT',
     previous: 'WEB_UI_SHORTCUTS_PREVIOUS',
     openUrl: 'WEB_UI_SHORTCUTS_OPEN_URL',
+    edit: 'WEB_UI_SHORTCUTS_EDIT',
     listFocus: 'WEB_UI_SHORTCUTS_LIST_FOCUS',
     detailFocus: 'WEB_UI_SHORTCUTS_DETAIL_FOCUS',
 };

@@ -1,6 +1,7 @@
 from commonlib.cloud_llm import chat as query_cloud, is_cloud, ping as ping_cloud
 from commonlib.ollama_client import query_ollama
-from commonlib.ollama_probe import forget_server, maybe_persist_discovered_url
+from commonlib.ollama_discovery import maybe_persist_discovered_url
+from commonlib.ollama_probe import forget_server
 from commonlib.ollama_probe import resolve_ollama_url as probe_resolve_ollama_url
 from commonlib.observability import get_logger
 from .aiEnrich_config import (

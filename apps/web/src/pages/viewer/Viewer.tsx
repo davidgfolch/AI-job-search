@@ -30,7 +30,7 @@ export default function Viewer() {
     const detailScrollRef = useRef<HTMLDivElement>(null);
     const [configCount, setConfigCount] = useState<number>();
     const { collapsedPanel, leftHidden, contentProps, dividerProps, resetPanels } = usePanelResize(!!state.duplicatedJob);
-    const handleShortcut = useViewerShortcuts(actions, state.selectedJob, isBulk, jobListRef, detailScrollRef);
+    const handleShortcut = useViewerShortcuts(actions, state.selectedJob, isBulk, jobListRef, detailScrollRef, state.activeTab);
     const loadPinnedByPositionRef = useRef<(index: number) => void>(() => {});
     const [pinnedShortcuts, setPinnedShortcuts] = useState<{ name: string; index: number }[]>([]);
     const handlePinnedShortcutReady = useCallback((handler: (index: number) => void, shortcuts: { name: string; index: number }[]) => {
