@@ -19,9 +19,10 @@ interface EditSkillModalProps {
   onPrevious?: () => void;
   hasNext?: boolean;
   hasPrevious?: boolean;
+  startInEditMode?: boolean;
 }
 
-export const EditSkillModal = ({ skill, onSave, onUpdate, onClose, onNext, onPrevious, hasNext, hasPrevious }: EditSkillModalProps) => {
+export const EditSkillModal = ({ skill, onSave, onUpdate, onClose, onNext, onPrevious, hasNext, hasPrevious, startInEditMode = false }: EditSkillModalProps) => {
   const {
     name, setName,
     category, setCategory,
@@ -39,7 +40,7 @@ export const EditSkillModal = ({ skill, onSave, onUpdate, onClose, onNext, onPre
     handleLinkInputKeyDown
   } = useEditSkillForm({ skill, onSave, onUpdate });
 
-  const [isViewMode, setIsViewMode] = React.useState(!isNewSkill);
+  const [isViewMode, setIsViewMode] = React.useState(!isNewSkill && !startInEditMode);
   const [isExpanded, setIsExpanded] = React.useState(false);
 
   const header = (

@@ -48,6 +48,23 @@ describe('ChartCard Behavior', () => {
         expect(handleExpandChange).toHaveBeenCalledWith(null);
     });
 
+    it('keeps full screen open on Escape while a modal is open', () => {
+        const handleExpandChange = vi.fn();
+        renderWithQueryClient(
+            <ChartCard title="Test Chart" {...defaultProps} expandedChart="Test Chart" onExpandChange={handleExpandChange}>
+                <div>Chart Content</div>
+            </ChartCard>
+        );
+        const overlay = document.createElement('div');
+        overlay.className = 'modal-overlay';
+        document.body.appendChild(overlay);
+
+        fireEvent.keyDown(window, { key: 'Escape', code: 'Escape' });
+
+        expect(handleExpandChange).not.toHaveBeenCalled();
+        overlay.remove();
+    });
+
     describe('data processing coverage', () => {
         it.each([
             { type: 'date' as const },

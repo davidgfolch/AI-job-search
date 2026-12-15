@@ -9,6 +9,8 @@ import { useStatistics } from './useStatistics';
 import type { ChartDataset } from './utils/chartUtils';
 import PageHeader from '../common/components/PageHeader';
 import KeywordChart from './components/KeywordChart';
+import { EditSkillModal } from '../skillsManager/components/EditSkillModal';
+import { useLearnList, type Skill } from '../skillsManager/hooks/useLearnList';
 
 const Statistics = () => {
     const [columns, setColumns] = useState(2);
@@ -32,6 +34,25 @@ const Statistics = () => {
         return () => window.removeEventListener('resize', calc);
     }, [columns]);
     const [expandedChart, setExpandedChart] = useState<string | null>(null);
+    const [editingSkill, setEditingSkill] = useState<Skill | null>(null);
+    const [editMode, setEditMode] = useState(false);
+    const { skillExists, saveSkill } = useLearnList();
+
+    const handleSkillClick = (skillName: string) => {
+        const existing = skillExists(skillName);
+        if (existing) {
+            setEditMode(false);
+            setEditingSkill(existing);
+        } else {
+            setEditMode(true);
+            setEditingSkill({ name: skillName.trim(), description: '', learningPath: [], disabled: false });
+        }
+    };
+
+    const handleSaveSkill = (skill: Skill) => {
+        saveSkill(skill);
+        setEditingSkill(null);
+    };
     const [fullScreenFilters, setFullScreenFilters] = useState<{ timeRange: string; includeOldJobs: boolean } | null>(null);
     const prevFiltersRef = useRef<{ timeRange: string; includeOldJobs: boolean }>({ timeRange: '', includeOldJobs: false });
 
@@ -150,12 +171,21 @@ const Statistics = () => {
                                         <input aria-label="Top N skills" type="number" min={1} max={200} value={skillLimit} onChange={(e) => setSkillLimit(Math.max(1, Math.min(200, Number(e.target.value) || 50)))} style={{ marginLeft: 6, width: 72 }} />
                                     </label>
                                 </div>
-                                <div style={{ flex: 1, minHeight: 0 }}>{renderSkillDemandChart((data as typeof skillDemand) || skillDemand || [])}</div>
+                                <div style={{ flex: 1, minHeight: 0 }}>{renderSkillDemandChart((data as typeof skillDemand) || skillDemand || [], handleSkillClick, skillExists)}</div>
                             </div>
                         )}
                     </ChartCard>
                 </div>
             </main>
+            {editingSkill && (
+                <EditSkillModal
+                    skill={editingSkill}
+                    onSave={handleSaveSkill}
+                    onUpdate={saveSkill}
+                    onClose={() => setEditingSkill(null)}
+                    startInEditMode={editMode}
+                />
+            )}
         </div>
     );
 };

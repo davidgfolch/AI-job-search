@@ -75,7 +75,7 @@ const ChartCard: React.FC<ChartCardProps> = ({
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape' && isThisChartExpanded) {
+            if (e.key === 'Escape' && isThisChartExpanded && !document.querySelector('.modal-overlay')) {
                 onExpandChange(null);
             }
         };

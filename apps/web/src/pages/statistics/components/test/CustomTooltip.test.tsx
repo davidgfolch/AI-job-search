@@ -106,6 +106,39 @@ describe('CustomTooltip', () => {
         });
     });
 
+    describe('skill info', () => {
+        it('shows the skill information when the skill exists', () => {
+            const getSkillInfo = (name: string) => name === 'Python'
+                ? { name: 'Python', category: 'Languages', description: 'A **scripting** language', learningPath: [{ url: 'https://python.org', source: 'manual' as const }] }
+                : undefined;
+            const { container } = render(
+                <CustomTooltip
+                    active={true}
+                    payload={[{ color: '#82ca9d', name: 'Jobs', value: 12, payload: {} }]}
+                    label="Python"
+                    getSkillInfo={getSkillInfo}
+                />
+            );
+            expect(screen.getByText('Languages')).toBeDefined();
+            expect(screen.getByText('scripting').tagName).toBe('STRONG');
+            expect(screen.getByText('https://python.org')).toBeDefined();
+            const text = container.textContent || '';
+            expect(text.indexOf('Jobs: 12')).toBeLessThan(text.indexOf('Languages'));
+        });
+
+        it('shows no skill information when the skill does not exist', () => {
+            render(
+                <CustomTooltip
+                    active={true}
+                    payload={[{ color: '#82ca9d', name: 'Jobs', value: 12, payload: {} }]}
+                    label="Unknown"
+                    getSkillInfo={() => undefined}
+                />
+            );
+            expect(screen.queryByText('Languages')).toBeNull();
+        });
+    });
+
     describe('formatDate', () => {
         it('formats date string correctly', () => {
             render(
