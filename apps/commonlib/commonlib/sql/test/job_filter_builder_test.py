@@ -68,6 +68,16 @@ def test_days_old_compares_the_column_without_date():
     assert params == [7]
 
 
+def test_end_date_includes_the_whole_end_day():
+    where, params = build_jobs_where_clause(
+        search=None, status=None, not_status=None, days_old=None,
+        salary=None, sql_filter=None, boolean_filters={},
+        start_date="2026-09-14", end_date="2026-12-14",
+    )
+    assert where == ["created >= %s", "created < DATE_ADD(DATE(%s), INTERVAL 1 DAY)"]
+    assert params == ["2026-09-14", "2026-12-14"]
+
+
 def test_base_pending_condition_excludes_enriched_error_ignored_discarded_closed():
     assert "ai_enriched" in BASE_PENDING_CONDITION
     assert "ai_enrich_error" in BASE_PENDING_CONDITION

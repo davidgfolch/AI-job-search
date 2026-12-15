@@ -47,6 +47,14 @@ class SalaryHistoryRepository:
         col = self._db.get_database(write=True)["company_salary_history"]
         return col.delete_one({"_id": object_id}).deleted_count > 0
 
+    def update_salary(self, record_id: str, salary: str) -> bool:
+        try:
+            object_id = ObjectId(record_id)
+        except (InvalidId, TypeError):
+            return False
+        col = self._db.get_database(write=True)["company_salary_history"]
+        return col.update_one({"_id": object_id}, {"$set": {"salary": salary}}).matched_count > 0
+
     def get_last_record(self, job_id: int) -> dict | None:
         col = self._db.get_database(write=False)["company_salary_history"]
         return col.find_one({"job_id": job_id}, {"_id": 0}, sort=[("recorded_at", -1)])

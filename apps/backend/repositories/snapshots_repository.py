@@ -41,9 +41,9 @@ class SnapshotsRepository:
             SELECT
                 date(snapshot_at) as dateCreated,
                 count(*) as total,
-                web_page as source
+                COALESCE(web_page, 'Other') as source
             FROM job_snapshots
-            GROUP BY dateCreated, web_page
+            GROUP BY dateCreated, COALESCE(web_page, 'Other')
             ORDER BY dateCreated
         """
         conditions = []
@@ -70,7 +70,7 @@ class SnapshotsRepository:
         query = """
             SELECT
                 HOUR(snapshot_at) AS hour,
-                max(web_page) as source,
+                COALESCE(max(web_page), 'Other') as source,
                 COUNT(*) AS total
             FROM job_snapshots
             GROUP BY HOUR(snapshot_at), web_page
@@ -100,10 +100,10 @@ class SnapshotsRepository:
         query = """
             SELECT
                 DAYOFWEEK(snapshot_at) AS weekday,
-                web_page AS source,
+                COALESCE(web_page, 'Other') AS source,
                 COUNT(*) AS total
             FROM job_snapshots
-            GROUP BY weekday, web_page
+            GROUP BY weekday, COALESCE(web_page, 'Other')
             ORDER BY weekday, source
         """
         conditions = []

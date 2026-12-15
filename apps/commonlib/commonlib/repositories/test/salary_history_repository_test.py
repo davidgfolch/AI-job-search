@@ -82,6 +82,28 @@ def test_delete_record_invalid_id(repo, mock_mongo_provider):
     mock_mongo_provider.get_database.assert_not_called()
 
 
+def test_update_salary(repo, mock_mongo_provider):
+    mock_col = MagicMock()
+    mock_mongo_provider.get_database.return_value.__getitem__.return_value = mock_col
+    mock_col.update_one.return_value.matched_count = 1
+    object_id = ObjectId()
+    assert repo.update_salary(str(object_id), "55k") is True
+    mock_mongo_provider.get_database.assert_called_with(write=True)
+    mock_col.update_one.assert_called_once_with({"_id": object_id}, {"$set": {"salary": "55k"}})
+
+
+def test_update_salary_not_found(repo, mock_mongo_provider):
+    mock_col = MagicMock()
+    mock_mongo_provider.get_database.return_value.__getitem__.return_value = mock_col
+    mock_col.update_one.return_value.matched_count = 0
+    assert repo.update_salary(str(ObjectId()), "55k") is False
+
+
+def test_update_salary_invalid_id(repo, mock_mongo_provider):
+    assert repo.update_salary("not-an-object-id", "55k") is False
+    mock_mongo_provider.get_database.assert_not_called()
+
+
 def test_get_last_record(repo, mock_mongo_provider):
     mock_col = MagicMock()
     mock_mongo_provider.get_database.return_value.__getitem__.return_value = mock_col
