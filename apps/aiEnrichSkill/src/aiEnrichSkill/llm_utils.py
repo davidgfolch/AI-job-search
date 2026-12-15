@@ -1,3 +1,4 @@
+import copy
 import time
 import torch
 from typing import List, Callable, Any, TypeVar
@@ -41,7 +42,9 @@ def process_batch(
         batch_start = time.time()
         logger.info("batch.inference_start", batch_size=len(prompts), type=batch_description)
         timeout = timeout_per_item * len(prompts)
-        outputs = pipeline(prompts, batch_size=len(prompts), max_time=timeout)
+        generation_config = copy.copy(pipeline.generation_config)
+        generation_config.max_time = timeout
+        outputs = pipeline(prompts, batch_size=len(prompts), generation_config=generation_config)
         batch_duration = time.time() - batch_start
         logger.info("batch.inference_complete", batch_size=len(prompts), type=batch_description, duration=batch_duration)
 

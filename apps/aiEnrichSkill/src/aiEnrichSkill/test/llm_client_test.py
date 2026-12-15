@@ -31,11 +31,16 @@ def test_get_pipeline_initialization(mock_torch, mock_pipeline, mock_model, mock
     mock_pipeline.assert_called_once()
     args, kwargs = mock_pipeline.call_args
     assert args[0] == "text-generation"
-    assert kwargs['max_new_tokens'] == 2048
-    assert kwargs['temperature'] == 0.1
-    assert kwargs['top_p'] == 0.9
-    assert kwargs['repetition_penalty'] == 1.1
+    assert 'max_new_tokens' not in kwargs
+    assert 'max_length' not in kwargs
+    assert kwargs['clean_up_tokenization_spaces'] is False
     assert kwargs['batch_size'] == 10
+    generation_config = pipeline_instance.generation_config
+    assert generation_config.max_length is None
+    assert generation_config.max_new_tokens == 2048
+    assert generation_config.temperature == 0.1
+    assert generation_config.top_p == 0.9
+    assert generation_config.repetition_penalty == 1.1
 
 
 @patch("aiEnrichSkill.llm_client.AutoTokenizer")
