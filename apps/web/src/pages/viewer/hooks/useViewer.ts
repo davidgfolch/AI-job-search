@@ -5,7 +5,8 @@ import { useJobMutations, type TabType } from './useJobMutations';
 import { useAppliedModal } from './useAppliedModal';
 import { useModalityValues } from '../../common/hooks/useModalityValues';
 import { toggleJobSelection } from './selectionToggle';
-import { type Job, type JobListParams, jobsApi } from '../api/ViewerApi';
+import { useDuplicatedJobTrail } from './useDuplicatedJobTrail';
+import { type Job, type JobListParams } from '../api/ViewerApi';
 import { STATE_FIELDS } from '../constants';
 
 export type { TabType };
@@ -98,22 +99,9 @@ export const useViewer = () => {
 
     const shouldSelectFirstRef = useRef(false);
     const [selectFirstTick, setSelectFirstTick] = useState(0);
-    const armSelectFirst = () => {
-        shouldSelectFirstRef.current = true;
-        setSelectFirstTick(tick => tick + 1);
-    };
+    const armSelectFirst = () => { shouldSelectFirstRef.current = true; setSelectFirstTick(tick => tick + 1); };
     const [creationSessionId, setCreationSessionId] = useState(0);
-    // Every duplicate opened from the right panel is pushed here, so the panel can show the chain it came from.
-    const [duplicatedHistory, setDuplicatedHistory] = useState<Job[]>([]);
-    const duplicatedJob = duplicatedHistory.length ? duplicatedHistory[duplicatedHistory.length - 1] : null;
-    // The left panel can follow the same trail, so any two versions are compared side by side. The version
-    // is bound to the selected job, which keeps a job picked for a previous selection from showing up again.
-    const [leftVersion, setLeftVersion] = useState<{ originId: number; job: Job } | null>(null);
-    const leftJob = duplicatedHistory.length && leftVersion && leftVersion.originId === selectedJob?.id ? leftVersion.job : null;
-    const selectLeftVersion = (selected: Job | null) => {
-        if (!selectedJob) return;
-        setLeftVersion(selected ? { originId: selectedJob.id, job: selected } : null);
-    };
+    const { duplicatedJob, duplicatedHistory, leftJob, openDuplicatedJob, selectLeftVersion, closeDuplicatedJob, selectDuplicatedHistory } = useDuplicatedJobTrail(selectedJob);
     const autoSelectAllAfterLoad = useRef(false);
     // Loading a filter configuration replaces the list, so the previously selected job usually stops being a row.
     // It is skipped for `auto_select_all` configurations, which take over the whole selection.
@@ -121,17 +109,6 @@ export const useViewer = () => {
     const handleConfigLoad = (loadedFilters: JobListParams) => {
         selectFirstAfterConfigLoad.current = loadedFilters.auto_select_all !== true;
     };
-
-    const openDuplicatedJob = async (id: number, chain?: Job[]) => {
-        try {
-            setLeftVersion(null);
-            // A chain already carries every hop, so the history shows the path that was skipped over.
-            if (chain?.length) { setDuplicatedHistory(history => [...history, ...chain]); return; }
-            const duplicated = await jobsApi.getJob(id);
-            setDuplicatedHistory(history => [...history, duplicated]);
-        } catch (e) { console.error("Failed to load duplicated job", e); }
-    };
-
     const configKey = useMemo(() =>
         // `auto_select_all` and `filter_expanded` are configuration behaviour, not job filters: excluding them
         // keeps toggling the pills from clearing the list, and the dedicated effect below arms the auto-selection.
@@ -215,14 +192,7 @@ export const useViewer = () => {
             // Re-applying the filter configuration that is already active leaves the query key untouched, so the
             // list would keep the jobs it already has. Refetch the page in place instead, keeping the selection.
             reloadJobList: reloadCurrentPage,
-            openDuplicatedJob, selectLeftVersion,
-            closeDuplicatedJob: () => { setDuplicatedHistory([]); setLeftVersion(null); },
-            // Walking back drops the hops after `index`; a left version that is no longer in the trail is dropped too.
-            selectDuplicatedHistory: (index: number) => {
-                const kept = duplicatedHistory.slice(0, index + 1);
-                setDuplicatedHistory(kept);
-                setLeftVersion(version => version && kept.some(job => job.id === version.job.id) ? version : null);
-            },
+            openDuplicatedJob, selectLeftVersion, closeDuplicatedJob, selectDuplicatedHistory,
             closeSelectedJob: () => { setSelectedJob(null); setSelectionMode('none'); setSelectedIds(new Set()); },
         },
     };

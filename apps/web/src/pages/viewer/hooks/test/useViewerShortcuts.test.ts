@@ -2,6 +2,7 @@ import { renderHook } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import { useViewerShortcuts } from '../useViewerShortcuts';
 import type { Job } from '../../api/ViewerApi';
+import type { TabType } from '../useJobMutations';
 
 const makeActions = () => ({
     ignoreJob: vi.fn(),
@@ -9,12 +10,20 @@ const makeActions = () => ({
     appliedJob: vi.fn(),
     nextJob: vi.fn(),
     previousJob: vi.fn(),
+    setActiveTab: vi.fn(),
 });
 
 const makeJob = (overrides: Partial<Job> = {}) => ({ id: 1, url: 'https://example.com/job', ...overrides } as Job);
 
-const render = (actions = makeActions(), selectedJob: Job | null = null, isBulk = false, jobListRef: { current: HTMLDivElement | null } = { current: null }, detailScrollRef: { current: HTMLDivElement | null } = { current: null }) => {
-    const { result } = renderHook(() => useViewerShortcuts(actions, selectedJob, isBulk, jobListRef, detailScrollRef));
+const render = (
+    actions = makeActions(),
+    selectedJob: Job | null = null,
+    isBulk = false,
+    jobListRef: { current: HTMLDivElement | null } = { current: null },
+    detailScrollRef: { current: HTMLDivElement | null } = { current: null },
+    activeTab: TabType = 'list',
+) => {
+    const { result } = renderHook(() => useViewerShortcuts(actions, selectedJob, isBulk, jobListRef, detailScrollRef, activeTab));
     return { actions, result };
 };
 
@@ -60,15 +69,38 @@ describe('useViewerShortcuts', () => {
         }
     });
 
+    it('switches to the edit view on edit, even without a selected job', () => {
+        const { actions, result } = render();
+        result.current('edit');
+        expect(actions.setActiveTab).toHaveBeenCalledWith('edit');
+    });
+
     it('focuses list and detail scroll refs on focus actions', () => {
         const listFocus = vi.fn();
         const detailFocus = vi.fn();
         const jobListRef = { current: { focus: listFocus } as unknown as HTMLDivElement };
         const detailScrollRef = { current: { focus: detailFocus } as unknown as HTMLDivElement };
-        const { result } = render(makeActions(), null, false, jobListRef, detailScrollRef);
+        const { actions, result } = render(makeActions(), null, false, jobListRef, detailScrollRef);
         result.current('listFocus');
         result.current('detailFocus');
         expect(listFocus).toHaveBeenCalledWith({ preventScroll: true });
         expect(detailFocus).toHaveBeenCalledWith({ preventScroll: true });
+        expect(actions.setActiveTab).not.toHaveBeenCalled();
+    });
+
+    it('shows the list view before focusing it when another tab is active', () => {
+        vi.useFakeTimers();
+        try {
+            const listFocus = vi.fn();
+            const jobListRef = { current: { focus: listFocus } as unknown as HTMLDivElement };
+            const { actions, result } = render(makeActions(), null, false, jobListRef, { current: null }, 'edit');
+            result.current('listFocus');
+            expect(actions.setActiveTab).toHaveBeenCalledWith('list');
+            expect(listFocus).not.toHaveBeenCalled();
+            vi.advanceTimersByTime(20);
+            expect(listFocus).toHaveBeenCalledWith({ preventScroll: true });
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });

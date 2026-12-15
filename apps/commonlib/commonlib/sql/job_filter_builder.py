@@ -133,7 +133,7 @@ def build_jobs_where_clause(
         where.append("created >= %s")
         params.append(start_date)
     if end_date:
-        where.append("created <= %s")
+        where.append("created < DATE_ADD(DATE(%s), INTERVAL 1 DAY)")
         params.append(end_date)
     if len(where) == 0:
         where.append("1=1")

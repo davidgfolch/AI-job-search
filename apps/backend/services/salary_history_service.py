@@ -35,3 +35,6 @@ class SalaryHistoryService:
 
     def delete_record(self, record_id: str) -> bool:
         return _repository().delete_record(record_id)
+
+    def update_salary(self, record_id: str, salary: str) -> bool:
+        return _repository().update_salary(record_id, salary)

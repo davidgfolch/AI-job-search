@@ -24,10 +24,47 @@ export default function SalaryHistoryModal({ job, isOpen, onClose, records }: Sa
     const queryClient = useQueryClient();
     const confirmModal = useConfirmationModal();
     const [deleteError, setDeleteError] = useState<string | null>(null);
+    const [editValue, setEditValue] = useState('');
+    const [editingEntry, setEditingEntry] = useState<SalaryHistoryEntry | null>(null);
     const { data: fetchedHistory, isLoading } = useSalaryHistory(
         !records && isOpen ? job.id : undefined,
     );
     const history = records ?? fetchedHistory;
+
+    const updateMutation = useMutation({
+        mutationFn: async ({ recordId, salary, jobId }: { recordId: string; salary: string; jobId: number }) => {
+            await jobsApi.updateSalaryHistoryEntry(recordId, salary);
+            if (jobId === job.id) {
+                await jobsApi.updateJob(job.id, { salary });
+            }
+        },
+        onSuccess: () => {
+            setDeleteError(null);
+            setEditingEntry(null);
+            queryClient.invalidateQueries({ queryKey: ['salaryHistory', job.id] });
+            queryClient.invalidateQueries({ queryKey: ['companySalaryHistory'] });
+            queryClient.invalidateQueries({ queryKey: ['jobs'] });
+            queryClient.invalidateQueries({ queryKey: ['jobUpdates'] });
+        },
+        onError: (error: Error) => setDeleteError(error.message),
+    });
+
+    const startEdit = (entry: SalaryHistoryEntry) => {
+        setEditValue(entry.salary);
+        setEditingEntry(entry);
+    };
+
+    const cancelEdit = () => setEditingEntry(null);
+
+    const commitEdit = () => {
+        if (!editingEntry) return;
+        const salary = editValue.trim();
+        if (!salary || salary === editingEntry.salary) {
+            setEditingEntry(null);
+            return;
+        }
+        updateMutation.mutate({ recordId: editingEntry.id, salary, jobId: editingEntry.job_id });
+    };
 
     const deleteMutation = useMutation({
         mutationFn: (recordId: string) => jobsApi.deleteSalaryHistoryEntry(recordId),
@@ -50,7 +87,7 @@ export default function SalaryHistoryModal({ job, isOpen, onClose, records }: Sa
 
     return (
         <>
-            <Modal isOpen={isOpen} onClose={onClose} title="Salary History" className="expanded">
+            <Modal isOpen={isOpen} onClose={onClose} title="Salary History" className="expanded" closeOnEscape={!editingEntry}>
                 {isLoading && <p>Loading history...</p>}
                 {deleteError && <p className="salary-history-error">{deleteError}</p>}
                 {!isLoading && (!history || history.length === 0) && (
@@ -75,7 +112,13 @@ export default function SalaryHistoryModal({ job, isOpen, onClose, records }: Sa
                                         <td className="salary-history-date">{formatDate(entry.recorded_at)}</td>
                                         <td>{entry.company_raw}</td>
                                         <td>{entry.title}</td>
-                                        <td className="salary-history-salary">{entry.salary}</td>
+                                        <td className="salary-history-salary">
+                                            <button
+                                                className="salary-history-salary-btn"
+                                                onClick={() => startEdit(entry)}
+                                                title="Edit salary history entry"
+                                            >{entry.salary}</button>
+                                        </td>
                                         <td>{entry.source}</td>
                                         <td>
                                             <button
@@ -91,6 +134,33 @@ export default function SalaryHistoryModal({ job, isOpen, onClose, records }: Sa
                         </table>
                     </div>
                 )}
+            </Modal>
+            <Modal
+                isOpen={!!editingEntry}
+                onClose={cancelEdit}
+                title="Edit salary"
+                className="salary-history-edit-modal"
+                footer={(
+                    <>
+                        <button className="modal-button cancel" onClick={cancelEdit}>Cancel</button>
+                        <button className="modal-button confirm" onClick={commitEdit} disabled={updateMutation.isPending}>Save</button>
+                    </>
+                )}
+            >
+                <label className="salary-history-edit-label" htmlFor="salary-history-edit-input">Salary</label>
+                <input
+                    id="salary-history-edit-input"
+                    className="salary-history-salary-input"
+                    aria-label="Salary value"
+                    value={editValue}
+                    autoFocus
+                    disabled={updateMutation.isPending}
+                    onChange={(event) => setEditValue(event.target.value)}
+                    onKeyDown={(event) => {
+                        if (event.key === 'Enter') commitEdit();
+                    }}
+                />
+                <p className="salary-history-edit-hint">Press Enter to save.</p>
             </Modal>
             <ConfirmModal
                 isOpen={confirmModal.isOpen}

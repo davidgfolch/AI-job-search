@@ -7,9 +7,10 @@ interface UseJobEditFormProps {
     onUpdate: (data: Partial<Job>) => void;
     onCreate?: (data: Partial<Job>) => void;
     mode: 'edit' | 'create';
+    initialShowAll?: boolean;
 }
 
-export function useJobEditForm({ job, onUpdate, onCreate, mode }: UseJobEditFormProps) {
+export function useJobEditForm({ job, onUpdate, onCreate, mode, initialShowAll = false }: UseJobEditFormProps) {
     const [title, setTitle] = useState('');
     const [location, setLocation] = useState('');
     const [url, setUrl] = useState('');
@@ -26,7 +27,13 @@ export function useJobEditForm({ job, onUpdate, onCreate, mode }: UseJobEditForm
     
     // Local state for status fields to handle optimistic updates
     const [statusState, setStatusState] = useState<Record<string, boolean>>({});
-    const [showAllFields, setShowAllFields] = useState(mode === 'create');
+    const [showAllFields, setShowAllFields] = useState(mode === 'create' || initialShowAll);
+    // A manual Edit All/Edit Less choice wins over the screen-size default for later jobs.
+    const [showAllTouched, setShowAllTouched] = useState(false);
+    const toggleShowAllFields = () => {
+        setShowAllTouched(true);
+        setShowAllFields(prev => !prev);
+    };
     
     // Ref to track debounce timers for auto-save
     const debounceTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
@@ -81,7 +88,7 @@ export function useJobEditForm({ job, onUpdate, onCreate, mode }: UseJobEditForm
             resetForm();
             setStatusState({});
         } else if (job) {
-            if (previous?.job?.id !== job.id || previous?.mode !== 'edit') setShowAllFields(false);
+            if ((previous?.job?.id !== job.id || previous?.mode !== 'edit') && !showAllTouched) setShowAllFields(initialShowAll);
             populateForm(job);
             setStatusState(buildStatusState(job));
         }
@@ -162,7 +169,8 @@ export function useJobEditForm({ job, onUpdate, onCreate, mode }: UseJobEditForm
             handleStatusToggle,
             handleChange,
             handleModalityChange,
-            handleCreate
+            handleCreate,
+            toggleShowAllFields
         }
     };
 }
