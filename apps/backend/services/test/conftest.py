@@ -1,6 +1,14 @@
-"""Shared fixtures for dashboard service tests."""
+"""Shared fixtures for dashboard and statistics service tests."""
 from copy import deepcopy
 from datetime import datetime, timezone, timedelta
+from unittest.mock import MagicMock
+
+import pytest
+
+from repositories.filter_configurations_repository import FilterConfigurationsRepository
+from repositories.jobs_repository import JobsRepository
+from repositories.statistics_repository import StatisticsRepository
+from services.statistics_service import StatisticsService
 
 
 def _iso(offset_minutes: int = 0) -> str:
@@ -52,6 +60,28 @@ _INFRASTRUCTURE = [
     _infra("prometheus", url="http://localhost:9090"),
     _infra("grafana", url="http://localhost:3000"),
 ]
+
+
+@pytest.fixture
+def mock_repo():
+    return MagicMock(spec=StatisticsRepository)
+
+
+@pytest.fixture
+def mock_filter_repo():
+    return MagicMock(spec=FilterConfigurationsRepository)
+
+
+@pytest.fixture
+def mock_jobs_repo():
+    return MagicMock(spec=JobsRepository)
+
+
+@pytest.fixture
+def service(mock_repo, mock_filter_repo, mock_jobs_repo):
+    return StatisticsService(
+        repo=mock_repo, filter_repo=mock_filter_repo, jobs_repo=mock_jobs_repo
+    )
 
 
 def infrastructure(**ollama_over):

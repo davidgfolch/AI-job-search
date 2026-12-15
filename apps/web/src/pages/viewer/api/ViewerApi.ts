@@ -89,6 +89,11 @@ export const jobsApi = {
       'Error loading company salary history');
   },
 
+  updateSalaryHistoryEntry: async (recordId: string, salary: string): Promise<{ updated: number }> => {
+    return handleRequest(apiClient.patch<{ updated: number }>(`/jobs/history/${recordId}`, { salary }),
+      'Error updating salary history entry');
+  },
+
   deleteSalaryHistoryEntry: async (recordId: string): Promise<{ deleted: number }> => {
     return handleRequest(apiClient.delete<{ deleted: number }>(`/jobs/history/${recordId}`),
       'Error deleting salary history entry');

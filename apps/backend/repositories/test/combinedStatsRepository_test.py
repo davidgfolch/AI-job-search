@@ -88,6 +88,34 @@ def test_get_combined_sources_by_hour_df_with_dates():
             assert "WHERE original_created_at >=" in sql_query
 
 
+def test_get_combined_sources_by_hour_df_coalesces_null_source_to_other():
+    # A NULL web_page/platform turns into NaN and breaks JSON serialization, so SQL must default it.
+    repo = CombinedStatsRepository()
+    mock_df = pd.DataFrame({"hour": [10], "source": ["Other"], "total": [5]})
+
+    with patch("repositories.combinedStatsRepository.getConnection") as mock_conn:
+        mock_conn.return_value.__enter__.return_value = MagicMock()
+        with patch("pandas.read_sql", return_value=mock_df) as mock_read_sql:
+            repo.get_combined_sources_by_hour_df()
+            sql_query = mock_read_sql.call_args[0][0]
+            assert "COALESCE(web_page, 'Other') as source" in sql_query
+            assert "COALESCE(platform, web_page, 'Other') as source" in sql_query
+
+
+def test_get_combined_sources_by_weekday_df_coalesces_null_source_to_other():
+    repo = CombinedStatsRepository()
+    mock_df = pd.DataFrame({"weekday": [1], "source": ["Other"], "total": [5]})
+
+    with patch("repositories.combinedStatsRepository.getConnection") as mock_conn:
+        mock_conn.return_value.__enter__.return_value = MagicMock()
+        with patch("pandas.read_sql", return_value=mock_df) as mock_read_sql:
+            repo.get_combined_sources_by_weekday_df()
+            sql_query = mock_read_sql.call_args[0][0]
+            assert "DAYOFWEEK(original_created_at)" in sql_query
+            assert "COALESCE(web_page, 'Other') as source" in sql_query
+            assert "COALESCE(platform, web_page, 'Other') as source" in sql_query
+
+
 def test_get_combined_sources_by_weekday_df_with_dates():
     repo = CombinedStatsRepository()
     mock_df = pd.DataFrame(

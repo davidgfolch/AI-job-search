@@ -197,6 +197,3 @@ class IndeedNavigator(BaseNavigator):
 
     def check_easy_apply(self):
         return any(self.selenium.getElms(sel) for sel in CSS_SEL_JOB_EASY_APPLY)
-
-
-
