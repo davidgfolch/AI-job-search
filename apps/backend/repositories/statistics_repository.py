@@ -51,9 +51,9 @@ class StatisticsRepository:
                 SELECT
                     date(created) as dateCreated,
                     count(*) as total,
-                    web_page as source
+                    COALESCE(web_page, 'Other') as source
                 FROM jobs
-                GROUP BY dateCreated, web_page
+                GROUP BY dateCreated, COALESCE(web_page, 'Other')
                 ORDER BY dateCreated
             """
             params = []
@@ -65,10 +65,10 @@ class StatisticsRepository:
                     SELECT DATE_ADD(dateCreated, INTERVAL 1 DAY) FROM date_range WHERE dateCreated < CAST(%s AS DATE)
                 ),
                 job_counts AS (
-                    SELECT date(created) as dateCreated, web_page as source, COUNT(*) as total
+                    SELECT date(created) as dateCreated, COALESCE(web_page, 'Other') as source, COUNT(*) as total
                     FROM jobs
                     WHERE created >= %s AND created <= %s
-                    GROUP BY dateCreated, web_page
+                    GROUP BY dateCreated, COALESCE(web_page, 'Other')
                 )
                 SELECT
                     d.dateCreated,
@@ -89,10 +89,10 @@ class StatisticsRepository:
         query = """
             SELECT
                 HOUR(created) AS hour,
-                web_page as source,
+                COALESCE(web_page, 'Other') as source,
                 COUNT(*) AS total
             FROM jobs
-            GROUP BY HOUR(created), web_page
+            GROUP BY HOUR(created), COALESCE(web_page, 'Other')
             ORDER BY source, hour
         """
         query, params = self._apply_date_filter(query, start_date, end_date)
@@ -106,10 +106,10 @@ class StatisticsRepository:
         query = """
             SELECT
                 DAYOFWEEK(created) AS weekday,
-                web_page AS source,
+                COALESCE(web_page, 'Other') AS source,
                 COUNT(*) AS total
             FROM jobs
-            GROUP BY weekday, web_page
+            GROUP BY weekday, COALESCE(web_page, 'Other')
             ORDER BY weekday, source
         """
         query, params = self._apply_date_filter(query, start_date, end_date)

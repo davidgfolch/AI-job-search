@@ -1,5 +1,5 @@
 from unittest.mock import MagicMock
-from scrapper.navigator.linkedinNavigator import CSS_SEL_LOGIN_BUTTON, CSS_SEL_LOGIN_BUTTON_LEGACY
+from scrapper.navigator.components.linkedinLogin import CSS_SEL_LOGIN_BUTTON, CSS_SEL_LOGIN_BUTTON_LEGACY
 
 LOGIN_SUBMIT_CASES = [
     ([MagicMock()], [], CSS_SEL_LOGIN_BUTTON_LEGACY),  # old linkedin markup

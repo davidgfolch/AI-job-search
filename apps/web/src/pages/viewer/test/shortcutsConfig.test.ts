@@ -39,6 +39,12 @@ describe('resolveShortcuts', () => {
         expect(resolved.next).toEqual(parseShortcut(DEFAULT_SHORTCUTS.next));
     });
 
+    it('binds edit to alt+e and list focus to alt+l by default', () => {
+        const resolved = resolveShortcuts(undefined);
+        expect(resolved.edit.display).toBe('Alt+E');
+        expect(resolved.listFocus.display).toBe('Alt+L');
+    });
+
     it('covers every action with an env key', () => {
         expect(Object.keys(SHORTCUT_ENV_KEYS).sort()).toEqual(SHORTCUT_ACTIONS.map(a => a.action).sort());
     });

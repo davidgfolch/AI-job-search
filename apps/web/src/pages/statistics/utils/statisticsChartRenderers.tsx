@@ -69,7 +69,8 @@ export const renderFilterConfigChart = (data: ChartDataset) => (
                 height={100}
             />
             <YAxis />
-            <RechartsTooltip />
+            {/* The axis value is the configuration name, so the shared tooltip shows it above the count. */}
+            <RechartsTooltip content={<CustomTooltip />} />
             <Bar dataKey="count" fill="#8884d8" name="Job Count" />
         </BarChart>
     </ResponsiveContainer>

@@ -29,6 +29,12 @@ describe('ViewTabs', () => {
         expect(container.querySelector('#tab-button-create .tab-icon')?.textContent).toBe('➕');
     });
 
+    it('shows the shortcut in the list and edit tooltips', () => {
+        renderTabs();
+        expect(screen.getByRole('button', { name: 'List view' })).toHaveAttribute('title', 'List view — Alt+L');
+        expect(screen.getByRole('button', { name: 'Edit view' })).toHaveAttribute('title', 'Edit view — Alt+E');
+    });
+
     it.each([
         ['List view', 'list'],
         ['Edit view', 'edit'],

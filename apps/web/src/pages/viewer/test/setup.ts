@@ -32,6 +32,22 @@ if (typeof global.IntersectionObserver === 'undefined') {
     global.IntersectionObserver = IntersectionObserver as unknown as typeof globalThis.IntersectionObserver;
 }
 
+// jsdom 31.2+ implements matchMedia, so its default viewport (1024px) makes useBigScreen
+// report a wide screen and changes the initial form state. Pin a narrow default instead,
+// so tests do not depend on the jsdom version.
+const matchMediaMock = (query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    addListener: () => {},
+    removeListener: () => {},
+    dispatchEvent: () => false,
+});
+
+Object.defineProperty(window, 'matchMedia', { configurable: true, writable: true, value: matchMediaMock });
+
 const localStorageMock = (() => {
     let store: Record<string, string> = {};
     return {
