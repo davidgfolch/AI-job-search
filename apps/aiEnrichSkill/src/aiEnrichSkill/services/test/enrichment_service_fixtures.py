@@ -25,6 +25,7 @@ def make_ollama_mocks(mock_build, mock_query, mock_parse=None, query_result: str
 def run_enrich_ollama(repository=None, name="Python", context="context"):
     from ..enrichment_service import _enrich_ollama
     repository = repository or MagicMock()
+    repository.fetch_categories.return_value = []
     generator_called = []
     def side_effect(repo, generate_fn, limit, check_empty_description_only):
         generator_called.append(generate_fn(name, context))
@@ -47,6 +48,7 @@ def run_process_skill_batch(mock_process_batch, with_error=False):
 
     captured = capture_process_batch_callbacks(mock_process_batch)
     repository = MagicMock()
+    repository.fetch_categories.return_value = []
     pipeline = MagicMock()
     batch_items = [{"name": "Python"}]
 

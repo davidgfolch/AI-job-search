@@ -58,6 +58,7 @@ def _process_skill_batch(
 
     stop_watch_batch = StopWatch()
     stop_watch_batch.start()
+    categories = ", ".join(repository.fetch_categories())
 
     success_count = 0
 
@@ -70,7 +71,7 @@ def _process_skill_batch(
         current_idx = start_idx + idx + 1
         context = fetch_skill_context_safe(repository, name)
         logger.info("skill.started", skill=name, index=current_idx, total=total)
-        return build_skill_prompt_messages(name, context)
+        return build_skill_prompt_messages(name, context, categories)
 
     _timing = {"last": time.time()}
 

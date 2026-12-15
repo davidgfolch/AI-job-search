@@ -5,7 +5,7 @@ from commonlib.observability import get_logger
 from commonlib.services.metrics_collector import MetricsCollector
 from commonlib.services.skill_enricher_service import process_skill_enrichment
 
-from ..config import get_backend, get_enrich_limit, get_provider_model, get_timeout
+from ..config import get_backend, get_enrich_limit, get_provider_model, get_timeout, get_reprocess_categories
 from ..domain.mappers import build_skill_prompt_messages
 from ..domain.parsers import parse_skill_enrichment_result
 from ..repositories.skill_repository import SkillRepository
@@ -15,10 +15,10 @@ logger = get_logger("aiEnrichSkill.cloud_enrichment")
 collector = MetricsCollector()
 
 
-def generate_skill_description_cloud(skill_name, context="") -> tuple[str, str, list]:
+def generate_skill_description_cloud(skill_name, context="", categories="") -> tuple[str, str, list]:
     provider = get_backend()
     logger.info("skill.started", skill=skill_name, provider=provider, has_context=bool(context))
-    raw = chat(provider, messages=build_skill_prompt_messages(skill_name, context), timeout=int(get_timeout()), model=get_provider_model())
+    raw = chat(provider, messages=build_skill_prompt_messages(skill_name, context, categories), timeout=int(get_timeout()), model=get_provider_model())
     if raw is None:
         logger.error("skill.failed", skill=skill_name, provider=provider)
         return ("", "Other", [])
@@ -37,8 +37,9 @@ def _enrich_cloud(repository: SkillRepository) -> int:
 
     def timed_generate(name, context):
         start = time.time()
+        categories = ", ".join(repository.fetch_categories())
         try:
-            result = generate_skill_description_cloud(name, context)
+            result = generate_skill_description_cloud(name, context, categories)
         except Exception as e:
             collector.record_job("aiEnrichSkill", time.time() - start, False)
             collector.record_error("aiEnrichSkill", str(e))
@@ -53,5 +54,5 @@ def _enrich_cloud(repository: SkillRepository) -> int:
         return result
 
     return process_skill_enrichment(
-        repository, timed_generate, limit=get_enrich_limit(), check_empty_description_only=True,
+        repository, timed_generate, limit=get_enrich_limit(), check_empty_description_only=not get_reprocess_categories(),
     )

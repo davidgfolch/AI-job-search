@@ -1,15 +1,16 @@
 from typing import Any
 
+from commonlib.skill_category import normalize_categories, normalize_category
+
 
 def _split_skills(value: Any) -> list[str]:
-    if not value:
+    if not isinstance(value, str):
         return []
-    return [part.strip() for part in str(value).split(",") if part and part.strip()]
+    return [part.strip() for part in value.split(",") if part and part.strip()]
 
 
 def _category_names(raw: Any) -> list[str]:
-    names = [part.strip() for part in str(raw or "").split(",") if part and part.strip()]
-    return names or ["Uncategorized"]
+    return normalize_categories(raw)
 
 
 def _build_category_map(skill_catalog: list[dict]) -> dict[str, list[str]]:
@@ -41,17 +42,18 @@ def aggregate_skill_demand(rows: list[dict], skill_catalog: list[dict], mode: st
             if key in seen:
                 continue
             seen.add(key)
-            entry = counts.setdefault(key, {"name": name, "count": 0, "ids": set(), "category": category_map.get(key, ["Uncategorized"])})
+            entry = counts.setdefault(key, {"name": name, "count": 0, "ids": set(), "category": category_map.get(key, [])})
             if row_id[1] is None or row_id not in entry["ids"]:
                 if row_id[1] is not None:
                     entry["ids"].add(row_id)
                 entry["count"] += 1
+    requested = normalize_category(category)
     items = []
     for entry in counts.values():
         cats = entry["category"]
-        if category and category != "All" and category not in cats:
+        if requested and requested != "All" and requested.lower() not in {cat.lower() for cat in cats}:
             continue
         items.append({"name": entry["name"], "count": entry["count"], "category": ", ".join(cats)})
     items.sort(key=lambda item: (-item["count"], item["name"].lower()))
-    categories = sorted({cat for skill in skill_catalog for cat in _category_names(skill.get("category"))} | {"Uncategorized"})
+    categories = sorted({cat for skill in skill_catalog for cat in _category_names(skill.get("category"))})
     return {"items": items[:safe_limit], "categories": ["All"] + categories}

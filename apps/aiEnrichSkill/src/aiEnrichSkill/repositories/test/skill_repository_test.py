@@ -59,6 +59,13 @@ def test_save_learning_path_serializes_json_and_guards_curated_links():
     assert "JSON_LENGTH(learning_path) = 0" in UPDATE_LEARNING_PATH_QUERY
 
 
+def test_fetch_categories_normalizes_stored_vocabulary():
+    mysql = MagicMock()
+    mysql.fetchAll.return_value = [("Tools, Frameworks",), ("Category: AI",), ("AI, Big Data.",)]
+    assert SkillRepository(mysql).fetch_categories() == ["Tool", "Framework", "AI", "Big Data"]
+    assert "job_skills" in mysql.fetchAll.call_args[0][0]
+
+
 def test_skip_skill_marks_enriched_so_it_leaves_the_pending_queue():
     mysql = MagicMock()
     SkillRepository(mysql).skip_skill("Python")
@@ -78,6 +85,12 @@ def test_save_skill_result(learning_path, expected_args, has_learning_path_field
     args = mysql.executeAndCommit.call_args[0]
     assert args[1] == expected_args
     assert ("learning_path" in args[0]) is has_learning_path_field
+
+
+def test_save_skill_result_normalizes_category_before_writing():
+    mysql = MagicMock()
+    SkillRepository(mysql).save_skill_result("Python", "Desc", "Category: Tools,Frameworks.", [])
+    assert mysql.executeAndCommit.call_args[0][1] == ["Desc", "Tool, Framework", "Python"]
 
 
 @patch("aiEnrichSkill.repositories.skill_repository.get_skill_context", return_value="Django, Flask")

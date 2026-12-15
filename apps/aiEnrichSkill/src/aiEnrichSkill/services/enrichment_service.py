@@ -5,7 +5,7 @@ from commonlib.skill_learning_path import LearningPathLink
 from commonlib.services.metrics_collector import MetricsCollector
 from commonlib.services.skill_enricher_service import BackendUnavailable, process_skill_enrichment
 
-from ..config import get_backend, get_ollama_model, get_ollama_base_url, get_timeout, get_enrich_limit, is_cloud_backend
+from ..config import get_backend, get_ollama_model, get_ollama_base_url, get_timeout, get_enrich_limit, is_cloud_backend, get_reprocess_categories
 from ..repositories.skill_repository import SkillRepository
 from commonlib.ollama_client import ping_ollama, query_ollama
 from ..domain.mappers import build_skill_prompt_messages
@@ -18,9 +18,9 @@ logger = get_logger("aiEnrichSkill.enrichment")
 collector = MetricsCollector()
 
 
-def generate_skill_description_ollama(skill_name, context="", ollama_base_url=None) -> tuple[str, str, list[LearningPathLink]]:
+def generate_skill_description_ollama(skill_name, context="", ollama_base_url=None, categories="") -> tuple[str, str, list[LearningPathLink]]:
     logger.info("skill.started", skill=skill_name, has_context=bool(context))
-    messages = build_skill_prompt_messages(skill_name, context)
+    messages = build_skill_prompt_messages(skill_name, context, categories)
     system = messages[0]["content"]
     user = messages[1]["content"]
     prompt = f"{system}\n\n{user}"
@@ -70,8 +70,9 @@ def _enrich_ollama(repository: SkillRepository, ollama_base_url=None) -> int:
 
     def timed_generate(name, context):
         start = time.time()
+        categories = ", ".join(repository.fetch_categories())
         try:
-            result = generate_skill_description_ollama(name, context, ollama_base_url)
+            result = generate_skill_description_ollama(name, context, ollama_base_url, categories)
         except Exception as e:
             collector.record_job("aiEnrichSkill", time.time() - start, False)
             collector.record_error("aiEnrichSkill", str(e))
@@ -89,7 +90,7 @@ def _enrich_ollama(repository: SkillRepository, ollama_base_url=None) -> int:
         repository,
         timed_generate,
         limit=get_enrich_limit(),
-        check_empty_description_only=True,
+        check_empty_description_only=not get_reprocess_categories(),
     )
 
 

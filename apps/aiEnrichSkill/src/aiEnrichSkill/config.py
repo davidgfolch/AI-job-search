@@ -70,6 +70,10 @@ def get_skill_categories() -> str:
     return getEnv("AI_ENRICHSKILL_CATEGORIES", required=True)
 
 
+def get_reprocess_categories() -> bool:
+    return getEnvBool("AI_ENRICHSKILL_REPROCESS_CATEGORIES", False)
+
+
 def get_enrich_limit() -> int:
     return int(getEnv("AI_ENRICHSKILL_ENRICH_LIMIT", "10"))
 
@@ -132,8 +136,9 @@ def get_learning_domains() -> tuple[str, ...]:
     return tuple(d.strip().lower().removeprefix("www.") for d in configured.split(",") if d.strip())
 
 
-def get_skill_system_prompt() -> str:
-    categories = get_skill_categories()
+def get_skill_system_prompt(categories: str = "") -> str:
+    """`categories` is the live vocabulary from job_skills; the env list is only the empty-DB seed."""
+    vocabulary = categories or get_skill_categories()
     learning_path = _learning_path_instructions() if get_learning_paths_enabled() else ""
     return f"""You are an expert technical recruiter and software engineer.
 Your task is to provide a structured description for a given technical skill.
@@ -144,7 +149,9 @@ The structure MUST be:
    - Usage Types (library, framework, etc.)
    - Key Modules/Components
    - Integration with co-occurring technologies
-3. **Category**: One or more of [{categories}] (comma separated).
+3. **Category**: exactly ONE short category label. Reuse one of [{vocabulary}] when it fits;
+   only invent a new short, generic label when none of them fits. Use singular names (Tool, not Tools).
+   Never use 'Other' or 'Uncategorized' — pick a specific label instead.
 {learning_path}Output ONLY the structured text. Do not include any conversational text. Use 'Category: ' prefix for the category line."""
 
 

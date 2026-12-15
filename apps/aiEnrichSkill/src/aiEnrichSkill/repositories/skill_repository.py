@@ -1,6 +1,7 @@
 from typing import List, Sequence
 
 from commonlib.repositories.skill_repository import DESCRIPTION_AND_PATH_UPDATE, DESCRIPTION_UPDATE
+from commonlib.skill_category import normalize_categories
 from commonlib.skill_context import get_skill_context
 from commonlib.skill_learning_path import LearningPathLink, serialize_learning_path
 from commonlib.sql.mysqlUtil import MysqlUtil
@@ -18,6 +19,7 @@ UPDATE_LEARNING_PATH_QUERY = (
 )
 PENDING_PRIORITY_QUERY = f"SELECT name FROM job_skills WHERE COALESCE(ai_enriched, 0) = 0{EMPTY_DESCRIPTION_FILTER} LIMIT 1"
 SKIP_SKILL_QUERY = "UPDATE job_skills SET ai_enriched = 1 WHERE name = %s"
+CATEGORIES_QUERY = "SELECT category FROM job_skills WHERE category IS NOT NULL AND category <> '' ORDER BY category"
 
 
 class SkillRepository:
@@ -45,6 +47,17 @@ class SkillRepository:
     def fetch_skill_context(self, name: str) -> str:
         return get_skill_context(self._mysql, name)
 
+    def fetch_categories(self) -> list[str]:
+        """Normalized vocabulary already in use, so the prompt can reuse instead of minting synonyms."""
+        names: list[str] = []
+        seen: set[str] = set()
+        for row in self._mysql.fetchAll(CATEGORIES_QUERY):
+            for name in normalize_categories(row[0]):
+                if name.lower() not in seen:
+                    seen.add(name.lower())
+                    names.append(name)
+        return names
+
     def skip_skill(self, name: str) -> None:
         """Mark a skill the model could not describe as done: `ai_enriched = 1` is what takes it out
         of the pending query, so it stops occupying the head of the queue every cycle."""
@@ -54,6 +67,7 @@ class SkillRepository:
         self._mysql.executeAndCommit(UPDATE_LEARNING_PATH_QUERY, [serialize_learning_path(learning_path), name])
 
     def save_skill_result(self, name: str, description: str, category: str, learning_path: Sequence[LearningPathLink | str]) -> None:
+        category = ", ".join(normalize_categories(category))
         if learning_path:
             self._mysql.executeAndCommit(DESCRIPTION_AND_PATH_UPDATE, [description, category, serialize_learning_path(learning_path), name])
         else:
