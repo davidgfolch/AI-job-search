@@ -33,8 +33,12 @@ class SkillRepository:
         if check_empty_description_only:
             auto_pending += " AND (description IS NULL OR description = '')"
         where_clause = f"{auto_pending}) OR enrich_requested = 1"
-        rows = self._mysql.fetchAll(f"SELECT name FROM job_skills WHERE {where_clause} LIMIT {limit}")
+        rows = self._mysql.fetchAll(f"SELECT name FROM job_skills WHERE {where_clause} ORDER BY enrich_requested DESC, modified DESC, name ASC LIMIT {limit}")
         return [row[0] for row in (rows or [])]
+
+    def has_requested_enrichment(self) -> bool:
+        rows = self._mysql.fetchAll("SELECT name FROM job_skills WHERE enrich_requested = 1 LIMIT 1")
+        return bool(rows)
 
     def fetch_skill_context(self, name: str) -> str:
         return get_skill_context(self._mysql, name)

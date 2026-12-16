@@ -99,7 +99,7 @@ The column is in [scripts/mysql/ddl.sql](../../scripts/mysql/ddl.sql) and the st
 ## Architecture
 
 There are two enrichment passes: an interactive one triggered by a new skill, *Auto-fill with AI* or the eye on a job skill badge
-(sets the `enrich_requested` flag), which produces description, category and links, and a low-priority idle backfill for already-enriched skills with no learning paths. Idle cycles also resolve duplicate names. The backfill uses the
+(sets the `enrich_requested` flag), which produces description, category and links, and a low-priority idle backfill for already-enriched skills with no learning paths. Idle cycles also resolve duplicate names. A skill with `enrich_requested = 1` starts before auto-pending skills, interrupts the running batch, runs one skill at a time (newest request first) and makes idle passes yield. The backfill uses the
 selected provider; with Ollama it runs only while the shared model slot is free so real work preempts it. It writes legitimate
 worker output to `job_skills`, so the container needs outbound HTTPS.
 

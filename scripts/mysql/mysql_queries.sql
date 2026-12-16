@@ -293,8 +293,11 @@ select * from job_skills where disabled!=0;
 select * from job_skills where ai_enriched != 1;
 select * from job_skills where ai_enriched = 1 and category is null or category = '' limit 10;
 select * from job_skills where job_skills.name like '%Fix protocol%';
-select * from job_skills where job_skills.name = '4Gl';
+select * from job_skills where job_skills.name = 'Eclipse RCP';
+select * from job_skills where disabled = 1;
 UPDATE job_skills SET enrich_requested = 1 WHERE COALESCE(ai_enriched, 0) = 1;
+select * from job_skills where enrich_requested = 1 and COALESCE(ai_enriched, 0) = 0;
+select * from job_skills where length(name) < 2;
 select no_learning_path, total_skills from (select count(*) as no_learning_path from job_skills WHERE learning_path IS NULL OR JSON_LENGTH(learning_path) = 0) as a
 cross join (select count(*) as total_skills from job_skills) as b;
 select count(*)  from job_skills WHERE learning_path IS NULL OR JSON_LENGTH(learning_path) = 0

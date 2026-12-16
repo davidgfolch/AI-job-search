@@ -22,27 +22,48 @@ def _enrich_huggingface(repository: SkillRepository) -> int:
 
     batch_size = get_batch_size()
     limit = get_enrich_limit()
-
-    skills = [{'name': name} for name in repository.fetch_pending_skill_names(limit)]
-    if not skills:
-        log_no_pending_skills(limit)
-        return 0
-
-    collector.set_pending("aiEnrichSkill", len(skills))
-    logger.info("skills.found", total=len(skills), batch_size=batch_size)
-
-    pipe = get_pipeline()
+    pipe = None
     count = 0
     overall_start_time = time.time()
 
-    for i in range(0, len(skills), batch_size):
-        batch_items = skills[i:i + batch_size]
-        processed_count = _process_skill_batch(
-            repository, pipe, batch_items, i, len(skills), count, overall_start_time
-        )
-        count += processed_count
+    while True:
+        requested = repository.fetch_requested_skill_names(limit)
+        if requested:
+            logger.info("skill.priority_work", count=len(requested), reason="enrich_requested")
+            # Priority work runs one skill at a time, newest request first, so a click is answered fast.
+            names = [requested[0]]
+            run_batch_size = 1
+        else:
+            names = repository.fetch_pending_skill_names(limit)
+            run_batch_size = batch_size
+        skills = [{'name': name} for name in names]
+        if not skills:
+            if count == 0:
+                log_no_pending_skills(limit)
+            return count
 
-    return count
+        collector.set_pending("aiEnrichSkill", len(skills))
+        logger.info("skills.found", total=len(skills), batch_size=run_batch_size)
+        if pipe is None:
+            pipe = get_pipeline()
+        snapshot = set(requested)
+
+        def has_new_request(snapshot=snapshot) -> bool:
+            return any(name not in snapshot for name in repository.fetch_requested_skill_names(limit))
+
+        preempted = False
+        for i in range(0, len(skills), run_batch_size):
+            batch_items = skills[i:i + run_batch_size]
+            processed_count = _process_skill_batch(
+                repository, pipe, batch_items, i, len(skills), count, overall_start_time, should_stop_fn=has_new_request
+            )
+            count += processed_count
+            if has_new_request():
+                logger.info("skill.enrich_preempted", remaining=len(skills) - i - len(batch_items), reason="priority_request")
+                preempted = True
+                break
+        if not preempted:
+            return count
 
 
 def _process_skill_batch(
@@ -52,7 +73,8 @@ def _process_skill_batch(
     start_idx: int,
     total: int,
     _current_global_count: int,
-    _start_time: float
+    _start_time: float,
+    should_stop_fn=None
 ) -> int:
     from ..llm_utils import process_batch
 
@@ -103,6 +125,7 @@ def _process_skill_batch(
         logger.info("skill.result", duration=duration, skill=name, success=False)
         logger.exception("skill.failed", skill=name, error=str(ex))
 
+    extra_kwargs = {"should_stop_fn": should_stop_fn} if should_stop_fn is not None else {}
     process_batch(
         pipeline,
         batch_items,
@@ -111,7 +134,8 @@ def _process_skill_batch(
         on_success,
         on_error,
         get_timeout(),
-        "skills"
+        "skills",
+        **extra_kwargs
     )
 
     stop_watch_batch.end()

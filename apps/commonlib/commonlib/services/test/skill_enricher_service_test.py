@@ -127,6 +127,18 @@ def test_process_skill_enrichment_null_ai_enriched_selected():
         assert "description IS NULL" in query
 
 
+def test_process_skill_enrichment_stops_the_batch_when_a_priority_request_arrives():
+    """A UI request preempts the rest of the batch so the worker starts it next."""
+    mysql = MagicMock()
+    mysql.fetchAll.side_effect = [[("Skill1",), ("Skill2",)], [("Requested",)]]
+    gen_fn = MagicMock(return_value=("Desc", "Cat"))
+    with patch("commonlib.repositories.skill_repository.get_skill_context", return_value="Context"):
+        count = process_skill_enrichment(SkillRepository(mysql), gen_fn)
+    assert count == 1
+    gen_fn.assert_called_once_with("Skill1", "Context")
+    assert "ORDER BY enrich_requested DESC" in mysql.fetchAll.call_args_list[0][0][0]
+
+
 def test_log_no_pending_skills():
     with capture_logs() as records:
         process_skill_enrichment(SkillRepository(MagicMock()), lambda n, c: "desc", limit=7)

@@ -7,8 +7,32 @@ from commonlib.observability import get_logger
 from .config import get_gpu_cleanup
 
 T = TypeVar('T')
+STOP_POLL_SECONDS = 2.0
 
 logger = get_logger("aiEnrichSkill.llm_utils")
+
+
+def _make_stopping_criteria(should_stop_fn: Callable[[], bool], poll_seconds: float = STOP_POLL_SECONDS):
+    """Checks the database between tokens so a priority request can interrupt a running batch."""
+    from transformers import StoppingCriteria
+
+    class _PreemptStoppingCriteria(StoppingCriteria):
+        def __init__(self):
+            self.last_check = time.monotonic()
+            self.triggered = False
+
+        def __call__(self, _input_ids, _scores, **kwargs) -> bool:
+            if time.monotonic() - self.last_check < poll_seconds:
+                return False
+            self.last_check = time.monotonic()
+            try:
+                self.triggered = bool(should_stop_fn())
+            except Exception as ex:
+                logger.warning("batch.stop_check_failed", error=str(ex))
+                self.triggered = False
+            return self.triggered
+
+    return _PreemptStoppingCriteria()
 
 
 def process_batch(
@@ -19,7 +43,8 @@ def process_batch(
     handle_result_fn: Callable[[T, str], None],
     handle_error_fn: Callable[[T, Exception], None],
     timeout_per_item: float,
-    batch_description: str = "items"
+    batch_description: str = "items",
+    should_stop_fn: Callable[[], bool] | None = None
 ) -> int:
     prompts = []
     valid_indices = []
@@ -38,14 +63,19 @@ def process_batch(
         return 0
 
     success_count = 0
+    criteria = _make_stopping_criteria(should_stop_fn) if should_stop_fn is not None else None
     try:
         batch_start = time.time()
         logger.info("batch.inference_start", batch_size=len(prompts), type=batch_description)
         timeout = timeout_per_item * len(prompts)
         generation_config = copy.copy(pipeline.generation_config)
         generation_config.max_time = timeout
-        outputs = pipeline(prompts, batch_size=len(prompts), generation_config=generation_config)
+        generate_kwargs = {"stopping_criteria": [criteria]} if criteria is not None else {}
+        outputs = pipeline(prompts, batch_size=len(prompts), generation_config=generation_config, **generate_kwargs)
         batch_duration = time.time() - batch_start
+        if criteria is not None and criteria.triggered:
+            logger.info("batch.preempted", batch_size=len(prompts), type=batch_description, duration=batch_duration)
+            return 0
         logger.info("batch.inference_complete", batch_size=len(prompts), type=batch_description, duration=batch_duration)
 
         for i, output in enumerate(outputs):
@@ -62,8 +92,8 @@ def process_batch(
         logger.exception("batch.inference_failed", type=batch_description, error=str(e))
         for i in valid_indices:
             handle_error_fn(items[i], Exception(f"Batch Inference Failed: {e}"))
-
-    if get_gpu_cleanup() and torch.cuda.is_available():
-        torch.cuda.empty_cache()
+    finally:
+        if get_gpu_cleanup() and torch.cuda.is_available():
+            torch.cuda.empty_cache()
 
     return success_count

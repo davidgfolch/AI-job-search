@@ -8,8 +8,10 @@ from commonlib.sql.mysqlUtil import MysqlUtil
 
 PENDING_ENRICHMENT_QUERY = (
     "SELECT name FROM job_skills WHERE (((ai_enriched = 0 OR ai_enriched IS NULL) AND (verified = 0 OR verified IS NULL){description_filter}) "
-    "OR enrich_requested = 1) LIMIT %s"
+    "OR enrich_requested = 1) ORDER BY enrich_requested DESC, modified DESC, name ASC LIMIT %s"
 )
+REQUESTED_ENRICHMENT_QUERY = "SELECT name FROM job_skills WHERE enrich_requested = 1 LIMIT 1"
+REQUESTED_SKILL_NAMES_QUERY = "SELECT name FROM job_skills WHERE enrich_requested = 1 ORDER BY modified DESC, name ASC LIMIT %s"
 EMPTY_DESCRIPTION_FILTER = " AND (description IS NULL OR description = '')"
 PENDING_LEARNING_PATH_QUERY = (
     "SELECT name FROM job_skills WHERE ai_enriched = 1 "
@@ -65,6 +67,9 @@ class SkillRepository:
     def __init__(self, mysql: MysqlUtil):
         self._mysql = mysql
 
+    def fetch_requested_skill_names(self, limit: int) -> List[str]:
+        return _first_column(self._mysql.fetchAll(REQUESTED_SKILL_NAMES_QUERY, (limit,)))
+
     def fetch_pending_skill_names(self, limit: int, empty_description_only: bool = False) -> List[str]:
         description_filter = EMPTY_DESCRIPTION_FILTER if empty_description_only else ""
         query = PENDING_ENRICHMENT_QUERY.format(description_filter=description_filter)
@@ -76,6 +81,10 @@ class SkillRepository:
     def has_pending_enrichment(self) -> bool:
         """Whether tier 1 has work it can actually pick up (the same filter `run_pending_enrichment` uses)."""
         return bool(self._mysql.fetchAll(PENDING_PRIORITY_QUERY))
+
+    def has_requested_enrichment(self) -> bool:
+        """Whether the UI requested a skill; the worker stops other work and starts it next."""
+        return bool(self._mysql.fetchAll(REQUESTED_ENRICHMENT_QUERY))
 
     def fetch_skill_context(self, name: str) -> str:
         return get_skill_context(self._mysql, name)

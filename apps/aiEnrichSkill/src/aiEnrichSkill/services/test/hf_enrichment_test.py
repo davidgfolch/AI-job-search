@@ -5,8 +5,9 @@ from ..hf_enrichment import _enrich_huggingface
 from .enrichment_service_fixtures import assert_failure_metric, run_process_skill_batch
 
 
-def _make_repository(names):
+def _make_repository(names, requested=None):
     repository = MagicMock()
+    repository.fetch_requested_skill_names.return_value = requested or []
     repository.fetch_pending_skill_names.return_value = names
     return repository
 
@@ -18,6 +19,38 @@ def test_enrich_huggingface_batches_all_skills(mock_process_batch, mock_pipeline
     mock_pipeline.return_value = MagicMock()
     mock_process_batch.return_value = 2
     assert _enrich_huggingface(repository) == 2
+
+
+def test_enrich_huggingface_processes_only_requested_skills():
+    repository = _make_repository(["Auto Skill"], requested=["Eclipse RCP"])
+    with patch("aiEnrichSkill.llm_client.get_pipeline", return_value=MagicMock()), \
+         patch("aiEnrichSkill.services.hf_enrichment._process_skill_batch", return_value=1) as mock_batch:
+        assert _enrich_huggingface(repository) == 1
+    repository.fetch_pending_skill_names.assert_not_called()
+    batch_items = mock_batch.call_args[0][2]
+    assert batch_items == [{"name": "Eclipse RCP"}]
+
+
+def test_enrich_huggingface_restarts_with_new_request_after_preemption():
+    repository = MagicMock()
+    repository.fetch_requested_skill_names.side_effect = [
+        [], ["Eclipse RCP"], ["Eclipse RCP"], ["Eclipse RCP"]
+    ]
+    repository.fetch_pending_skill_names.return_value = ["Old"]
+    with patch("aiEnrichSkill.llm_client.get_pipeline", return_value=MagicMock()), \
+         patch("aiEnrichSkill.services.hf_enrichment._process_skill_batch", side_effect=[0, 1]) as mock_batch:
+        assert _enrich_huggingface(repository) == 1
+    assert mock_batch.call_count == 2
+    assert mock_batch.call_args_list[1][0][2] == [{"name": "Eclipse RCP"}]
+
+
+def test_enrich_huggingface_priority_processes_only_newest_one_at_a_time():
+    repository = _make_repository(["Auto"], requested=["Newest", "Older"])
+    with patch("aiEnrichSkill.llm_client.get_pipeline", return_value=MagicMock()), \
+         patch("aiEnrichSkill.services.hf_enrichment._process_skill_batch", return_value=1) as mock_batch:
+        assert _enrich_huggingface(repository) == 1
+    assert mock_batch.call_count == 1
+    assert mock_batch.call_args[0][2] == [{"name": "Newest"}]
 
 
 def test_enrich_huggingface_no_skills():

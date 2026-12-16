@@ -68,6 +68,9 @@ def process_skill_enrichment(
             logger.exception("skill.enrich_failed", name=name)
         stop_watch.end()
         logger.debug("skill.iteration_completed", index=i + 1, total=len(names))
+        if i + 1 < len(names) and repository.has_requested_enrichment():
+            logger.info("skill.enrich_preempted", remaining=len(names) - i - 1, reason="priority_request")
+            break
     logger.info("skill.enrich_completed", updated=count, count=len(names))
     return count
 

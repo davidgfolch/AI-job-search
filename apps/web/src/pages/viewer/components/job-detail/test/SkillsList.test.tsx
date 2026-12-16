@@ -71,24 +71,17 @@ describe('SkillsList', () => {
         render(<SkillsList skills="React" />);
         
         // Find the view detail button
-        const viewBtn = screen.getByLabelText('View skill details');
+        const viewBtn = screen.getByLabelText('Edit skill');
         fireEvent.click(viewBtn);
 
-        expect(mockUpdateSkill).toHaveBeenCalledWith('React', { enrich_requested: true });
+        expect(mockUpdateSkill).not.toHaveBeenCalled();
         expect(screen.getByTestId('edit-skill-modal')).toBeInTheDocument();
         expect(screen.getByTestId('modal-skill-name')).toHaveTextContent('React'); 
     });
 
-    it('shows view detail button only for database skills', () => {
-        // Mock isInLearnList to return false for NewSkill
-        mockIsInLearnList.mockReturnValue(false);
+    it('shows view detail button for every skill', () => {
         render(<SkillsList skills="NewSkill" />);
-        expect(screen.queryByLabelText('View skill details')).not.toBeInTheDocument();
-
-        // Mock isInLearnList to return true for React
-        mockIsInLearnList.mockReturnValue(true);
-        render(<SkillsList skills="React" />);
-        expect(screen.getByLabelText('View skill details')).toBeInTheDocument();
+        expect(screen.getByLabelText('Edit skill')).toBeInTheDocument();
     });
 
     it('calls saveSkill when save is triggered in modal', () => {
@@ -96,7 +89,7 @@ describe('SkillsList', () => {
         render(<SkillsList skills="React" />);
         
         // Open modal
-        fireEvent.click(screen.getByLabelText('View skill details'));
+        fireEvent.click(screen.getByLabelText('Edit skill'));
         
         // Click save in mock modal
         fireEvent.click(screen.getByText('Save'));
@@ -116,7 +109,7 @@ describe('SkillsList', () => {
         render(<SkillsList skills="React" />);
         
         // Open modal
-        fireEvent.click(screen.getByLabelText('View skill details'));
+        fireEvent.click(screen.getByLabelText('Edit skill'));
         expect(screen.getByTestId('edit-skill-modal')).toBeInTheDocument();
         
         // Click close in mock modal
@@ -158,7 +151,7 @@ describe('SkillsList', () => {
         />);
         
         // Open React (which exists as 'react' in DB)
-        fireEvent.click(screen.getByLabelText('View skill details')); 
+        fireEvent.click(screen.getByLabelText('Edit skill')); 
         expect(screen.getByTestId('modal-skill-name')).toHaveTextContent('react');
         
         const nextBtn = screen.getByTestId('next-btn');

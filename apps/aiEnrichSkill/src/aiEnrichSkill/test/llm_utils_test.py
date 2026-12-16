@@ -70,6 +70,31 @@ def test_process_batch_inference_error():
     handle_result_fn.assert_not_called()
 
 
+def test_process_batch_preempted_discards_partial_outputs():
+    pipeline = MagicMock()
+    pipeline.tokenizer = MagicMock()
+    items = [{"id": 1, "text": "item1"}]
+    tokenizer_fn = MagicMock(side_effect=lambda t, m: "prompt")
+    build_messages_fn = MagicMock(side_effect=lambda item: [{"role": "user", "content": item["text"]}])
+    handle_result_fn = MagicMock()
+    handle_error_fn = MagicMock()
+    should_stop_fn = MagicMock(return_value=True)
+
+    def pipeline_side_effect(prompts, batch_size=None, generation_config=None, **kwargs):
+        criteria = kwargs["stopping_criteria"][0]
+        criteria.last_check = 0
+        criteria(None, None)
+        return [[{"generated_text": "partial"}]]
+
+    pipeline.side_effect = pipeline_side_effect
+
+    count = process_batch(pipeline, items, tokenizer_fn, build_messages_fn, handle_result_fn, handle_error_fn, 10.0, should_stop_fn=should_stop_fn)
+    assert count == 0
+    handle_result_fn.assert_not_called()
+    handle_error_fn.assert_not_called()
+    should_stop_fn.assert_called_once()
+
+
 @patch("aiEnrichSkill.llm_utils.get_gpu_cleanup")
 @patch("torch.cuda.empty_cache")
 @patch("torch.cuda.is_available")

@@ -6,6 +6,7 @@ export const MOCK_SKILLS = [
         category: 'Frontend',
         disabled: false,
         ai_enriched: true,
+        enrich_requested: true,
     },
     {
         name: 'Python',

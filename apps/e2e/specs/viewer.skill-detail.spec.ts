@@ -35,7 +35,7 @@ test.describe('Viewer skill detail E2E', () => {
         await expect(page.locator('#job-detail-title')).toContainText('Frontend Engineer');
         const pill = page.locator('.skill-tag-learn').filter({ hasText: 'React' }).first();
         await expect(pill).toBeVisible();
-        const icon = pill.getByLabel('View skill details').locator('.skill-detail-icon');
+        const icon = pill.getByLabel('Edit skill').locator('.skill-detail-icon');
         await expect(icon).toBeVisible();
         const iconColor = await icon.evaluate((el) => getComputedStyle(el).color);
         expect(iconColor).not.toBe('rgb(131, 185, 16)');
@@ -48,7 +48,7 @@ test.describe('Viewer skill detail E2E', () => {
         await expect(page.locator('#job-detail-title')).toContainText('Frontend Engineer');
 
         const pill = page.locator('.skill-tag-learn').filter({ hasText: 'React' }).first();
-        await pill.getByLabel('View skill details').hover();
+        await pill.getByLabel('Edit skill').hover();
         const tooltip = page.getByRole('tooltip');
         await expect(tooltip).toBeVisible();
         await expect(tooltip).toContainText('A JavaScript library for building user interfaces');
