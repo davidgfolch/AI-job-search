@@ -95,6 +95,25 @@ def test_save_skill_result_normalizes_category_before_writing():
     assert mysql.executeAndCommit.call_args[0][1] == ["Desc", "Tool, Framework", "Python"]
 
 
+def test_save_skill_result_fits_overlong_category_in_column_width():
+    from ..skill_repository import CATEGORY_MAX_LENGTH
+
+    mysql = MagicMock()
+    long_category = ", ".join(f"Category label number {i}" for i in range(30))
+    SkillRepository(mysql).save_skill_result("Python", "Desc", long_category, [])
+    saved = mysql.executeAndCommit.call_args[0][1][1]
+    assert len(saved) <= CATEGORY_MAX_LENGTH
+    assert saved.startswith("Category Label Number 0, ")
+
+
+def test_save_category_caps_overlong_category():
+    from ..skill_repository import CATEGORY_MAX_LENGTH
+
+    mysql = MagicMock()
+    SkillRepository(mysql).save_category("Ragas", "x" * 400)
+    assert mysql.executeAndCommit.call_args[0][1][0] == "x" * CATEGORY_MAX_LENGTH
+
+
 @patch("aiEnrichSkill.repositories.skill_repository.get_skill_context", return_value="Django, Flask")
 def test_fetch_skill_context_delegates_to_commonlib(mock_context):
     mysql = MagicMock()

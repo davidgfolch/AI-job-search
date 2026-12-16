@@ -48,6 +48,23 @@ MERGE_SKILL_QUERY = (
 )
 DELETE_SKILL_QUERY = "DELETE FROM job_skills WHERE LOWER(name) = LOWER(%s)"
 SKILL_TABLES = ("jobs", "job_snapshots")
+CATEGORY_MAX_LENGTH = 255
+
+
+def _fit_category(raw: str) -> str:
+    """Normalize a category field and keep it within the `category` column width, dropping whole labels first."""
+    labels = normalize_categories(raw)
+    kept: list[str] = []
+    length = 0
+    for label in labels:
+        addition = len(label) + (2 if kept else 0)
+        if length + addition > CATEGORY_MAX_LENGTH:
+            break
+        kept.append(label)
+        length += addition
+    if kept:
+        return ", ".join(kept)
+    return ", ".join(labels)[:CATEGORY_MAX_LENGTH]
 
 
 class SkillRepository:
@@ -83,7 +100,7 @@ class SkillRepository:
         return (row[0], row[1], row[2]) if row else None
 
     def save_category(self, name: str, category: str) -> None:
-        self._mysql.executeAndCommit(UPDATE_CATEGORY_QUERY, [category, name])
+        self._mysql.executeAndCommit(UPDATE_CATEGORY_QUERY, [category[:CATEGORY_MAX_LENGTH], name])
 
     def fetch_categories(self) -> list[str]:
         """Normalized vocabulary already in use, so the prompt can reuse instead of minting synonyms."""
@@ -105,7 +122,7 @@ class SkillRepository:
         self._mysql.executeAndCommit(UPDATE_LEARNING_PATH_QUERY, [serialize_learning_path(learning_path), name])
 
     def save_skill_result(self, name: str, description: str, category: str, learning_path: Sequence[LearningPathLink | str]) -> None:
-        category = ", ".join(normalize_categories(category))
+        category = _fit_category(category)
         if learning_path:
             self._mysql.executeAndCommit(DESCRIPTION_AND_PATH_UPDATE, [description, category, serialize_learning_path(learning_path), name])
         else:
