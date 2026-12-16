@@ -5,9 +5,9 @@ import * as useLearnListHook from '../skillsManager/hooks/useLearnList';
 import { 
     initialSkills, 
     setupLearnListMock, 
-    mockReorderSkills, 
     mockRemoveSkill, 
     mockSaveSkill,
+    mockUpdateSkill,
     MockEditSkillModal 
 } from './SkillsManager.test.utils';
 import type { ComponentProps } from 'react';
@@ -26,7 +26,6 @@ describe('SkillsManager', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     setupLearnListMock(useLearnListHook);
-    vi.spyOn(window, 'confirm').mockImplementation(() => true);
   });
 
   describe('Rendering', () => {
@@ -65,26 +64,25 @@ describe('SkillsManager', () => {
   });
 
   describe('Interactions', () => {
-      it('calls reorderSkills when dragging and dropping', () => {
+      it('calls removeSkill only after confirmation', () => {
         render(<SkillsManager />);
-        const rows = screen.getAllByRole('row');
-        // Source: React (index 1), Target: TypeScript (index 2)
-        const [sourceRow, targetRow] = [rows[1], rows[2]]; 
-        const mockDataTransfer = { effectAllowed: '', dropEffect: '' };
-        
-        fireEvent.dragStart(sourceRow, { dataTransfer: mockDataTransfer });
-        fireEvent.dragOver(targetRow, { dataTransfer: mockDataTransfer });
-        fireEvent.drop(targetRow, { dataTransfer: mockDataTransfer });
-        
-        expect(mockReorderSkills).toHaveBeenCalled();
-        expect(mockReorderSkills.mock.calls[0][0]).toHaveLength(3);
+        fireEvent.click(screen.getAllByTitle('Delete Skill')[0]);
+        expect(mockRemoveSkill).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+        expect(mockRemoveSkill).toHaveBeenCalledWith('React');
       });
 
-      it('calls removeSkill when delete button is clicked and confirmed', () => {
+      it('does not remove the skill when confirmation is cancelled', () => {
         render(<SkillsManager />);
-        fireEvent.click(screen.getAllByTitle('Remove Skill')[0]);
-        expect(window.confirm).toHaveBeenCalled();
-        expect(mockRemoveSkill).toHaveBeenCalledWith('React');
+        fireEvent.click(screen.getAllByTitle('Delete Skill')[0]);
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+        expect(mockRemoveSkill).not.toHaveBeenCalled();
+      });
+
+      it('toggles a skill disabled state', () => {
+        render(<SkillsManager />);
+        fireEvent.click(screen.getAllByTitle('Disable Skill')[0]);
+        expect(mockUpdateSkill).toHaveBeenCalledWith('React', { disabled: true });
       });
   });
 

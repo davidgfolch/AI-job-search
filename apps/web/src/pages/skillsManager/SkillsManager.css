@@ -74,9 +74,6 @@
 }
 
 /* Column widths */
-.col-handle { 
-  width: 40px; 
-}
 .col-skill { 
   width: 20%; 
 }
@@ -85,7 +82,7 @@
   width: 25%; 
 }
 .col-actions { 
-  width: 100px; 
+  width: 130px; 
   padding-left: 1rem;
 }
 
@@ -122,29 +119,6 @@
 
 .skill-row:hover {
   background-color: var(--bg-hover);
-}
-
-.skill-row.dragging {
-  opacity: 0.5;
-  background-color: var(--bg-hover);
-}
-
-.skill-row.drag-over {
-  border-top: 2px solid var(--primary-color);
-}
-
-.drag-handle {
-  cursor: grab;
-  color: var(--text-secondary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  padding-top: 0.5rem;
-}
-
-.drag-handle:active {
-  cursor: grabbing;
 }
 
 .skill-name {

@@ -74,14 +74,14 @@ describe('useLearnList', () => {
         await waitFor(() => expect(mockClient.get).toHaveBeenCalledTimes(2));
     });
 
-    it('removeSkill should hard delete if skill has no content', async () => {
+    it('removeSkill should hard delete the skill from the database', async () => {
         const { result } = await setupHook();
         mockClient.delete.mockResolvedValue({ data: 'success' });
         mockClient.get.mockResolvedValueOnce({ data: mockSkills });
 
-        await act(async () => await result.current.removeSkill('EmptySkill'));
+        await act(async () => await result.current.removeSkill('React'));
 
-        expect(mockClient.delete).toHaveBeenCalledWith('/skills/EmptySkill');
+        expect(mockClient.delete).toHaveBeenCalledWith('/skills/React');
         await waitFor(() => expect(mockClient.get).toHaveBeenCalledTimes(2));
     });
 
@@ -90,15 +90,6 @@ describe('useLearnList', () => {
         expect(result.current.isInLearnList('React')).toBe(true);
         expect(result.current.isInLearnList('Node')).toBe(false);
         expect(result.current.isInLearnList('Ghost')).toBe(false);
-    });
-
-    it('reorders skills locally', async () => {
-        const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-        const { result } = await setupHook();
-        const newOrder = [mockSkills[1], mockSkills[0], mockSkills[2]];
-        await act(async () => await result.current.reorderSkills(newOrder));
-        await waitFor(() => expect(result.current.learnList).toEqual(newOrder));
-        consoleSpy.mockRestore();
     });
 
     it('updates skill details via API', async () => {

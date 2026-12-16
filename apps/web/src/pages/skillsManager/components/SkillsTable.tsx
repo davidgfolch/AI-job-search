@@ -4,9 +4,9 @@ import type { Skill } from '../hooks/useLearnList';
 
 interface SkillsTableProps {
   skills: Skill[];
-  onReorder: (skills: Skill[]) => void;
   onEdit: (skill: Skill) => void;
   onRemove: (skillName: string) => void;
+  onToggleDisabled: (skill: Skill) => void;
   onRemoveLearningPathLink: (skillName: string, linkIndex: number) => void;
 }
 
@@ -24,41 +24,12 @@ const SkillDescriptionCell = ({ description }: { description: string }) => {
   );
 };
 
-export const SkillsTable = ({ skills, onReorder, onEdit, onRemove, onRemoveLearningPathLink }: SkillsTableProps) => {
-  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
-
-  const handleDragStart = (e: React.DragEvent<HTMLTableRowElement>, index: number) => {
-    setDraggedIndex(index);
-    e.dataTransfer.effectAllowed = 'move';
-    // Small timeout to allow the ghost image to be created before hiding the row
-    setTimeout(() => {
-        // Optional visual tweak
-    }, 0);
-  };
-
-  const handleDragOver = (e: React.DragEvent<HTMLTableRowElement>) => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
-  };
-
-  const handleDrop = (e: React.DragEvent<HTMLTableRowElement>, targetIndex: number) => {
-    e.preventDefault();
-    if (draggedIndex === null || draggedIndex === targetIndex) return;
-
-    const newList = [...skills];
-    const [draggedItem] = newList.splice(draggedIndex, 1);
-    newList.splice(targetIndex, 0, draggedItem);
-    
-    onReorder(newList);
-    setDraggedIndex(null);
-  };
-
+export const SkillsTable = ({ skills, onEdit, onRemove, onToggleDisabled, onRemoveLearningPathLink }: SkillsTableProps) => {
   return (
     <div className="skills-table-container">
       <table className="skills-table">
         <thead>
           <tr>
-            <th className="col-handle"></th>
             <th className="col-skill">Skill</th>
             <th className="col-desc">Description</th>
             <th className="col-links">Learning Path</th>
@@ -66,17 +37,10 @@ export const SkillsTable = ({ skills, onReorder, onEdit, onRemove, onRemoveLearn
           </tr>
         </thead>
         <tbody>
-          {skills.map((skill, index) => (
+          {skills.map((skill) => (
             <tr
               key={skill.name}
-              draggable
-              onDragStart={(e) => handleDragStart(e, index)}
-              onDragOver={handleDragOver}
-              onDrop={(e) => handleDrop(e, index)}
-              className={`skill-row ${draggedIndex === index ? 'dragging' : ''} ${skill.disabled ? 'disabled' : ''}`}>
-              <td>
-                <div className="drag-handle" title="Drag to reorder">⋮⋮</div>
-              </td>
+              className={`skill-row ${skill.disabled ? 'disabled' : ''}`}>
               <td>
                 <span className="skill-name text-no-wrap">{skill.name}</span>
                 {skill.category && (
@@ -111,16 +75,22 @@ export const SkillsTable = ({ skills, onReorder, onEdit, onRemove, onRemoveLearn
                 </div>
               </td>
               <td className="actions-cell">
-                <button 
+                <button
                   className="btn-icon edit"
                   onClick={() => onEdit(skill)}
                   title="Edit Skill">
                   ✎
                 </button>
+                <button
+                  className="btn-icon toggle-disabled"
+                  onClick={() => onToggleDisabled(skill)}
+                  title={skill.disabled ? "Enable Skill" : "Disable Skill"}>
+                  {skill.disabled ? '▶' : '⏸'}
+                </button>
                 <button 
                   className="btn-icon delete"
                   onClick={() => onRemove(skill.name)}
-                  title="Remove Skill">
+                  title="Delete Skill">
                   ×
                 </button>
               </td>

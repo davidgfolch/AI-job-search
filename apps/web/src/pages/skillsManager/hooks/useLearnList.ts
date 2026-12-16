@@ -56,14 +56,9 @@ export const useLearnList = () => {
 
   const toggleSkill = async (skillName: string) => {
     const skill = skillExists(skillName);
-    if (skill && !skill.disabled) {
-        // Remove (soft delete)
-        await removeSkill(skillName);
-    } else if (skill && skill.disabled) {
-        // Re-enable
-        updateMutation.mutate({ name: skillName, updates: { disabled: false } });
+    if (skill) {
+        updateMutation.mutate({ name: skillName, updates: { disabled: !skill.disabled } });
     } else {
-        // Create
         createMutation.mutate({
             name: skillName.trim(),
             description: '',
@@ -78,35 +73,19 @@ export const useLearnList = () => {
     return !!skill && !skill.disabled;
   };
 
-  const reorderSkills = async (newList: Skill[]) => {
-    // DB doesn't support reordering easily without an 'order' field. 
-    // For now, we update local state by updating cache, but this will be reset on refetch.
-    queryClient.setQueryData(['skills'], newList);
-    console.warn("Reordering not fully supported in Database mode yet.");
-  };
-
   const updateSkill = async (name: string, updates: Partial<Skill>) => {
     updateMutation.mutate({ name, updates });
   };
 
   const removeSkill = async (skillName: string) => {
-     const skill = skillExists(skillName);
-      if (!skill) return;
-
-      const hasContent = (skill.description && skill.description.trim().length > 0) || 
-                        (skill.learningPath && skill.learningPath.length > 0);
-
-      if (hasContent) {
-         updateMutation.mutate({ name: skillName, updates: { disabled: true } });
-      } else {
-         deleteMutation.mutate(skillName);
-      }
+    const skill = skillExists(skillName);
+    if (!skill) return;
+    deleteMutation.mutate(skillName);
   };
 
   return { 
       learnList, 
       toggleSkill, 
-      reorderSkills, 
       removeSkill, 
       isInLearnList, 
       updateSkill, 

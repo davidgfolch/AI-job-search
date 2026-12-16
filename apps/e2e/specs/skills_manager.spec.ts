@@ -9,6 +9,7 @@ test.use({
 
 const SKILLS_POST = (req: { method(): string; url(): string }) => req.method() === 'POST' && /\/api\/skills\/.+/.test(req.url());
 const SKILLS_PUT = (req: { method(): string; url(): string }) => req.method() === 'PUT' && /\/api\/skills\/.+/.test(req.url());
+const SKILLS_DELETE = (req: { method(): string; url(): string }) => req.method() === 'DELETE' && /\/api\/skills\/.+/.test(req.url());
 
 async function setupSkillsMocks(page: Page) {
     await setupAppBootstrapMocks(page);
@@ -99,13 +100,21 @@ test.describe('Skills Manager E2E', () => {
         expect(request.postDataJSON().description).toBe('Updated React description');
     });
 
-    test('should remove a skill with content by disabling it', async ({ page }) => {
-        page.on('dialog', dialog => dialog.accept());
+    test('should disable and enable a skill', async ({ page }) => {
         await page.goto(`${BASE_URL}/skills-manager`);
-        const putRequest = page.waitForRequest(SKILLS_PUT);
-        await page.locator('.skill-row').filter({ hasText: 'Python' }).getByTitle('Remove Skill').click();
-        const request = await putRequest;
-        expect(request.url()).toContain('/api/skills/Python');
+        const disableRequest = page.waitForRequest(SKILLS_PUT);
+        await page.locator('.skill-row').filter({ hasText: 'React' }).getByTitle('Disable Skill').click();
+        const request = await disableRequest;
+        expect(request.url()).toContain('/api/skills/React');
         expect(request.postDataJSON()).toEqual({ disabled: true });
+    });
+
+    test('should delete a skill after confirmation', async ({ page }) => {
+        await page.goto(`${BASE_URL}/skills-manager`);
+        await page.locator('.skill-row').filter({ hasText: 'Python' }).getByTitle('Delete Skill').click();
+        const deleteRequest = page.waitForRequest(SKILLS_DELETE);
+        await page.getByRole('button', { name: 'Confirm' }).click();
+        const request = await deleteRequest;
+        expect(request.url()).toContain('/api/skills/Python');
     });
 });

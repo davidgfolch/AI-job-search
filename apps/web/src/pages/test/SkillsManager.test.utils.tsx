@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { vi } from 'vitest';
 import { type Skill, type useLearnList } from '../skillsManager/hooks/useLearnList';
 
-export const mockReorderSkills = vi.fn();
 export const mockRemoveSkill = vi.fn();
 export const mockSaveSkill = vi.fn();
 export const mockUpdateSkill = vi.fn();
@@ -16,7 +15,6 @@ export const initialSkills: Skill[] = [
 export const setupLearnListMock = (hookModule: typeof import('../skillsManager/hooks/useLearnList'), skills: Skill[] = initialSkills) => {
     vi.mocked(hookModule.useLearnList).mockReturnValue({
       learnList: skills,
-      reorderSkills: mockReorderSkills,
       removeSkill: mockRemoveSkill,
       updateSkill: mockUpdateSkill,
       saveSkill: mockSaveSkill,

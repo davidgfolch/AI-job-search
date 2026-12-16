@@ -6,17 +6,24 @@ import { generateSkillsMarkdown } from './utils/skillUtils';
 import { downloadFile } from '../common/utils/fileUtils';
 import ReactMarkdownCustom from '../common/components/core/ReactMarkdownCustom';
 import PageHeader from '../common/components/PageHeader';
+import ConfirmModal from '../common/components/core/ConfirmModal';
+import { useConfirmationModal } from '../common/hooks/useConfirmationModal';
 import './SkillsManager.css';
 
 const SkillsManager = () => {
-  const { learnList, reorderSkills, removeSkill, saveSkill, updateSkill, isLoading, error } = useLearnList();
+  const { learnList, removeSkill, saveSkill, updateSkill, isLoading, error } = useLearnList();
   const [editingSkill, setEditingSkill] = useState<Skill | null>(null);
   const [viewMode, setViewMode] = useState<'table' | 'markdown'>('table');
+  const confirmationModal = useConfirmationModal();
 
   const handleRemove = (skill: string) => {
-    if (window.confirm(`Remove "${skill}" from learn list?`)) {
+    confirmationModal.confirm(`Delete "${skill}" from the database?`, () => {
       removeSkill(skill);
-    }
+    });
+  };
+
+  const handleToggleDisabled = (skill: Skill) => {
+    updateSkill(skill.name, { disabled: !skill.disabled });
   };
 
   const handleRemoveLearningPathLink = (skillName: string, linkIndex: number) => {
@@ -81,9 +88,9 @@ const SkillsManager = () => {
         viewMode === 'table' ? (
           <SkillsTable 
             skills={learnList}
-            onReorder={reorderSkills}
             onEdit={setEditingSkill}
             onRemove={handleRemove}
+            onToggleDisabled={handleToggleDisabled}
             onRemoveLearningPathLink={handleRemoveLearningPathLink}
           />
         ) : (
@@ -101,6 +108,13 @@ const SkillsManager = () => {
           onClose={() => setEditingSkill(null)}
         />
       )}
+
+      <ConfirmModal
+        isOpen={confirmationModal.isOpen}
+        message={confirmationModal.message}
+        onConfirm={confirmationModal.handleConfirm}
+        onCancel={confirmationModal.close}
+      />
     </div>
     </>
   );
