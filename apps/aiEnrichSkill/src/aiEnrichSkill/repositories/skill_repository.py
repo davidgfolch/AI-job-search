@@ -1,7 +1,7 @@
 from typing import List, Sequence
 
 from commonlib.repositories.skill_repository import DESCRIPTION_AND_PATH_UPDATE, DESCRIPTION_UPDATE, get_skill_context
-from commonlib.skill_category import normalize_categories
+from commonlib.skill_category import MAX_CATEGORY_LABELS, normalize_categories
 from commonlib.skill_learning_path import LearningPathLink, serialize_learning_path
 from commonlib.skill_names import replace_skill_token
 from commonlib.sql.mysqlUtil import MysqlUtil
@@ -48,23 +48,11 @@ MERGE_SKILL_QUERY = (
 )
 DELETE_SKILL_QUERY = "DELETE FROM job_skills WHERE LOWER(name) = LOWER(%s)"
 SKILL_TABLES = ("jobs", "job_snapshots")
-CATEGORY_MAX_LENGTH = 255
 
 
 def _fit_category(raw: str) -> str:
-    """Normalize a category field and keep it within the `category` column width, dropping whole labels first."""
-    labels = normalize_categories(raw)
-    kept: list[str] = []
-    length = 0
-    for label in labels:
-        addition = len(label) + (2 if kept else 0)
-        if length + addition > CATEGORY_MAX_LENGTH:
-            break
-        kept.append(label)
-        length += addition
-    if kept:
-        return ", ".join(kept)
-    return ", ".join(labels)[:CATEGORY_MAX_LENGTH]
+    """Normalize a category field and keep at most the allowed number of labels."""
+    return ", ".join(normalize_categories(raw, max_labels=MAX_CATEGORY_LABELS))
 
 
 class SkillRepository:
@@ -100,7 +88,7 @@ class SkillRepository:
         return (row[0], row[1], row[2]) if row else None
 
     def save_category(self, name: str, category: str) -> None:
-        self._mysql.executeAndCommit(UPDATE_CATEGORY_QUERY, [category[:CATEGORY_MAX_LENGTH], name])
+        self._mysql.executeAndCommit(UPDATE_CATEGORY_QUERY, [_fit_category(category), name])
 
     def fetch_categories(self) -> list[str]:
         """Normalized vocabulary already in use, so the prompt can reuse instead of minting synonyms."""

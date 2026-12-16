@@ -39,3 +39,8 @@ def test_normalize_category(raw, expected):
 ])
 def test_normalize_categories(raw, expected):
     assert normalize_categories(raw) == expected
+
+
+def test_normalize_categories_can_cap_label_count():
+    raw = "Tool, Library, Cloud, Security, AI, Data"
+    assert normalize_categories(raw, max_labels=4) == ["Tool", "Library", "Cloud", "Security"]

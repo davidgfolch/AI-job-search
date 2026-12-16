@@ -1,6 +1,6 @@
-from commonlib.skill_category import normalize_categories
+from commonlib.skill_category import MAX_CATEGORY_LABELS, normalize_categories
 
-MAX_LABELS = 4
+MAX_LABELS = MAX_CATEGORY_LABELS
 MAX_DESCRIPTION_CHARS = 700
 MAX_CONTEXT_CHARS = 500
 
@@ -38,6 +38,6 @@ def parse_category_review(raw: str, max_labels: int = MAX_LABELS) -> str:
         return ""
     for line in str(raw).strip().splitlines():
         if line.strip():
-            labels = normalize_categories(line)[:max_labels]
+            labels = normalize_categories(line, max_labels=max_labels)
             return ", ".join(labels)
     return ""

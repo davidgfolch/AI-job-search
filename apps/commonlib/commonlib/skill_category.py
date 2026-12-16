@@ -2,6 +2,7 @@ import re
 
 _TRAILING_PUNCT = ".,;:!?\"'`*[]"
 _IGNORED = frozenset({"other", "uncategorized", "none", "n/a"})
+MAX_CATEGORY_LABELS = 4
 
 
 def normalize_category(value: str) -> str:
@@ -33,11 +34,13 @@ def _singularize(label: str) -> str:
     return " ".join(words)
 
 
-def normalize_categories(raw) -> list[str]:
+def normalize_categories(raw, max_labels: int | None = None) -> list[str]:
     """Split a free-text category field into unique normalized labels, in original order."""
     names: list[str] = []
     seen: set[str] = set()
     for part in str(raw or "").replace(";", ",").replace("\n", ",").split(","):
+        if max_labels is not None and len(names) >= max_labels:
+            break
         name = normalize_category(part)
         if name and name.lower() not in seen:
             seen.add(name.lower())

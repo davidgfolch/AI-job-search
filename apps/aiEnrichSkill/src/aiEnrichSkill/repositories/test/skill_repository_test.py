@@ -95,23 +95,25 @@ def test_save_skill_result_normalizes_category_before_writing():
     assert mysql.executeAndCommit.call_args[0][1] == ["Desc", "Tool, Framework", "Python"]
 
 
-def test_save_skill_result_fits_overlong_category_in_column_width():
-    from ..skill_repository import CATEGORY_MAX_LENGTH
-
+def test_save_skill_result_caps_category_to_max_labels():
     mysql = MagicMock()
-    long_category = ", ".join(f"Category label number {i}" for i in range(30))
+    long_category = ", ".join(f"Label {i}" for i in range(30))
     SkillRepository(mysql).save_skill_result("Python", "Desc", long_category, [])
     saved = mysql.executeAndCommit.call_args[0][1][1]
-    assert len(saved) <= CATEGORY_MAX_LENGTH
-    assert saved.startswith("Category Label Number 0, ")
+    assert saved == "Label 0, Label 1, Label 2, Label 3"
 
 
-def test_save_category_caps_overlong_category():
-    from ..skill_repository import CATEGORY_MAX_LENGTH
-
+def test_save_skill_result_drops_repeated_vocabulary_echo():
     mysql = MagicMock()
-    SkillRepository(mysql).save_category("Ragas", "x" * 400)
-    assert mysql.executeAndCommit.call_args[0][1][0] == "x" * CATEGORY_MAX_LENGTH
+    echo = ", ".join(["Tool", "Framework", "Library", "Cloud", "Data", "AI", "Testing", "Security"] * 5)
+    SkillRepository(mysql).save_skill_result("Python", "Desc", echo, [])
+    assert mysql.executeAndCommit.call_args[0][1][1] == "Tool, Framework, Library, Cloud"
+
+
+def test_save_category_normalizes_and_caps_labels():
+    mysql = MagicMock()
+    SkillRepository(mysql).save_category("Ragas", "Tools, Frameworks, Cloud, Testing, AI, Data")
+    assert mysql.executeAndCommit.call_args[0][1][0] == "Tool, Framework, Cloud, Testing"
 
 
 @patch("aiEnrichSkill.repositories.skill_repository.get_skill_context", return_value="Django, Flask")
