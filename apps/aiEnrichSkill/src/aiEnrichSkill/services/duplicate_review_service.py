@@ -10,13 +10,25 @@ from commonlib.services.metrics_collector import MetricsCollector
 from commonlib.skill_duplicates import build_duplicate_messages, parse_duplicate_pairs
 
 from ..config import get_backend, get_ollama_base_url, get_ollama_model, get_provider_model, get_timeout
-from ..learning_config import get_dedup_batch, get_dedup_max_names
+from ..learning_config import get_dedup_batch
 from ..repositories.skill_repository import SkillRepository
 from .idle_scheduler import DuplicateReviewScheduler
 
 logger = get_logger("aiEnrichSkill.duplicate_review_service")
 collector = MetricsCollector()
 MODULE = "aiEnrichSkillDuplicateReview"
+
+
+def _unique_names(names: list[str]) -> list[str]:
+    """Keep the first spelling of each name, comparing case-insensitively."""
+    seen: set[str] = set()
+    result: list[str] = []
+    for name in names:
+        key = name.lower()
+        if key not in seen:
+            seen.add(key)
+            result.append(name)
+    return result
 
 
 def _ollama_pairs(names: list[str], pending: list[str], ollama_base_url: Optional[str] = None) -> str:
@@ -80,7 +92,7 @@ def review_duplicate_skills(repository: SkillRepository, ollama_base_url: Option
         logger.info("skill.dedup.yielded", reason="priority_work")
         scheduler.note_stopped()
         return 0
-    names = list(dict.fromkeys([*repository.fetch_all_skill_names(get_dedup_max_names()), *pending]))
+    names = _unique_names([*repository.fetch_all_skill_names(), *pending])
     provider = get_backend()
     cloud = is_cloud(provider)
     start = time.time()

@@ -4,11 +4,10 @@ from ..duplicate_review_service import review_duplicate_skills
 
 
 @patch("aiEnrichSkill.services.duplicate_review_service.get_backend", return_value="ollama")
-@patch("aiEnrichSkill.services.duplicate_review_service.get_dedup_max_names", return_value=50)
 @patch("aiEnrichSkill.services.duplicate_review_service.get_dedup_batch", return_value=10)
 @patch("aiEnrichSkill.services.duplicate_review_service.request_slot")
 @patch("aiEnrichSkill.services.duplicate_review_service.generate_duplicate_pairs", return_value='{"Camel": "Apache Camel"}')
-def test_review_duplicate_skills_merges_aliases_and_marks_verified(_gen, _slot, _batch, _max, _backend):
+def test_review_duplicate_skills_merges_aliases_and_marks_verified(_gen, _slot, _batch, _backend):
     repository = MagicMock()
     repository.fetch_pending_duplicate_names.return_value = ["Camel"]
     repository.fetch_all_skill_names.return_value = ["Camel", "Apache Camel"]

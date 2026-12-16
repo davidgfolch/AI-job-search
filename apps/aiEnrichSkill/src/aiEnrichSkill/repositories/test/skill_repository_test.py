@@ -124,7 +124,7 @@ def test_save_category_updates_only_category():
     mysql = MagicMock()
     SkillRepository(mysql).save_category("Ragas", "Framework, AI")
     query, params = mysql.executeAndCommit.call_args[0]
-    assert query == "UPDATE job_skills SET category = %s WHERE name = %s"
+    assert query == "UPDATE job_skills SET category = %s WHERE LOWER(name) = LOWER(%s)"
     assert params == ["Framework, AI", "Ragas"]
 
 
@@ -141,7 +141,7 @@ def test_mark_skills_verified_updates_each_name():
     mysql = MagicMock()
     SkillRepository(mysql).mark_skills_verified(["Camel", "S3"])
     assert mysql.executeAndCommit.call_count == 2
-    assert mysql.executeAndCommit.call_args[0][0] == "UPDATE job_skills SET verified = 1 WHERE name = %s"
+    assert mysql.executeAndCommit.call_args[0][0] == "UPDATE job_skills SET verified = 1 WHERE LOWER(name) = LOWER(%s)"
 
 
 def test_merge_skill_copies_missing_metadata_deletes_alias_and_renames_jobs():
@@ -159,7 +159,7 @@ def test_merge_skill_copies_missing_metadata_deletes_alias_and_renames_jobs():
     merge_query, merge_args = mysql.executeAndCommit.call_args_list[0][0]
     assert "verified = GREATEST" in merge_query
     assert merge_args == ["desc", "Framework", None, 1, 0, 1, "Apache Camel"]
-    assert mysql.executeAndCommit.call_args_list[1][0][0] == "DELETE FROM job_skills WHERE name = %s"
+    assert mysql.executeAndCommit.call_args_list[1][0][0] == "DELETE FROM job_skills WHERE LOWER(name) = LOWER(%s)"
     update_query, update_args = mysql.executeAndCommit.call_args_list[2][0]
     assert "UPDATE jobs SET" in update_query
     assert update_args == ["Apache Camel, Kafka", "Apache Camel", 1]
@@ -173,25 +173,3 @@ def test_merge_skill_returns_false_for_missing_rows_or_same_name():
     assert SkillRepository(mysql).merge_skill("Python", "Python") is False
     mysql.executeAndCommit.assert_not_called()
 
-
-def test_learn_skills_from_keywords_queries_each_keyword_and_inserts_new_names():
-    mysql = MagicMock()
-    mysql.fetchAll.side_effect = [[("Camel, Kafka", "Camel")], [("S3", None)]]
-    mysql.executeAndCommit.return_value = 1
-    assert SkillRepository(mysql).learn_skills_from_keywords(["java", "python"], limit=50) == 3
-    assert mysql.fetchAll.call_count == 2
-    query, params = mysql.fetchAll.call_args_list[0][0]
-    assert "title LIKE %s OR markdown LIKE %s" in query
-    assert params == ("%java%", "%java%", 50)
-    assert mysql.executeAndCommit.call_count == 3
-    assert mysql.executeAndCommit.call_args_list[0][0][0] == "INSERT IGNORE INTO job_skills (name, ai_enriched, verified) VALUES (%s, 0, 0)"
-
-
-def test_learn_skills_without_keywords_reads_recent_enriched_jobs():
-    mysql = MagicMock()
-    mysql.fetchAll.return_value = [("Python", "")]
-    mysql.executeAndCommit.return_value = 0
-    assert SkillRepository(mysql).learn_skills_from_keywords([], limit=10) == 0
-    query, params = mysql.fetchAll.call_args[0]
-    assert "ORDER BY created DESC LIMIT %s" in query
-    assert params == (10,)

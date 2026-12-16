@@ -3,7 +3,7 @@ from typing import List, Sequence
 from commonlib.repositories.skill_repository import DESCRIPTION_AND_PATH_UPDATE, DESCRIPTION_UPDATE, get_skill_context
 from commonlib.skill_category import normalize_categories
 from commonlib.skill_learning_path import LearningPathLink, serialize_learning_path
-from commonlib.skill_names import replace_skill_token, split_skill_names
+from commonlib.skill_names import replace_skill_token
 from commonlib.sql.mysqlUtil import MysqlUtil
 
 PENDING_ENRICHMENT_QUERY = (
@@ -17,26 +17,26 @@ PENDING_LEARNING_PATH_QUERY = (
     "ORDER BY disabled ASC, name ASC LIMIT %s"
 )
 UPDATE_LEARNING_PATH_QUERY = (
-    "UPDATE job_skills SET learning_path = %s WHERE name = %s "
+    "UPDATE job_skills SET learning_path = %s WHERE LOWER(name) = LOWER(%s) "
     "AND (learning_path IS NULL OR JSON_LENGTH(learning_path) = 0)"
 )
 PENDING_PRIORITY_QUERY = (
     "SELECT name FROM job_skills WHERE (((ai_enriched = 0 OR ai_enriched IS NULL) AND (verified = 0 OR verified IS NULL)"
     f"{EMPTY_DESCRIPTION_FILTER}) OR enrich_requested = 1) LIMIT 1"
 )
-SKIP_SKILL_QUERY = "UPDATE job_skills SET ai_enriched = 1, enrich_requested = 0 WHERE name = %s"
+SKIP_SKILL_QUERY = "UPDATE job_skills SET ai_enriched = 1, enrich_requested = 0 WHERE LOWER(name) = LOWER(%s)"
 CATEGORIES_QUERY = "SELECT category FROM job_skills WHERE category IS NOT NULL AND category <> '' ORDER BY category"
 PENDING_CATEGORY_REVIEW_QUERY = (
     "SELECT name FROM job_skills WHERE ai_enriched = 1 "
     "AND (category IS NULL OR TRIM(category) = '' OR LOWER(category) LIKE '%other%' OR LOWER(category) LIKE '%uncategorized%') "
     "ORDER BY disabled ASC, name ASC LIMIT %s"
 )
-SKILL_CATEGORY_INPUT_QUERY = "SELECT name, COALESCE(category, ''), COALESCE(description, '') FROM job_skills WHERE name = %s"
-UPDATE_CATEGORY_QUERY = "UPDATE job_skills SET category = %s WHERE name = %s"
+SKILL_CATEGORY_INPUT_QUERY = "SELECT name, COALESCE(category, ''), COALESCE(description, '') FROM job_skills WHERE LOWER(name) = LOWER(%s)"
+UPDATE_CATEGORY_QUERY = "UPDATE job_skills SET category = %s WHERE LOWER(name) = LOWER(%s)"
 PENDING_DUPLICATE_NAMES_QUERY = "SELECT name FROM job_skills WHERE verified = 0 ORDER BY name LIMIT %s"
-ALL_SKILL_NAMES_QUERY = "SELECT name FROM job_skills ORDER BY name LIMIT %s"
-MARK_SKILLS_VERIFIED_QUERY = "UPDATE job_skills SET verified = 1 WHERE name = %s"
-SKILL_ROW_QUERY = "SELECT name, description, category, learning_path, ai_enriched, verified, enrich_requested FROM job_skills WHERE name = %s"
+ALL_SKILL_NAMES_QUERY = "SELECT name FROM job_skills ORDER BY name"
+MARK_SKILLS_VERIFIED_QUERY = "UPDATE job_skills SET verified = 1 WHERE LOWER(name) = LOWER(%s)"
+SKILL_ROW_QUERY = "SELECT name, description, category, learning_path, ai_enriched, verified, enrich_requested FROM job_skills WHERE LOWER(name) = LOWER(%s)"
 MERGE_SKILL_QUERY = (
     "UPDATE job_skills SET "
     "description = COALESCE(NULLIF(description, ''), %s), "
@@ -44,20 +44,9 @@ MERGE_SKILL_QUERY = (
     "learning_path = CASE WHEN (learning_path IS NULL OR JSON_LENGTH(learning_path) = 0) THEN %s ELSE learning_path END, "
     "ai_enriched = GREATEST(COALESCE(ai_enriched, 0), COALESCE(%s, 0)), "
     "verified = GREATEST(COALESCE(verified, 0), COALESCE(%s, 0)), "
-    "enrich_requested = GREATEST(COALESCE(enrich_requested, 0), COALESCE(%s, 0)) WHERE name = %s"
+    "enrich_requested = GREATEST(COALESCE(enrich_requested, 0), COALESCE(%s, 0)) WHERE LOWER(name) = LOWER(%s)"
 )
-DELETE_SKILL_QUERY = "DELETE FROM job_skills WHERE name = %s"
-INSERT_INFERRED_SKILL_QUERY = "INSERT IGNORE INTO job_skills (name, ai_enriched, verified) VALUES (%s, 0, 0)"
-ENRICHED_JOB_BY_KEYWORD_QUERY = (
-    "SELECT required_technologies, optional_technologies FROM jobs "
-    "WHERE ai_enriched = 1 AND (required_technologies IS NOT NULL OR optional_technologies IS NOT NULL) "
-    "AND (title LIKE %s OR markdown LIKE %s) ORDER BY created DESC LIMIT %s"
-)
-RECENT_ENRICHED_JOBS_QUERY = (
-    "SELECT required_technologies, optional_technologies FROM jobs "
-    "WHERE ai_enriched = 1 AND (required_technologies IS NOT NULL OR optional_technologies IS NOT NULL) "
-    "ORDER BY created DESC LIMIT %s"
-)
+DELETE_SKILL_QUERY = "DELETE FROM job_skills WHERE LOWER(name) = LOWER(%s)"
 SKILL_TABLES = ("jobs", "job_snapshots")
 
 
@@ -125,8 +114,8 @@ class SkillRepository:
     def fetch_pending_duplicate_names(self, limit: int) -> List[str]:
         return _first_column(self._mysql.fetchAll(PENDING_DUPLICATE_NAMES_QUERY, (limit,)))
 
-    def fetch_all_skill_names(self, limit: int) -> List[str]:
-        return _first_column(self._mysql.fetchAll(ALL_SKILL_NAMES_QUERY, (limit,)))
+    def fetch_all_skill_names(self) -> List[str]:
+        return _first_column(self._mysql.fetchAll(ALL_SKILL_NAMES_QUERY))
 
     def mark_skills_verified(self, names: Sequence[str]) -> None:
         for name in names:
@@ -136,36 +125,14 @@ class SkillRepository:
         """Merge `alias` into `canonical`, delete the alias row and rename job tokens."""
         alias_row = self._mysql.fetchOne(SKILL_ROW_QUERY, alias)
         canonical_row = self._mysql.fetchOne(SKILL_ROW_QUERY, canonical)
-        if not alias_row or not canonical_row or alias == canonical:
+        if not alias_row or not canonical_row or alias.lower() == canonical.lower():
             return False
         self._mysql.executeAndCommit(MERGE_SKILL_QUERY, [
             alias_row[1], alias_row[2], alias_row[3], alias_row[4], alias_row[5], alias_row[6], canonical_row[0]
         ])
-        self._mysql.executeAndCommit(DELETE_SKILL_QUERY, [alias])
-        self._replace_skill_in_jobs(alias, canonical)
+        self._mysql.executeAndCommit(DELETE_SKILL_QUERY, [alias_row[0]])
+        self._replace_skill_in_jobs(alias_row[0], canonical_row[0])
         return True
-
-    def learn_skills_from_keywords(self, keywords: Sequence[str], limit: int = 200) -> int:
-        """Learn new skills from enriched jobs found by the business search keywords."""
-        rows = []
-        if keywords:
-            for keyword in keywords:
-                like = f"%{keyword}%"
-                rows.extend(self._mysql.fetchAll(ENRICHED_JOB_BY_KEYWORD_QUERY, (like, like, limit)) or [])
-        else:
-            rows.extend(self._mysql.fetchAll(RECENT_ENRICHED_JOBS_QUERY, (limit,)) or [])
-        names: list[str] = []
-        seen: set[str] = set()
-        for row in rows:
-            for name in split_skill_names([row[0] if len(row) > 0 else None, row[1] if len(row) > 1 else None]):
-                if name.lower() not in seen:
-                    seen.add(name.lower())
-                    names.append(name)
-        added = 0
-        for name in names:
-            if self._mysql.executeAndCommit(INSERT_INFERRED_SKILL_QUERY, [name]):
-                added += 1
-        return added
 
     def _replace_skill_in_jobs(self, alias: str, canonical: str) -> None:
         like = f"%{alias}%"

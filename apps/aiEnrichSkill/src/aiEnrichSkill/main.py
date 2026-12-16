@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-import time
 import warnings
 from importlib.metadata import version as _v
 
@@ -14,10 +13,7 @@ from commonlib.services.metrics_collector import MetricsCollector
 from commonlib.ollama_client import resolve_ollama_url
 from commonlib.ollama_discovery import maybe_persist_discovered_url
 from .config import get_enabled, get_backend, get_ollama_base_url, get_max_ollama_failures, get_category_review_enabled
-from .learning_config import (
-    get_auto_learn_enabled, get_auto_learn_interval, get_auto_learn_limit,
-    get_dedup_enabled, get_search_keywords,
-)
+from .learning_config import get_dedup_enabled
 from .repositories.skill_repository import SkillRepository
 from .services.category_review_service import enrich_skill_categories
 from .services.duplicate_review_service import review_duplicate_skills
@@ -66,7 +62,6 @@ def run():
     scheduler = LearningPathScheduler()
     category_scheduler = CategoryReviewScheduler()
     duplicate_scheduler = DuplicateReviewScheduler()
-    last_learn = 0.0
     while True:
         backend = get_backend()
         if backend != active_backend:
@@ -81,13 +76,6 @@ def run():
             if count > 0:
                 collector.persist()
                 continue
-            if get_auto_learn_enabled() and time.monotonic() - last_learn >= get_auto_learn_interval():
-                last_learn = time.monotonic()
-                learned = repository.learn_skills_from_keywords(get_search_keywords(), limit=get_auto_learn_limit())
-                if learned > 0:
-                    logger.info("skill.auto_learn.registered", added=learned)
-                    collector.persist()
-                    continue
             if should_run_learning_paths(scheduler):
                 paths = enrich_learning_paths(repository, ollama_base_url=ollama_base_url, scheduler=scheduler)
                 if paths > 0:

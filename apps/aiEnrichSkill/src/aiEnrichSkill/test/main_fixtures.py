@@ -25,7 +25,6 @@ def loop():
          \
          patch("aiEnrichSkill.main.should_run_learning_paths", return_value=False) as should, \
          patch("aiEnrichSkill.main.enrich_learning_paths", return_value=0) as paths, \
-         patch("aiEnrichSkill.main.get_auto_learn_enabled", return_value=False) as auto_learn, \
          patch("aiEnrichSkill.main.get_dedup_enabled", return_value=False) as dedup, \
          patch("aiEnrichSkill.main.review_duplicate_skills", return_value=0) as dedup_review, \
          patch("aiEnrichSkill.main.LearningPathScheduler") as scheduler:
@@ -34,4 +33,4 @@ def loop():
         scheduler.return_value.deferred = False
         yield SimpleNamespace(collector=collector, mysql=mysql, enabled=enabled, backend=backend, resolve=resolve, idle=idle,
                              enrich=enrich, log_idle=log_idle, should=should, paths=paths, scheduler=scheduler,
-                             auto_learn=auto_learn, dedup=dedup, dedup_review=dedup_review)
+                             dedup=dedup, dedup_review=dedup_review)

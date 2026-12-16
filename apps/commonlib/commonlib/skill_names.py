@@ -27,18 +27,6 @@ def split_skill_names(value) -> list[str]:
     return names
 
 
-def parse_search_keywords(raw) -> list[str]:
-    """Split the business job search setting into unique keywords."""
-    keywords: list[str] = []
-    seen: set[str] = set()
-    for part in str(raw or "").split(","):
-        keyword = " ".join(part.split())
-        if keyword and keyword.lower() not in seen:
-            seen.add(keyword.lower())
-            keywords.append(keyword)
-    return keywords
-
-
 def replace_skill_token(value, old_name: str, new_name: str) -> str | None:
     """Replace an exact comma-separated skill token; return None when nothing changed."""
     if not isinstance(value, str) or not value.strip():

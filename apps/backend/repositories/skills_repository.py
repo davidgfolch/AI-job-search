@@ -92,7 +92,7 @@ class SkillsRepository:
         with self.get_db() as db:
             # check exists
             # fetchOne expects a single ID, it will wrap it in a list
-            check = db.fetchOne("SELECT name FROM job_skills WHERE name = %s", name)
+            check = db.fetchOne("SELECT name FROM job_skills WHERE LOWER(name) = LOWER(%s)", name)
             if not check:
                 return None
             set_clauses = []
@@ -120,12 +120,12 @@ class SkillsRepository:
             if not set_clauses:
                 return name
             params.append(name)
-            query = f"UPDATE job_skills SET {', '.join(set_clauses)} WHERE name = %s"
+            query = f"UPDATE job_skills SET {', '.join(set_clauses)} WHERE LOWER(name) = LOWER(%s)"
             db.executeAndCommit(query, params)
             return name
 
     def delete_skill(self, name: str) -> bool:
         with self.get_db() as db:
-            query = "DELETE FROM job_skills WHERE name = %s"
+            query = "DELETE FROM job_skills WHERE LOWER(name) = LOWER(%s)"
             affected = db.executeAndCommit(query, [name])
             return affected > 0 or True # executeAndCommit might return headers or something, assuming success if no exception

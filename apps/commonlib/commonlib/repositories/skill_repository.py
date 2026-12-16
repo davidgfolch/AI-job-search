@@ -3,11 +3,11 @@ from commonlib.skill_context import build_skill_context
 from commonlib.skill_learning_path import LearningPathLink, serialize_learning_path
 from commonlib.sql.mysqlUtil import MysqlUtil
 
-DESCRIPTION_UPDATE = "UPDATE job_skills SET description = %s, category = %s, ai_enriched = 1, enrich_requested = 0 WHERE name = %s"
+DESCRIPTION_UPDATE = "UPDATE job_skills SET description = %s, category = %s, ai_enriched = 1, enrich_requested = 0 WHERE LOWER(name) = LOWER(%s)"
 DESCRIPTION_AND_PATH_UPDATE = (
     "UPDATE job_skills SET description = %s, category = %s, ai_enriched = 1, enrich_requested = 0, "
     "learning_path = CASE WHEN (learning_path IS NULL OR JSON_LENGTH(learning_path) = 0) "
-    "THEN %s ELSE learning_path END WHERE name = %s"
+    "THEN %s ELSE learning_path END WHERE LOWER(name) = LOWER(%s)"
 )
 SKILL_CONTEXT_QUERY = (
     "SELECT required_technologies, optional_technologies, title, markdown "
