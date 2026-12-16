@@ -13,6 +13,7 @@ from commonlib.ai_helpers import (
     is_context_too_long,
 )
 from commonlib.terminalColor import cyan
+from commonlib.skill_names import split_skill_names
 from commonlib.repositories.aiEnrichRepository import AiEnrichRepository
 from commonlib.observability import get_logger, job_log_context
 from commonlib.services.metrics_collector import MetricsCollector
@@ -137,7 +138,7 @@ def _save(repo: AiEnrichRepository, id, result: dict):
     repo.update_enrichment(id, result.get("salary", None), required, optional,
                            result.get("modality", None), result.get("hybrid_info", None))
     try:
-        repo.register_inferred_skills(list(required or []) + list(optional or []))
+        repo.register_inferred_skills(split_skill_names(required) + split_skill_names(optional))
     except Exception as ex:
         logger.warning("skill.register_failed", job_id=id, error=str(ex))
     _notify_watcher_backend([id])
