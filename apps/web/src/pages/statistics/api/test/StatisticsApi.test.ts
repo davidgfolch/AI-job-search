@@ -57,11 +57,11 @@ describe('StatisticsApi', () => {
         });
     });
 
-    it('getSkillDemandStats defaults to required skills, all categories and top 50', async () => {
+    it('getSkillDemandStats defaults to all skills, all categories and top 100', async () => {
         mockApiClient.get.mockResolvedValue({ data: { items: [], categories: ['All'] } });
         await getSkillDemandStats();
         expect(mockApiClient.get).toHaveBeenCalledWith('/statistics/skills', {
-            params: { mode: 'required', category: 'All', limit: 50 },
+            params: { mode: 'all', category: 'All', limit: 100 },
         });
     });
 

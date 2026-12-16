@@ -12,9 +12,9 @@ export const useStatistics = () => {
     const [timeRange, setTimeRange] = React.useState('Last 3 months');
     const [includeOldJobs, setIncludeOldJobs] = React.useState(true);
     const [site, setSite] = React.useState(DEFAULT_SITE);
-    const [skillMode, setSkillMode] = React.useState<'required' | 'optional' | 'all'>('required');
+    const [skillMode, setSkillMode] = React.useState<'required' | 'optional' | 'all'>('all');
     const [skillCategory, setSkillCategory] = React.useState('All');
-    const [skillLimit, setSkillLimit] = React.useState(50);
+    const [skillLimit, setSkillLimit] = React.useState(100);
 
     const { startDate, endDate } = React.useMemo(() => getDateRange(timeRange), [timeRange]);
 

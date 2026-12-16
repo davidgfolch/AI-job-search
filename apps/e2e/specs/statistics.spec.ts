@@ -90,9 +90,9 @@ test.describe('Statistics E2E', () => {
         const heights = await section.locator('.recharts-bar .recharts-rectangle').evaluateAll(bars => bars.map(bar => Number(bar.getAttribute('height'))));
         expect(heights).toEqual([...heights].sort((a, b) => b - a));
 
-        await expect(section.getByLabel('Skill type')).toHaveValue('required');
+        await expect(section.getByLabel('Skill type')).toHaveValue('all');
         await expect(section.getByLabel('Skill category')).toHaveValue('All');
-        await expect(section.getByLabel('Top N skills')).toHaveValue('50');
+        await expect(section.getByLabel('Top N skills')).toHaveValue('100');
         await section.getByLabel('Skill type').selectOption('optional');
         await expect.poll(() => requested.some(url => url.includes('mode=optional'))).toBe(true);
         await section.getByLabel('Skill category').selectOption('Backend');

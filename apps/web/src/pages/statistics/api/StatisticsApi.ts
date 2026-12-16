@@ -93,7 +93,7 @@ export const getKeywordStats = async (startDate?: string, endDate?: string): Pro
 };
 
 export const getSkillDemandStats = async (startDate?: string, endDate?: string, includeOldJobs?: boolean,
-    mode: string = 'required', category: string = 'All', limit: number = 50): Promise<SkillDemandResponse> => {
+    mode: string = 'all', category: string = 'All', limit: number = 100): Promise<SkillDemandResponse> => {
     const response = await apiClient.get(`${API_Base}/skills`, { params: { ...buildDateParams(startDate, endDate, includeOldJobs), mode, category, limit } });
     const data = response.data;
     if (Array.isArray(data)) return { items: data, categories: ['All'] };

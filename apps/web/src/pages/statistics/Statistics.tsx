@@ -168,7 +168,7 @@ const Statistics = () => {
                                         </select>
                                     </label>
                                     <label>Top
-                                        <input aria-label="Top N skills" type="number" min={1} max={200} value={skillLimit} onChange={(e) => setSkillLimit(Math.max(1, Math.min(200, Number(e.target.value) || 50)))} style={{ marginLeft: 6, width: 72 }} />
+                                        <input aria-label="Top N skills" type="number" min={1} max={200} value={skillLimit} onChange={(e) => setSkillLimit(Math.max(1, Math.min(200, Number(e.target.value) || 100)))} style={{ marginLeft: 6, width: 72 }} />
                                     </label>
                                 </div>
                                 <div style={{ flex: 1, minHeight: 0 }}>{renderSkillDemandChart((data as typeof skillDemand) || skillDemand || [], handleSkillClick, skillExists)}</div>

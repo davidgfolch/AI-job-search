@@ -30,7 +30,7 @@ const keywordAllowed = new Set(KEYWORD_SITES);
 
 const ChartCard: React.FC<ChartCardProps> = ({
     title, children, chartType, parentTimeRange, parentIncludeOldJobs, site = ALL_SITES, onExpandChange, onFilterChange, expandedChart,
-    skillMode = 'required', skillCategory = 'All', skillLimit = 50
+    skillMode = 'all', skillCategory = 'All', skillLimit = 100
 }) => {
     const [localTimeRange, setLocalTimeRange] = useState(parentTimeRange);
     const [localIncludeOldJobs, setLocalIncludeOldJobs] = useState(parentIncludeOldJobs);
