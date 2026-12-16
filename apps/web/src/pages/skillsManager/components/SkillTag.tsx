@@ -41,7 +41,7 @@ export default function SkillTag({ skill, description, learningPath, enrichReque
       title={enrichRequested ? 'Click to remove from AI enrich skills' : 'Click to AI enrich skill'}
     >
       {skill}
-      {onViewDetail && (
+      {onViewDetail && isEnriched && (
         <div className="skill-detail-container">
           <HoverTooltip content={descriptionCard} hideDelay={300} className="skill-description-card">
             <button

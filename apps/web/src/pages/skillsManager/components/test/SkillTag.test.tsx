@@ -55,16 +55,24 @@ describe('SkillTag', () => {
     it('renders view detail button', () => {
       const onToggle = vi.fn();
       const onViewDetail = vi.fn();
-      render(<SkillTag skill={skill} onToggle={onToggle} onViewDetail={onViewDetail} />);
+      render(<SkillTag skill={skill} enrichRequested onToggle={onToggle} onViewDetail={onViewDetail} />);
       
       expect(screen.getByLabelText('Edit skill')).toBeInTheDocument();
+    });
+
+    it('does not render view detail button when badge is not highlighted', () => {
+      const onToggle = vi.fn();
+      const onViewDetail = vi.fn();
+      render(<SkillTag skill={skill} onToggle={onToggle} onViewDetail={onViewDetail} />);
+      
+      expect(screen.queryByLabelText('Edit skill')).not.toBeInTheDocument();
     });
   });
 
   it('calls onViewDetail and stops propagation when button is clicked', () => {
     const onToggle = vi.fn();
     const onViewDetail = vi.fn();
-    render(<SkillTag skill="Rust" onToggle={onToggle} onViewDetail={onViewDetail} />);
+    render(<SkillTag skill="Rust" enrichRequested onToggle={onToggle} onViewDetail={onViewDetail} />);
     
     const button = screen.getByLabelText('Edit skill');
     fireEvent.click(button);
@@ -79,6 +87,7 @@ describe('SkillTag', () => {
     render(
       <SkillTag 
         skill="Rust" 
+        enrichRequested
         description="A systems programming language"
         
         onToggle={onToggle} 
@@ -99,6 +108,7 @@ describe('SkillTag', () => {
     render(
       <SkillTag 
         skill="Rust" 
+        enrichRequested
         
         onToggle={onToggle} 
         onViewDetail={onViewDetail} 

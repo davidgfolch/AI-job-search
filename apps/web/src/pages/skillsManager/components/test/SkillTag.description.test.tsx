@@ -36,7 +36,7 @@ describe('SkillTag description card', () => {
         vi.restoreAllMocks();
     });
 
-    const renderTag = () => render(<SkillTag skill="Rust" description="A systems language"onToggle={vi.fn()} onViewDetail={vi.fn()} />);
+    const renderTag = () => render(<SkillTag skill="Rust" enrichRequested description="A systems language"onToggle={vi.fn()} onViewDetail={vi.fn()} />);
 
     it('hides the card 300ms after the pointer leaves the trigger', () => {
         vi.useFakeTimers();
@@ -112,20 +112,20 @@ describe('SkillTag description card', () => {
 
     it('does not toggle the skill when the description card is clicked', () => {
         const onToggle = vi.fn();
-        render(<SkillTag skill="Rust" description="A systems language"onToggle={onToggle} onViewDetail={vi.fn()} />);
+        render(<SkillTag skill="Rust" enrichRequested description="A systems language"onToggle={onToggle} onViewDetail={vi.fn()} />);
         showCard();
         fireEvent.click(screen.getByText('A systems language'));
         expect(onToggle).not.toHaveBeenCalled();
     });
 
     it('does not render a card when the skill has no description', () => {
-        render(<SkillTag skill="Rust"onToggle={vi.fn()} onViewDetail={vi.fn()} />);
+        render(<SkillTag skill="Rust" enrichRequested onToggle={vi.fn()} onViewDetail={vi.fn()} />);
         showCard();
         expect(document.querySelector('.skill-description-card')).toBeNull();
     });
 
     it('shows learning path links in the card, even without a description', () => {
-        render(<SkillTag skill="Rust" learningPath={[{ url: 'https://example.com/rust', source: 'llm' }]}onToggle={vi.fn()} onViewDetail={vi.fn()} />);
+        render(<SkillTag skill="Rust" enrichRequested learningPath={[{ url: 'https://example.com/rust', source: 'llm' }]}onToggle={vi.fn()} onViewDetail={vi.fn()} />);
         showCard();
         expect(screen.getByRole('link', { name: 'https://example.com/rust' })).toHaveAttribute('href', 'https://example.com/rust');
     });

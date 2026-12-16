@@ -24,8 +24,8 @@ const mockToggleSkill = vi.fn();
 const mockIsInLearnList = vi.fn();
 const mockUpdateSkill = vi.fn();
 const mockLearnList = [
-    { name: 'React', description: 'React Desc', learningPath: [], disabled: false },
-    { name: 'Node.js', description: 'Node Desc', learningPath: [], disabled: false }
+    { name: 'React', description: 'React Desc', learningPath: [], disabled: false, enrich_requested: true },
+    { name: 'Node.js', description: 'Node Desc', learningPath: [], disabled: false, enrich_requested: true }
 ];
 
 vi.mock('../../../../skillsManager/hooks/useLearnList', () => ({
@@ -79,9 +79,9 @@ describe('SkillsList', () => {
         expect(screen.getByTestId('modal-skill-name')).toHaveTextContent('React'); 
     });
 
-    it('shows view detail button for every skill', () => {
+    it('shows view detail button only for highlighted skills', () => {
         render(<SkillsList skills="NewSkill" />);
-        expect(screen.getByLabelText('Edit skill')).toBeInTheDocument();
+        expect(screen.queryByLabelText('Edit skill')).not.toBeInTheDocument();
     });
 
     it('calls saveSkill when save is triggered in modal', () => {
@@ -122,9 +122,9 @@ describe('SkillsList', () => {
         // Setup: React and Node.js exist in database with different casing. 
         // BSM also exists.
         const dbSkills = [
-            { name: 'react', description: 'React Desc', learningPath: [], disabled: false },
-            { name: 'Node.js', description: 'Node Desc', learningPath: [], disabled: false },
-            { name: 'bsm', description: 'BSM Desc', learningPath: [], disabled: false }
+            { name: 'react', description: 'React Desc', learningPath: [], disabled: false, enrich_requested: true },
+            { name: 'Node.js', description: 'Node Desc', learningPath: [], disabled: false, enrich_requested: true },
+            { name: 'bsm', description: 'BSM Desc', learningPath: [], disabled: false, enrich_requested: true }
         ];
         
         // Update mock implementation for this specific test case
