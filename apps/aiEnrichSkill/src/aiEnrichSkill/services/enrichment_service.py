@@ -5,7 +5,7 @@ from commonlib.skill_learning_path import LearningPathLink
 from commonlib.services.metrics_collector import MetricsCollector
 from commonlib.services.skill_enricher_service import BackendUnavailable, process_skill_enrichment
 
-from ..config import get_backend, get_ollama_model, get_ollama_base_url, get_timeout, get_enrich_limit, is_cloud_backend, get_reprocess_categories
+from ..config import get_backend, get_ollama_model, get_ollama_base_url, get_timeout, get_enrich_limit, get_learning_paths_enabled, is_cloud_backend, get_reprocess_categories
 from ..repositories.skill_repository import SkillRepository
 from commonlib.ollama_client import ping_ollama, query_ollama
 from ..domain.mappers import build_skill_prompt_messages
@@ -19,7 +19,8 @@ collector = MetricsCollector()
 
 
 def generate_skill_description_ollama(skill_name, context="", ollama_base_url=None, categories="") -> tuple[str, str, list[LearningPathLink]]:
-    logger.info("skill.started", skill=skill_name, has_context=bool(context))
+    generates = "description,category,learning_path" if get_learning_paths_enabled() else "description,category"
+    logger.info("skill.started", skill=skill_name, has_context=bool(context), generates=generates)
     messages = build_skill_prompt_messages(skill_name, context, categories)
     system = messages[0]["content"]
     user = messages[1]["content"]
@@ -41,7 +42,7 @@ def generate_skill_description_ollama(skill_name, context="", ollama_base_url=No
     parsed = parse_skill_enrichment_result(result)
     description, category, *rest = parsed
     learning_path = validate_learning_paths(skill_name, rest[0] if rest else [])
-    logger.info("skill.completed", skill=skill_name, has_description=bool(description), links=len(learning_path))
+    logger.info("skill.completed", skill=skill_name, has_description=bool(description), links=len(learning_path), generates=generates)
     return description, category, learning_path
 
 

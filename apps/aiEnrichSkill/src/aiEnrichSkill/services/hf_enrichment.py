@@ -6,7 +6,7 @@ from commonlib.stopWatch import StopWatch
 from commonlib.observability import get_logger
 from commonlib.services.metrics_collector import MetricsCollector
 
-from ..config import get_batch_size, get_enrich_limit, get_timeout
+from ..config import get_batch_size, get_enrich_limit, get_learning_paths_enabled, get_timeout
 from ..domain.mappers import build_skill_prompt_messages
 from ..domain.parsers import parse_skill_enrichment_result
 from ..repositories.skill_repository import SkillRepository
@@ -70,7 +70,8 @@ def _process_skill_batch(
         idx = batch_items.index(item)
         current_idx = start_idx + idx + 1
         context = fetch_skill_context_safe(repository, name)
-        logger.info("skill.started", skill=name, index=current_idx, total=total)
+        generates = "description,category,learning_path" if get_learning_paths_enabled() else "description,category"
+        logger.info("skill.started", skill=name, index=current_idx, total=total, generates=generates)
         return build_skill_prompt_messages(name, context, categories)
 
     _timing = {"last": time.time()}

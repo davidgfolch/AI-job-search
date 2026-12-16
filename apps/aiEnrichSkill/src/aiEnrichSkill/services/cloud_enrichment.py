@@ -5,7 +5,7 @@ from commonlib.observability import get_logger
 from commonlib.services.metrics_collector import MetricsCollector
 from commonlib.services.skill_enricher_service import process_skill_enrichment
 
-from ..config import get_backend, get_enrich_limit, get_provider_model, get_timeout, get_reprocess_categories
+from ..config import get_backend, get_enrich_limit, get_learning_paths_enabled, get_provider_model, get_timeout, get_reprocess_categories
 from ..domain.mappers import build_skill_prompt_messages
 from ..domain.parsers import parse_skill_enrichment_result
 from ..repositories.skill_repository import SkillRepository
@@ -17,14 +17,15 @@ collector = MetricsCollector()
 
 def generate_skill_description_cloud(skill_name, context="", categories="") -> tuple[str, str, list]:
     provider = get_backend()
-    logger.info("skill.started", skill=skill_name, provider=provider, has_context=bool(context))
+    generates = "description,category,learning_path" if get_learning_paths_enabled() else "description,category"
+    logger.info("skill.started", skill=skill_name, provider=provider, has_context=bool(context), generates=generates)
     raw = chat(provider, messages=build_skill_prompt_messages(skill_name, context, categories), timeout=int(get_timeout()), model=get_provider_model())
     if raw is None:
         logger.error("skill.failed", skill=skill_name, provider=provider)
         return ("", "Other", [])
     description, category, *rest = parse_skill_enrichment_result(raw.strip().strip('"').strip("'"))
     learning_path = validate_learning_paths(skill_name, rest[0] if rest else [])
-    logger.info("skill.completed", skill=skill_name, has_description=bool(description), links=len(learning_path))
+    logger.info("skill.completed", skill=skill_name, has_description=bool(description), links=len(learning_path), generates=generates)
     return description, category, learning_path
 
 
