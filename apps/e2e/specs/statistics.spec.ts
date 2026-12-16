@@ -48,11 +48,11 @@ test.describe('Statistics E2E', () => {
         await expect(page.getByText('Keyword totals & duplicates by date')).toBeVisible();
         await expect(page.locator('.keyword-chart .recharts-line')).toHaveCount(2);
         await expect(page.locator('.keyword-chart .recharts-bar')).toHaveCount(0);
-        await expect(page.getByLabel('Site')).toHaveValue('Linkedin');
+        await expect(page.getByLabel('Site')).toHaveValue('(All)');
         await expect(page.getByText('python', { exact: true }).first()).toBeVisible();
         await expect(page.getByText('Already-in-DB duplicates by keyword')).toHaveCount(0);
 
-        await page.getByLabel('Site').selectOption('(All)');
+        await page.getByLabel('Site').selectOption('Linkedin');
         await expect(page.getByText('python', { exact: true }).first()).toBeVisible();
         await expect(page.locator('.keyword-chart .recharts-line')).toHaveCount(2);
     });

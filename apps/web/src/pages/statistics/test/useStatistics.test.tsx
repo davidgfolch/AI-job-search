@@ -98,7 +98,7 @@ describe('useStatistics', () => {
         expect(result.current.sourcesWeekdayWide).toEqual([]);
     });
 
-    it('defaults to the Linkedin site filter and filters source charts', async () => {
+    it('defaults to All sites and filters source charts', async () => {
         vi.mocked(StatisticsApi.getSourcesByDate).mockResolvedValue([
             { dateCreated: '2024-01-01', source: 'Linkedin', total: 10 },
             { dateCreated: '2024-01-01', source: 'Indeed', total: 5 },
@@ -106,10 +106,10 @@ describe('useStatistics', () => {
         ]);
         const { result } = renderHook(() => useStatistics(), { wrapper: wrapper });
         await waitFor(() => expect(result.current.sourcesDateWide.length).toBeGreaterThan(0));
-        expect(result.current.site).toBe('Linkedin');
-        expect(result.current.sourcesDateKeys).toEqual(['Linkedin']);
-        await act(async () => { result.current.setSite('(All)'); });
-        await waitFor(() => expect(result.current.sourcesDateKeys).toEqual(['Linkedin', 'Indeed']));
+        expect(result.current.site).toBe('(All)');
+        expect(result.current.sourcesDateKeys).toEqual(['Linkedin', 'Indeed']);
+        await act(async () => { result.current.setSite('Linkedin'); });
+        await waitFor(() => expect(result.current.sourcesDateKeys).toEqual(['Linkedin']));
     });
 
     it('returns filter config data', async () => {
@@ -129,11 +129,11 @@ describe('useStatistics', () => {
         ];
         vi.mocked(StatisticsApi.getKeywordStats).mockResolvedValue(keywordData);
         const { result } = renderHook(() => useStatistics(), { wrapper: wrapper });
-        await waitFor(() => expect(result.current.keywordStats).toHaveLength(1));
-        expect(result.current.keywordStats).toEqual([keywordData[0]]);
-        await act(async () => { result.current.setSite('(All)'); });
         await waitFor(() => expect(result.current.keywordStats).toHaveLength(2));
         expect(result.current.keywordStats).toEqual([keywordData[0], keywordData[1]]);
+        await act(async () => { result.current.setSite('Linkedin'); });
+        await waitFor(() => expect(result.current.keywordStats).toHaveLength(1));
+        expect(result.current.keywordStats).toEqual([keywordData[0]]);
     });
 
     it('computes allSources from allowed sites across charts', async () => {

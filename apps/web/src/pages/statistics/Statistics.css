@@ -68,6 +68,16 @@
     width: 100%;
 }
 
+.draggable-panel {
+    min-width: 0;
+    height: 100%;
+    cursor: grab;
+}
+
+.draggable-panel:active {
+    cursor: grabbing;
+}
+
 .chart-section {
     background: var(--bg-secondary);
     padding: 20px;
