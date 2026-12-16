@@ -67,7 +67,7 @@ def get_gpu_cleanup() -> bool:
 
 
 def get_skill_categories() -> str:
-    return getEnv("AI_ENRICHSKILL_CATEGORIES", required=True)
+    return getEnv("AI_ENRICHSKILL_CATEGORIES", "") or ""
 
 
 def get_reprocess_categories() -> bool:
@@ -122,6 +122,7 @@ def get_learning_path_retry_seconds() -> int:
     return int(getEnv("AI_ENRICHSKILL_LEARNING_PATH_RETRY_SECONDS", "900"))
 
 
+#fixme: learning domains must not be harcoded, domains depends on scrapper search keywords and job business categories, so we need to extract them from the job data and use them as a seed for the model to find learning resources
 DEFAULT_LEARNING_DOMAINS = (
     "developer.mozilla.org", "docs.python.org", "python.org", "dev.java", "docs.oracle.com",
     "go.dev", "golang.org", "rust-lang.org", "doc.rust-lang.org", "typescriptlang.org",

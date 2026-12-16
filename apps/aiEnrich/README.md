@@ -9,6 +9,8 @@ This application enriches job data (e.g., extracting salary, technologies); a jo
 - **Ollama** (`ollama`, default): local models, free, no API key required. Communicates over Ollama's `/api/generate` HTTP API.
 - **Cloud** (`openrouter`, `gemini`, `groq`, `cerebras`, `hf-inference`): OpenAI-compatible APIs with free tiers. Requires a key; see [LLM providers](../../READMEs/LLM_PROVIDERS.md).
 
+Every inferred technology is also registered in the `job_skills` catalog as an unverified skill when it does not exist yet; `aiEnrichSkill` later resolves duplicate names and enriches the new rows.
+
 ## Job selection
 
 Pending jobs matching the stored **watched filter configurations** (the same filters used in the web UI) are enriched before the

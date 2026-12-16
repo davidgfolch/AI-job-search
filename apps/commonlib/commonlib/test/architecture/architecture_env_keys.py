@@ -22,7 +22,7 @@ COMMONLIB_MODULE_OVERRIDES = {
 # Module-owned keys a second module reads to reuse the module's LLM settings; the rule keeps them module-owned.
 SHARED_KEY_EXCEPTIONS = {
     "AI_ENRICH_LLM_BACKEND", "AI_ENRICHSKILL_BACKEND", "AI_ENRICHSKILL_OLLAMA_BASE_URL",
-    "AI_ENRICHSKILL_OLLAMA_MODEL", "AI_ENRICHSKILL_TIMEOUT",
+    "AI_ENRICHSKILL_OLLAMA_MODEL", "AI_ENRICHSKILL_TIMEOUT", "SCRAPPER_JOBS_SEARCH",
 }
 ENV_FILE_KEY = re.compile(r"^\s*#?\s*([A-Za-z_][A-Za-z0-9_]*)\s*=")
 ENV_NAME = re.compile(r"^[A-Z][A-Z0-9_]*$")

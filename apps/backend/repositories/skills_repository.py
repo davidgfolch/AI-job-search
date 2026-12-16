@@ -42,7 +42,7 @@ class SkillsRepository:
 
     def list_skills(self) -> List[Skill]:
         with self.get_db() as db:
-            query = "SELECT name, description, learning_path, disabled, ai_enriched, category FROM job_skills ORDER BY name"
+            query = "SELECT name, description, learning_path, disabled, ai_enriched, category, enrich_requested FROM job_skills ORDER BY name"
             rows = db.fetchAll(query)
             skills = []
             for row in rows:
@@ -52,13 +52,14 @@ class SkillsRepository:
                     learning_path=_parse_learning_path(row[2], row[0], "list_skills"),
                     disabled=bool(row[3]),
                     ai_enriched=bool(row[4]) if row[4] is not None else False,
-                    category=row[5]
+                    category=row[5],
+                    enrich_requested=bool(row[6]) if row[6] is not None else False
                 ))
             return skills
 
     def find_by_name_case_insensitive(self, name: str) -> Optional[Dict[str, Any]]:
         with self.get_db() as db:
-            query = "SELECT name, description, learning_path, disabled, ai_enriched, category FROM job_skills WHERE LOWER(name) = LOWER(%s)"
+            query = "SELECT name, description, learning_path, disabled, ai_enriched, category, enrich_requested FROM job_skills WHERE LOWER(name) = LOWER(%s)"
             row = db.fetchOne(query, name)
             if not row:
                 return None
@@ -68,19 +69,21 @@ class SkillsRepository:
                 'learning_path': _parse_learning_path(row[2], row[0], "find_by_name"),
                 'disabled': bool(row[3]),
                 'ai_enriched': bool(row[4]) if row[4] is not None else False,
-                'category': row[5]
+                'category': row[5],
+                'enrich_requested': bool(row[6]) if row[6] is not None else False
             }
 
     def create_skill(self, skill: Skill) -> str:
         with self.get_db() as db:
-            query = "INSERT INTO job_skills (name, description, learning_path, disabled, ai_enriched, category) VALUES (%s, %s, %s, %s, %s, %s)"
+            query = "INSERT INTO job_skills (name, description, learning_path, disabled, ai_enriched, category, enrich_requested) VALUES (%s, %s, %s, %s, %s, %s, %s)"
             params = [
                 skill.name,
                 skill.description,
                 serialize_learning_path(skill.learning_path),
                 skill.disabled,
                 skill.ai_enriched,
-                skill.category
+                skill.category,
+                skill.enrich_requested
             ]
             db.executeAndCommit(query, params)
             return skill.name
@@ -107,6 +110,9 @@ class SkillsRepository:
             if 'ai_enriched' in update_data:
                 set_clauses.append("ai_enriched = %s")
                 params.append(update_data['ai_enriched'])
+            if 'enrich_requested' in update_data:
+                set_clauses.append("enrich_requested = %s")
+                params.append(update_data['enrich_requested'])
             if 'category' in update_data:
                 set_clauses.append("category = %s")
                 params.append(update_data['category'])

@@ -21,13 +21,11 @@ def test_count_pending_enrichment():
     mock_mysql.count_result = 5
     assert repo.count_pending_enrichment() == 5
     assert "ai_enrich_error" in mock_mysql.last_query
-
 def test_iter_pending_enrichment_batches_no_configs():
     mock_mysql, repo = mockRepo()
     mock_mysql.fallback_batches = [[(1,), (2,)]]
     assert list(repo.iter_pending_enrichment_batches()) == [[1, 2]]
     assert "ai_enrich_error" in mock_mysql.last_query
-
 def test_iter_pending_enrichment_batches_configs_first_then_rest():
     mock_mysql, repo = mockRepo()
     mock_mysql.configs_result = [(1, "Python", '{"search": "python"}')]
@@ -157,30 +155,30 @@ def test_count_pending_cv_match():
     mock_mysql, repo = mockRepo()
     mock_mysql.count_result = 3
     assert repo.count_pending_cv_match() == 3
-
+def test_register_inferred_skills_inserts_unverified_without_duplicates():
+    mock_mysql, repo = mockRepo()
+    assert repo.register_inferred_skills(["Camel", "camel", "Apache Camel", ""]) == 2
+    assert "INSERT IGNORE INTO job_skills" in mock_mysql.last_query and "verified" in mock_mysql.last_query
+    assert mock_mysql.last_params == ("Apache Camel",)
 def test_get_pending_cv_match_ids():
     mock_mysql, repo = mockRepo()
     mock_mysql.fetch_all_result = [(10,), (20,)]
     assert repo.get_pending_cv_match_ids(5) == [10, 20]
-
 def test_get_job_to_match_cv():
     mock_mysql, repo = mockRepo()
     mock_mysql.fetch_one_result = (1, "T", "M", "C")
     assert repo.get_job_to_match_cv(1) == (1, "T", "M", "C")
-
 def test_update_cv_match():
     mock_mysql, repo = mockRepo()
     repo.update_cv_match(1, 95)
     assert mock_mysql.update_called
     assert "cv_match_percentage" in mock_mysql.last_query
-
 def test_skip_enrichment_marks_enriched_so_it_leaves_the_queue():
     mock_mysql, repo = mockRepo()
     assert repo.skip_enrichment(7) == 1
     assert mock_mysql.last_query.startswith("UPDATE jobs SET")
     assert "ai_enriched" in mock_mysql.last_query
     assert mock_mysql.last_params == {'ai_enriched': True, 'ai_enrich_error': TOO_LONG_CONTEXT_REASON}
-
 def test_skip_enrichment_truncates_custom_reason():
     mock_mysql, repo = mockRepo()
     repo.skip_enrichment(7, "x" * 600)

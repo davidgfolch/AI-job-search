@@ -95,6 +95,7 @@ describe('useEditSkillForm', () => {
         const { result } = renderHook(() => useEditSkillForm({ skill: mockSkill, onSave: vi.fn(), onUpdate }), { wrapper });
         await act(async () => { await result.current.handleAutoFill(); });
         expect(result.current.isPolling).toBe(true);
+        expect(onUpdate).toHaveBeenCalledWith(expect.objectContaining({ enrich_requested: true, ai_enriched: false }));
 
         await act(async () => { vi.advanceTimersByTime(10000); });
         expect(result.current.description).toBe('AI Content');

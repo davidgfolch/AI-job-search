@@ -12,7 +12,7 @@ def test_fetch_pending_skill_names_query(check_empty, has_description_filter):
     mysql.fetchAll.return_value = [("Python",), ("Django",)]
     assert SkillRepository(mysql).fetch_pending_skill_names(5, check_empty) == ["Python", "Django"]
     query = mysql.fetchAll.call_args[0][0]
-    assert "COALESCE(ai_enriched, 0) = 0" in query
+    assert "ai_enriched = 0 OR ai_enriched IS NULL" in query
     assert ("description IS NULL" in query) is has_description_filter
 
 

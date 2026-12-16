@@ -17,6 +17,7 @@ class SkillBase(BaseModel):
     learning_path: Optional[List[LearningPathLink]] = None
     disabled: Optional[bool] = False
     ai_enriched: Optional[bool] = False
+    enrich_requested: Optional[bool] = False
     category: Optional[str] = None
 
     @field_validator("learning_path", mode="before")
@@ -36,3 +37,4 @@ class SkillUpdate(SkillBase):
     name: Optional[str] = None
     disabled: Optional[bool] = None
     ai_enriched: Optional[bool] = None
+    enrich_requested: Optional[bool] = None

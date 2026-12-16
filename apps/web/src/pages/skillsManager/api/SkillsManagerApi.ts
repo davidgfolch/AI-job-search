@@ -13,6 +13,7 @@ export interface Skill {
   learningPath: LearningPathLink[];
   disabled?: boolean;
   ai_enriched?: boolean;
+  enrich_requested?: boolean;
   category?: string;
 }
 
@@ -26,6 +27,7 @@ interface SkillResponse {
   learningPath?: LearningPathResponse;
   disabled?: boolean;
   ai_enriched?: boolean;
+  enrich_requested?: boolean;
   category?: string;
 }
 
@@ -41,6 +43,7 @@ export const skillsApi = {
       ...s,
       learningPath: normalizeLearningPath(s.learning_path || s.learningPath),
       ai_enriched: s.ai_enriched,
+      enrich_requested: s.enrich_requested,
       category: s.category,
     }));
   },
@@ -52,6 +55,7 @@ export const skillsApi = {
           ...response.data,
           learningPath: normalizeLearningPath(response.data.learning_path || response.data.learningPath),
           ai_enriched: response.data.ai_enriched,
+          enrich_requested: response.data.enrich_requested,
           category: response.data.category,
       };
     } catch {
@@ -66,6 +70,7 @@ export const skillsApi = {
       learning_path: skill.learningPath,
       disabled: skill.disabled,
       ai_enriched: skill.ai_enriched,
+      enrich_requested: skill.enrich_requested,
       category: skill.category
     };
 

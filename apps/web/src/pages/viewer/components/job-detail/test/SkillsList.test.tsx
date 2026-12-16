@@ -22,6 +22,7 @@ vi.mock('../../../../skillsManager/components/EditSkillModal', () => ({
 const mockSaveSkill = vi.fn();
 const mockToggleSkill = vi.fn();
 const mockIsInLearnList = vi.fn();
+const mockUpdateSkill = vi.fn();
 const mockLearnList = [
     { name: 'React', description: 'React Desc', learningPath: [], disabled: false },
     { name: 'Node.js', description: 'Node Desc', learningPath: [], disabled: false }
@@ -37,7 +38,7 @@ vi.mock('../../../../skillsManager/hooks/useLearnList', () => ({
             mockLearnList.find(s => s.name.toLowerCase() === skillName.trim().toLowerCase()),
         reorderSkills: vi.fn(),
         removeSkill: vi.fn(),
-        updateSkill: vi.fn(),
+        updateSkill: mockUpdateSkill,
         isLoading: false,
         error: null,
         fetchSkills: vi.fn(),
@@ -73,6 +74,7 @@ describe('SkillsList', () => {
         const viewBtn = screen.getByLabelText('View skill details');
         fireEvent.click(viewBtn);
 
+        expect(mockUpdateSkill).toHaveBeenCalledWith('React', { enrich_requested: true });
         expect(screen.getByTestId('edit-skill-modal')).toBeInTheDocument();
         expect(screen.getByTestId('modal-skill-name')).toHaveTextContent('React'); 
     });

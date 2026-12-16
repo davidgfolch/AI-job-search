@@ -17,6 +17,7 @@ class TestSave:
         with patch('aiEnrich.dataExtractor.validateResult'), patch('aiEnrich.dataExtractor._notify_watcher_backend') as notify:
             _save(repo, 1, {'salary': '100k', 'required_technologies': 'T', 'optional_technologies': 'O', 'modality': ['REMOTE'], 'hybrid_info': '2 days office'})
         repo.update_enrichment.assert_called_once_with(1, '100k', 'T', 'O', ['REMOTE'], '2 days office')
+        repo.register_inferred_skills.assert_called_once_with(['T', 'O'])
         notify.assert_called_once_with([1])
 
 

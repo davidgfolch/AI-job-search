@@ -3,9 +3,9 @@ from commonlib.skill_context import build_skill_context
 from commonlib.skill_learning_path import LearningPathLink, serialize_learning_path
 from commonlib.sql.mysqlUtil import MysqlUtil
 
-DESCRIPTION_UPDATE = "UPDATE job_skills SET description = %s, category = %s, ai_enriched = 1 WHERE name = %s"
+DESCRIPTION_UPDATE = "UPDATE job_skills SET description = %s, category = %s, ai_enriched = 1, enrich_requested = 0 WHERE name = %s"
 DESCRIPTION_AND_PATH_UPDATE = (
-    "UPDATE job_skills SET description = %s, category = %s, ai_enriched = 1, "
+    "UPDATE job_skills SET description = %s, category = %s, ai_enriched = 1, enrich_requested = 0, "
     "learning_path = CASE WHEN (learning_path IS NULL OR JSON_LENGTH(learning_path) = 0) "
     "THEN %s ELSE learning_path END WHERE name = %s"
 )
@@ -29,9 +29,10 @@ class SkillRepository:
         self._mysql = mysql
 
     def fetch_pending_skill_names(self, limit: int, check_empty_description_only: bool = True) -> List[str]:
-        where_clause = "COALESCE(ai_enriched, 0) = 0"
+        auto_pending = "((ai_enriched = 0 OR ai_enriched IS NULL) AND (verified = 0 OR verified IS NULL)"
         if check_empty_description_only:
-            where_clause += " AND (description IS NULL OR description = '')"
+            auto_pending += " AND (description IS NULL OR description = '')"
+        where_clause = f"{auto_pending}) OR enrich_requested = 1"
         rows = self._mysql.fetchAll(f"SELECT name FROM job_skills WHERE {where_clause} LIMIT {limit}")
         return [row[0] for row in (rows or [])]
 

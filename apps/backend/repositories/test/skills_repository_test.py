@@ -7,8 +7,8 @@ from commonlib.test.db_mock_util import create_mock_db
 @patch('repositories.skills_repository.getConnection')
 def test_list_skills(mock_get_connection, mock_mysql_util):
     mock_db = create_mock_db(fetchAll=[
-        ('Python', 'Programming language', '["basics", "advanced"]', 0, 0, 'Language'),
-        ('JavaScript', 'Web language', None, 0, 0, 'Language')
+        ('Python', 'Programming language', '["basics", "advanced"]', 0, 0, 'Language', 0),
+        ('JavaScript', 'Web language', None, 0, 0, 'Language', 0)
     ])
     mock_mysql_util.return_value = mock_db
     repo = SkillsRepository()
@@ -21,7 +21,7 @@ def test_list_skills(mock_get_connection, mock_mysql_util):
 @patch('repositories.skills_repository.getConnection')
 def test_list_skills_reads_source_tagged_links(mock_get_connection, mock_mysql_util):
     mock_db = create_mock_db(fetchAll=[
-        ('Python', 'Language', '[{"url": "https://docs.python.org/3/", "source": "llm"}]', 0, 0, 'Language'),
+        ('Python', 'Language', '[{"url": "https://docs.python.org/3/", "source": "llm"}]', 0, 0, 'Language', 0),
     ])
     mock_mysql_util.return_value = mock_db
     repo = SkillsRepository()
@@ -33,7 +33,7 @@ def test_list_skills_reads_source_tagged_links(mock_get_connection, mock_mysql_u
 @patch('repositories.skills_repository.getConnection')
 def test_list_skills_logs_unparseable_learning_path(mock_get_connection, mock_mysql_util, log_records):
     mock_db = create_mock_db(fetchAll=[
-        ('Python', 'Programming language', 'not-json', 0, 0, 'Language'),
+        ('Python', 'Programming language', 'not-json', 0, 0, 'Language', 0),
     ])
     mock_mysql_util.return_value = mock_db
     repo = SkillsRepository()
@@ -90,7 +90,7 @@ def test_delete_skill(mock_get_connection, mock_mysql_util):
 @patch('repositories.skills_repository.getConnection')
 def test_list_skills_invalid_json(mock_get_connection, mock_mysql_util):
     mock_db = create_mock_db(fetchAll=[
-        ('Python', 'Language', 'not-json', 0, 0, 'Language'),
+        ('Python', 'Language', 'not-json', 0, 0, 'Language', 0),
     ])
     mock_mysql_util.return_value = mock_db
     repo = SkillsRepository()
@@ -102,13 +102,14 @@ def test_list_skills_invalid_json(mock_get_connection, mock_mysql_util):
 @patch('repositories.skills_repository.MysqlUtil')
 @patch('repositories.skills_repository.getConnection')
 def test_find_by_name_case_insensitive_found(mock_get_connection, mock_mysql_util):
-    mock_db = create_mock_db(fetchOne=('Python', 'Language', '["a"]', 0, 1, 'Language'))
+    mock_db = create_mock_db(fetchOne=('Python', 'Language', '["a"]', 0, 1, 'Language', 1))
     mock_mysql_util.return_value = mock_db
     repo = SkillsRepository()
     result = repo.find_by_name_case_insensitive('python')
     assert result['name'] == 'Python'
     assert result['learning_path'] == [{'url': 'a', 'source': 'unknown'}]
     assert result['ai_enriched'] is True
+    assert result['enrich_requested'] is True
 
 
 @patch('repositories.skills_repository.MysqlUtil')
@@ -124,7 +125,7 @@ def test_find_by_name_case_insensitive_not_found(mock_get_connection, mock_mysql
 @patch('repositories.skills_repository.MysqlUtil')
 @patch('repositories.skills_repository.getConnection')
 def test_find_by_name_case_insensitive_invalid_json(mock_get_connection, mock_mysql_util):
-    mock_db = create_mock_db(fetchOne=('Python', 'Language', 'bad-json', 0, 0, 'Language'))
+    mock_db = create_mock_db(fetchOne=('Python', 'Language', 'bad-json', 0, 0, 'Language', 0))
     mock_mysql_util.return_value = mock_db
     repo = SkillsRepository()
     result = repo.find_by_name_case_insensitive('python')
@@ -142,12 +143,14 @@ def test_update_skill_all_fields(mock_get_connection, mock_mysql_util):
         'learning_path': ['x'],
         'disabled': True,
         'ai_enriched': True,
+        'enrich_requested': True,
         'category': 'Language',
     })
     assert result == 'Python'
     mock_db.executeAndCommit.assert_called_once()
     query = mock_db.executeAndCommit.call_args[0][0]
     assert 'disabled = %s' in query
+    assert 'enrich_requested = %s' in query
 
 
 @patch('repositories.skills_repository.MysqlUtil')

@@ -111,7 +111,7 @@ def test_process_skill_enrichment_check_empty_false():
         count = process_skill_enrichment(SkillRepository(mysql), gen_fn, check_empty_description_only=False)
         assert count == 1
         query = mysql.fetchAll.call_args[0][0]
-        assert "COALESCE(ai_enriched, 0) = 0" in query
+        assert "ai_enriched = 0 OR ai_enriched IS NULL" in query
         assert "description IS NULL" not in query
 
 
@@ -123,7 +123,7 @@ def test_process_skill_enrichment_null_ai_enriched_selected():
         count = process_skill_enrichment(SkillRepository(mysql), gen_fn)
         assert count == 1
         query = mysql.fetchAll.call_args[0][0]
-        assert "COALESCE(ai_enriched, 0) = 0" in query
+        assert "ai_enriched = 0 OR ai_enriched IS NULL" in query
         assert "description IS NULL" in query
 
 

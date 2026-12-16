@@ -132,9 +132,14 @@ def _process_job_safe(
 
 def _save(repo: AiEnrichRepository, id, result: dict):
     validateResult(result)
-    repo.update_enrichment(id, result.get("salary", None), result.get("required_technologies", None),
-                           result.get("optional_technologies", None), result.get("modality", None),
-                           result.get("hybrid_info", None))
+    required = result.get("required_technologies", None)
+    optional = result.get("optional_technologies", None)
+    repo.update_enrichment(id, result.get("salary", None), required, optional,
+                           result.get("modality", None), result.get("hybrid_info", None))
+    try:
+        repo.register_inferred_skills(list(required or []) + list(optional or []))
+    except Exception as ex:
+        logger.warning("skill.register_failed", job_id=id, error=str(ex))
     _notify_watcher_backend([id])
 
 

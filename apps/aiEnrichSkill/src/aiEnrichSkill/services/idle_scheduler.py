@@ -116,5 +116,36 @@ class CategoryReviewScheduler(LearningPathScheduler):
         return not self._open
 
 
+class DuplicateReviewScheduler(LearningPathScheduler):
+    """Breaker and idle rules for the duplicate-name review pass."""
+
+    def note_deferred(self, reason: str) -> None:
+        if self._state == "deferred":
+            return
+        self._state = "deferred"
+        logger.info("skill.dedup.deferred", reason=reason, model_busy_seconds=_as_int(busy_seconds()))
+
+    def note_started(self) -> None:
+        if self._state == "running":
+            return
+        self._state = "running"
+        logger.info("skill.dedup.started")
+
+    def note_failure(self) -> bool:
+        self._failures += 1
+        if self._failures >= self._max_failures:
+            self._open = True
+            self._opened_at = time.monotonic()
+            logger.warning("skill.dedup.backoff", failures=self._failures, max_failures=self._max_failures, retry_after_seconds=self._retry_seconds)
+        return self._open
+
+    def ready(self) -> bool:
+        if self._open and self._opened_at is not None and time.monotonic() - self._opened_at >= self._retry_seconds:
+            self._open = False
+            self._opened_at = None
+            logger.info("skill.dedup.retry", retry_after_seconds=self._retry_seconds)
+        return not self._open
+
+
 def should_run_learning_paths(scheduler: LearningPathScheduler) -> bool:
     return get_learning_paths_enabled() and scheduler.ready()

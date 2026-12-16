@@ -90,6 +90,18 @@ ALTER TABLE job_skills ADD COLUMN ai_enriched TINYINT(1) DEFAULT 0;
 ALTER TABLE job_skills ADD COLUMN category VARCHAR(255);
 ALTER TABLE job_skills ADD COLUMN created DATETIME DEFAULT CURRENT_TIMESTAMP;
 ALTER TABLE job_skills ADD COLUMN modified TIMESTAMP NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP;
+ALTER TABLE job_skills ADD COLUMN verified TINYINT(1) DEFAULT 1;
+ALTER TABLE job_skills ADD COLUMN enrich_requested TINYINT(1) DEFAULT 0;
+--
+-- Migration: index the aiEnrichSkill idle-loop scans.
+-- The worker polls pending enrichment, learning paths, categories and duplicate names
+-- every cycle; these columns had no index, so each poll scanned the full table (and the
+-- learning-path/category queries also sorted it).
+--
+ALTER TABLE job_skills ADD INDEX idx_job_skills_pending (ai_enriched, verified);
+ALTER TABLE job_skills ADD INDEX idx_job_skills_enrich_requested (enrich_requested);
+ALTER TABLE job_skills ADD INDEX idx_job_skills_enriched_order (ai_enriched, disabled, name);
+ALTER TABLE job_skills ADD INDEX idx_job_skills_verified (verified, name);
 
 
 

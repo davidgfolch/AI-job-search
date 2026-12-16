@@ -45,7 +45,13 @@ Set these in your `.env` or `.env.secrets`:
 ### General
 - `AI_ENRICHSKILL_ENABLED` — Enable/disable (default: `True`)
 - `AI_ENRICHSKILL_BACKEND` — Backend: `ollama` or `huggingface` (default: `ollama`)
-- `AI_ENRICHSKILL_CATEGORIES` — Comma-separated seed categories (required); used only when `job_skills` has no categories yet. The worker prompts with the live, normalized vocabulary from `job_skills` and may mint a new label when none fits
+- `AI_ENRICHSKILL_CATEGORIES` — Optional comma-separated seed categories; used only when `job_skills` has no categories yet. The worker prompts with the live, normalized vocabulary from `job_skills` and may mint a new label when none fits (no fixed taxonomy in code)
+- `AI_ENRICHSKILL_AUTO_LEARN` — Learn new unverified skills from enriched jobs found by the business search keywords (`SCRAPPER_JOBS_SEARCH`), default `True`
+- `AI_ENRICHSKILL_AUTO_LEARN_INTERVAL` — Seconds between keyword-driven learning passes (default `600`)
+- `AI_ENRICHSKILL_AUTO_LEARN_JOBS` — Recent enriched jobs read per search keyword (default `200`)
+- `AI_ENRICHSKILL_DEDUP` — Check unverified skill names for duplicates/aliases with the model and merge them (default `True`)
+- `AI_ENRICHSKILL_DEDUP_BATCH` — Unverified skills per duplicate pass (default `50`)
+- `AI_ENRICHSKILL_DEDUP_MAX_NAMES` — Existing skill names offered to the duplicate prompt (default `500`)
 - `AI_ENRICHSKILL_REPROCESS_CATEGORIES` — Also pick up skills that already have a description, so a queued refresh regenerates their category (default: `False`)
 - `AI_ENRICHSKILL_REVIEW_CATEGORIES` — Idle backfill that reviews categories of skills with an empty or generic category (default: `True`)
 - `AI_ENRICHSKILL_CATEGORY_REVIEW_BATCH` — Skills per idle category-review pass (default: `1`)
@@ -96,8 +102,8 @@ The column is in [scripts/mysql/ddl.sql](../../scripts/mysql/ddl.sql) and the st
 
 ## Architecture
 
-There are two enrichment passes: an interactive one triggered by a new skill or *Auto-fill with AI*, which produces description,
-category and links, and a low-priority idle backfill for already-enriched skills with no learning paths. The backfill uses the
+There are two enrichment passes: an interactive one triggered by a new skill, *Auto-fill with AI* or the eye on a job skill badge
+(sets the `enrich_requested` flag), which produces description, category and links, and a low-priority idle backfill for already-enriched skills with no learning paths. Idle cycles also learn skills from keyword-matched jobs and resolve duplicate names. The backfill uses the
 selected provider; with Ollama it runs only while the shared model slot is free so real work preempts it. It writes legitimate
 worker output to `job_skills`, so the container needs outbound HTTPS.
 
@@ -105,6 +111,10 @@ In containers the wait between idle cycles is silent and `docker-compose logs` s
 keep the countdown. An unreachable Ollama is waited for instead of exiting (`AI_ENRICHSKILL_MAX_OLLAMA_FAILURES` controls when
 the wait is announced). A skill Ollama answers for but cannot describe within `AI_ENRICHSKILL_TIMEOUT` is marked enriched with
 an empty description; re-queue it with `UPDATE job_skills SET ai_enriched = 0 WHERE name = '<skill>'`.
+
+### Auto-learned and duplicate skills
+
+`aiEnrich` registers every technology it infers from a job offer in `job_skills` when the row does not exist yet, as an unverified skill (`verified = 0`). The worker auto-enriches unverified skills only; verified skills (`verified = 1`) are skipped unless `enrich_requested = 1`, which the UI sets when the user clicks the eye on a job skill badge or *Auto-fill with AI*. The worker also runs a low-priority duplicate pass over unverified names: the model groups names that refer to the same technology, the alias row is merged into the canonical one, and matching tokens in `jobs` and `job_snapshots` are renamed. Reviewed skills are marked `verified = 1`. The skill set follows the enriched jobs discovered by the configured business search keywords, so new technologies are learned without changing code.
 
 ### Refreshing existing categories
 

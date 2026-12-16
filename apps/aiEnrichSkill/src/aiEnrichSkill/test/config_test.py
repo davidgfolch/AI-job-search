@@ -109,7 +109,7 @@ def test_get_gpu_cleanup_default_true():
 def test_get_skill_categories(mock_env):
     mock_env.return_value = "Language, Framework"
     assert get_skill_categories() == "Language, Framework"
-    mock_env.assert_called_with("AI_ENRICHSKILL_CATEGORIES", required=True)
+    mock_env.assert_called_with("AI_ENRICHSKILL_CATEGORIES", "")
 
 
 @patch("aiEnrichSkill.config.get_learning_path_max", return_value=3)
