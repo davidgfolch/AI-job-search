@@ -46,10 +46,10 @@ def _enrich_huggingface(repository: SkillRepository) -> int:
         logger.info("skills.found", total=len(skills), batch_size=run_batch_size)
         if pipe is None:
             pipe = get_pipeline()
-        snapshot = set(requested)
+        snapshot = set(repository.fetch_all_requested_skill_names())
 
         def has_new_request(snapshot=snapshot) -> bool:
-            return any(name not in snapshot for name in repository.fetch_requested_skill_names(limit))
+            return any(name not in snapshot for name in repository.fetch_all_requested_skill_names())
 
         preempted = False
         for i in range(0, len(skills), run_batch_size):

@@ -99,7 +99,7 @@ ALTER TABLE job_skills ADD COLUMN enrich_requested TINYINT(1) DEFAULT 0;
 -- learning-path/category queries also sorted it).
 --
 ALTER TABLE job_skills ADD INDEX idx_job_skills_pending (ai_enriched, verified);
-ALTER TABLE job_skills ADD INDEX idx_job_skills_enrich_requested (enrich_requested);
+ALTER TABLE job_skills ADD INDEX idx_job_skills_requested_order (enrich_requested DESC, modified DESC, name);
 ALTER TABLE job_skills ADD INDEX idx_job_skills_enriched_order (ai_enriched, disabled, name);
 ALTER TABLE job_skills ADD INDEX idx_job_skills_verified (verified, name);
 

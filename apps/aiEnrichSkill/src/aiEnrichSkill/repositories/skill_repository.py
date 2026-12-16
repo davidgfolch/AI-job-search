@@ -12,6 +12,7 @@ PENDING_ENRICHMENT_QUERY = (
 )
 REQUESTED_ENRICHMENT_QUERY = "SELECT name FROM job_skills WHERE enrich_requested = 1 LIMIT 1"
 REQUESTED_SKILL_NAMES_QUERY = "SELECT name FROM job_skills WHERE enrich_requested = 1 ORDER BY modified DESC, name ASC LIMIT %s"
+REQUESTED_SKILL_NAME_SET_QUERY = "SELECT name FROM job_skills WHERE enrich_requested = 1"
 EMPTY_DESCRIPTION_FILTER = " AND (description IS NULL OR description = '')"
 PENDING_LEARNING_PATH_QUERY = (
     "SELECT name FROM job_skills WHERE ai_enriched = 1 "
@@ -69,6 +70,11 @@ class SkillRepository:
 
     def fetch_requested_skill_names(self, limit: int) -> List[str]:
         return _first_column(self._mysql.fetchAll(REQUESTED_SKILL_NAMES_QUERY, (limit,)))
+
+    def fetch_all_requested_skill_names(self) -> List[str]:
+        """Unordered list used for change detection while generating; the covering index on
+        `enrich_requested` avoids the row lookups and filesort of the ordered query."""
+        return _first_column(self._mysql.fetchAll(REQUESTED_SKILL_NAME_SET_QUERY))
 
     def fetch_pending_skill_names(self, limit: int, empty_description_only: bool = False) -> List[str]:
         description_filter = EMPTY_DESCRIPTION_FILTER if empty_description_only else ""

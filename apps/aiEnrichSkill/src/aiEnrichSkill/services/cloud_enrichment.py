@@ -36,9 +36,13 @@ def _enrich_cloud(repository: SkillRepository) -> int:
         collector.record_backend_unreachable("aiEnrichSkill")
         return 0
 
+    categories = None
+
     def timed_generate(name, context):
+        nonlocal categories
         start = time.time()
-        categories = ", ".join(repository.fetch_categories())
+        if categories is None:
+            categories = ", ".join(repository.fetch_categories())
         try:
             result = generate_skill_description_cloud(name, context, categories)
         except Exception as e:

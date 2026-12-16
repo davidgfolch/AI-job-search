@@ -8,6 +8,7 @@ from .enrichment_service_fixtures import assert_failure_metric, run_process_skil
 def _make_repository(names, requested=None):
     repository = MagicMock()
     repository.fetch_requested_skill_names.return_value = requested or []
+    repository.fetch_all_requested_skill_names.return_value = requested or []
     repository.fetch_pending_skill_names.return_value = names
     return repository
 
@@ -33,9 +34,8 @@ def test_enrich_huggingface_processes_only_requested_skills():
 
 def test_enrich_huggingface_restarts_with_new_request_after_preemption():
     repository = MagicMock()
-    repository.fetch_requested_skill_names.side_effect = [
-        [], ["Eclipse RCP"], ["Eclipse RCP"], ["Eclipse RCP"]
-    ]
+    repository.fetch_requested_skill_names.side_effect = [[], ["Eclipse RCP"]]
+    repository.fetch_all_requested_skill_names.side_effect = [[], ["Eclipse RCP"], ["Eclipse RCP"], ["Eclipse RCP"]]
     repository.fetch_pending_skill_names.return_value = ["Old"]
     with patch("aiEnrichSkill.llm_client.get_pipeline", return_value=MagicMock()), \
          patch("aiEnrichSkill.services.hf_enrichment._process_skill_batch", side_effect=[0, 1]) as mock_batch:

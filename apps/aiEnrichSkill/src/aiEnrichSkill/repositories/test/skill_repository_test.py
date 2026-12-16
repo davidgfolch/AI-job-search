@@ -52,6 +52,15 @@ def test_has_requested_and_pending_enrichment():
     mysql.fetchAll.return_value = [("Eclipse RCP",)]
     assert repository.fetch_requested_skill_names(5) == ["Eclipse RCP"]
 
+
+def test_fetch_all_requested_skill_names_skips_ordering():
+    mysql = MagicMock()
+    mysql.fetchAll.return_value = [("Eclipse RCP",), ("Python",)]
+    assert SkillRepository(mysql).fetch_all_requested_skill_names() == ["Eclipse RCP", "Python"]
+    query = mysql.fetchAll.call_args[0][0]
+    assert "enrich_requested = 1" in query
+    assert "ORDER BY" not in query
+
 def test_save_learning_path_serializes_json_and_guards_curated_links():
     mysql = MagicMock()
     SkillRepository(mysql).save_learning_path("Python", ["https://docs.python.org/"])

@@ -69,9 +69,13 @@ def _enrich_ollama(repository: SkillRepository, ollama_base_url=None) -> int:
         collector.record_backend_unreachable("aiEnrichSkill")
         return 0
 
+    categories = None
+
     def timed_generate(name, context):
+        nonlocal categories
         start = time.time()
-        categories = ", ".join(repository.fetch_categories())
+        if categories is None:
+            categories = ", ".join(repository.fetch_categories())
         try:
             result = generate_skill_description_ollama(name, context, ollama_base_url, categories)
         except Exception as e:
