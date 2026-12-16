@@ -82,6 +82,27 @@ def test_bulk_create_skills_logs_failures(mock_repo_class, log_records):
     assert records[0]["skill"] == "Python"
     assert records[0]["error"] == "DB error"
 
+@patch('services.skills_service.generate_category_review', return_value='Framework, AI')
+@patch('services.skills_service.SkillsRepository')
+def test_review_category_updates_skill(mock_repo_class, mock_generate):
+    mock_repo = MagicMock()
+    mock_repo_class.return_value = mock_repo
+    mock_repo.find_by_name_case_insensitive.return_value = {'name': 'Ragas', 'description': 'Eval framework', 'category': ''}
+    mock_repo.fetch_skill_context.return_value = 'Job context'
+    mock_repo.fetch_categories.return_value = ['Framework', 'AI']
+    service = SkillsService()
+    assert service.review_category('ragas') == 'Framework, AI'
+    mock_repo.update_skill.assert_called_once_with('Ragas', {'category': 'Framework, AI'})
+
+
+@patch('services.skills_service.SkillsRepository')
+def test_review_category_unknown_skill(mock_repo_class):
+    mock_repo = MagicMock()
+    mock_repo_class.return_value = mock_repo
+    mock_repo.find_by_name_case_insensitive.return_value = None
+    assert SkillsService().review_category('unknown') is None
+
+
 @patch('services.skills_service.SkillsRepository')
 def test_normalize_skill_name(mock_repo_class):
     mock_repo = MagicMock()

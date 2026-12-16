@@ -98,3 +98,29 @@ def test_fetch_skill_context_delegates_to_commonlib(mock_context):
     mysql = MagicMock()
     assert SkillRepository(mysql).fetch_skill_context("Python") == "Django, Flask"
     mock_context.assert_called_once_with(mysql, "Python")
+
+
+def test_fetch_pending_category_review_names_uses_empty_or_generic_query():
+    from ..skill_repository import PENDING_CATEGORY_REVIEW_QUERY
+    mysql = MagicMock()
+    mysql.fetchAll.return_value = [("Ragas",)]
+    assert SkillRepository(mysql).fetch_pending_category_review_names(5) == ["Ragas"]
+    assert mysql.fetchAll.call_args[0] == (PENDING_CATEGORY_REVIEW_QUERY, (5,))
+    assert "TRIM(category) = ''" in PENDING_CATEGORY_REVIEW_QUERY
+    assert "ai_enriched = 1" in PENDING_CATEGORY_REVIEW_QUERY
+
+
+def test_fetch_skill_category_input_returns_row_or_none():
+    mysql = MagicMock()
+    mysql.fetchOne.return_value = ("Ragas", "", "Eval framework")
+    assert SkillRepository(mysql).fetch_skill_category_input("Ragas") == ("Ragas", "", "Eval framework")
+    mysql.fetchOne.return_value = None
+    assert SkillRepository(mysql).fetch_skill_category_input("Missing") is None
+
+
+def test_save_category_updates_only_category():
+    mysql = MagicMock()
+    SkillRepository(mysql).save_category("Ragas", "Framework, AI")
+    query, params = mysql.executeAndCommit.call_args[0]
+    assert query == "UPDATE job_skills SET category = %s WHERE name = %s"
+    assert params == ["Framework, AI", "Ragas"]

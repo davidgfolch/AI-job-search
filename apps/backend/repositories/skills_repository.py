@@ -1,6 +1,8 @@
 import json
 from typing import List, Optional, Dict, Any
 from commonlib.observability import get_logger
+from commonlib.repositories.skill_repository import get_skill_context
+from commonlib.skill_category import normalize_categories
 from commonlib.skill_learning_path import learning_path_as_dicts, serialize_learning_path
 from commonlib.sql.mysqlUtil import MysqlUtil, getConnection
 from models.skill import Skill
@@ -16,9 +18,27 @@ def _parse_learning_path(raw, skill: str, source: str) -> List[dict]:
     return learning_path_as_dicts(raw)
 
 
+CATEGORIES_QUERY = "SELECT category FROM job_skills WHERE category IS NOT NULL AND category <> '' ORDER BY category"
+
+
 class SkillsRepository:
     def get_db(self):
         return MysqlUtil(getConnection())
+
+    def fetch_skill_context(self, name: str) -> str:
+        with self.get_db() as db:
+            return get_skill_context(db, name)
+
+    def fetch_categories(self) -> List[str]:
+        with self.get_db() as db:
+            names: List[str] = []
+            seen: set[str] = set()
+            for row in db.fetchAll(CATEGORIES_QUERY):
+                for category in normalize_categories(row[0]):
+                    if category.lower() not in seen:
+                        seen.add(category.lower())
+                        names.append(category)
+            return names
 
     def list_skills(self) -> List[Skill]:
         with self.get_db() as db:

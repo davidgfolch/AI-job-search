@@ -86,6 +86,14 @@ def get_learning_paths_enabled() -> bool:
     return getEnvBool("AI_ENRICHSKILL_LEARNING_PATHS", True)
 
 
+def get_category_review_enabled() -> bool:
+    return getEnvBool("AI_ENRICHSKILL_REVIEW_CATEGORIES", True)
+
+
+def get_category_review_batch() -> int:
+    return int(getEnv("AI_ENRICHSKILL_CATEGORY_REVIEW_BATCH", "1"))
+
+
 def get_learning_path_max() -> int:
     return int(getEnv("AI_ENRICHSKILL_LEARNING_PATH_MAX", "3"))
 
@@ -149,9 +157,10 @@ The structure MUST be:
    - Usage Types (library, framework, etc.)
    - Key Modules/Components
    - Integration with co-occurring technologies
-3. **Category**: exactly ONE short category label. Reuse one of [{vocabulary}] when it fits;
-   only invent a new short, generic label when none of them fits. Use singular names (Tool, not Tools).
-   Never use 'Other' or 'Uncategorized' — pick a specific label instead.
+3. **Category**: a comma-separated list of 1 to 4 short category labels (most important first).
+   Reuse labels from [{vocabulary}] when they fit; you MAY invent a new short, generic label when none fits.
+   A skill can have several types (for example a cloud library is 'Library, Cloud, Tool').
+   Use singular names (Tool, not Tools). Never use 'Other' or 'Uncategorized' — pick a specific label instead.
 {learning_path}Output ONLY the structured text. Do not include any conversational text. Use 'Category: ' prefix for the category line."""
 
 

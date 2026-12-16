@@ -1,77 +1,59 @@
-
 import unittest
-from unittest.mock import MagicMock
-from commonlib.sql.mysqlUtil import MysqlUtil
-from commonlib.skill_context import get_skill_context
+from commonlib.skill_context import build_skill_context
 
 
 class TestSkillContext(unittest.TestCase):
-    def test_get_skill_context_parsing(self):
-        mock_mysql = MagicMock(spec=MysqlUtil)
-        mock_mysql.fetchAll.return_value = [
+    def test_build_skill_context_parsing(self):
+        rows = [
             ("['Python', 'Django']", "['Redis', 'Celery']"),
             ("Java, Spring Boot", "Kafka, Docker"),
             (None, "['React']"),
             ("['Terraform']", None),
-            ("['Python']", "")
+            ("['Python']", ""),
         ]
-        skill_name = "Python"
-        context = get_skill_context(mock_mysql, skill_name)
+        context = build_skill_context(rows, "Python")
         self.assertNotIn("Python", context)
-        expected_techs = ["Django", "Redis", "Celery", "Java", "Spring Boot", "Kafka", "Docker", "React", "Terraform"]
-        for tech in expected_techs:
+        for tech in ["Django", "Redis", "Celery", "Java", "Spring Boot", "Kafka", "Docker", "React", "Terraform"]:
             self.assertIn(tech, context)
 
-    def test_get_skill_context_empty(self):
-        mock_mysql = MagicMock(spec=MysqlUtil)
-        mock_mysql.fetchAll.return_value = []
-        context = get_skill_context(mock_mysql, "Anything")
-        self.assertEqual(context, "")
+    def test_build_skill_context_empty(self):
+        self.assertEqual(build_skill_context([], "Anything"), "")
 
-    def test_get_skill_context_invalid_json_fallback_to_comma(self):
-        mock_mysql = MagicMock(spec=MysqlUtil)
-        mock_mysql.fetchAll.return_value = [
-            ("not-a-valid-json", None),
-        ]
-        context = get_skill_context(mock_mysql, "test")
+    def test_build_skill_context_invalid_json_fallback_to_comma(self):
+        context = build_skill_context([("not-a-valid-json", None)], "test")
         self.assertIn("not-a-valid-json", context)
 
-    def test_get_skill_context_non_list_json(self):
-        mock_mysql = MagicMock(spec=MysqlUtil)
-        mock_mysql.fetchAll.return_value = [
-            ('"just a string"', None),
-        ]
-        context = get_skill_context(mock_mysql, "test")
+    def test_build_skill_context_non_list_json(self):
+        context = build_skill_context([('"just a string"', None)], "test")
         self.assertIn("just a string", context)
 
-    def test_get_skill_context_sorted_limit_30(self):
-        mock_mysql = MagicMock(spec=MysqlUtil)
+    def test_build_skill_context_sorted_limit_30(self):
         techs = [f"Tech{i}" for i in range(40)]
-        mock_mysql.fetchAll.return_value = [
-            (", ".join(techs), None),
-        ]
-        context = get_skill_context(mock_mysql, "X")
+        context = build_skill_context([(", ".join(techs), None)], "X")
         items = [t.strip() for t in context.split(", ")]
         self.assertLessEqual(len(items), 30)
 
-    def test_get_skill_context_comma_fallback(self):
-        mock_mysql = MagicMock(spec=MysqlUtil)
-        mock_mysql.fetchAll.return_value = [
-            ("React, Angular, Vue", None),
-        ]
-        context = get_skill_context(mock_mysql, "X")
-        self.assertIn("React", context)
-        self.assertIn("Angular", context)
-        self.assertIn("Vue", context)
+    def test_build_skill_context_comma_fallback(self):
+        context = build_skill_context([("React, Angular, Vue", None)], "X")
+        for tech in ["React", "Angular", "Vue"]:
+            self.assertIn(tech, context)
 
-    def test_get_skill_context_both_columns(self):
-        mock_mysql = MagicMock(spec=MysqlUtil)
-        mock_mysql.fetchAll.return_value = [
-            ("Python", "Django"),
-        ]
-        context = get_skill_context(mock_mysql, "X")
+    def test_build_skill_context_both_columns(self):
+        context = build_skill_context([("Python", "Django")], "X")
         self.assertIn("Python", context)
         self.assertIn("Django", context)
+
+    def test_build_skill_context_adds_bounded_job_snippets(self):
+        rows = [("Python", "Django", f"Job {i}", "x" * 500) for i in range(5)]
+        context = build_skill_context(rows, "Python")
+        self.assertIn("Job context: Job 0", context)
+        self.assertLessEqual(context.count(" | "), 2)
+        self.assertNotIn("x" * 300, context)
+
+    def test_build_skill_context_ignores_rows_without_snippet_columns(self):
+        context = build_skill_context([("Python", None)], "Python")
+        self.assertEqual(context, "")
+        self.assertNotIn("Job context", context)
 
 
 if __name__ == '__main__':

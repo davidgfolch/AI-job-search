@@ -47,6 +47,8 @@ Set these in your `.env` or `.env.secrets`:
 - `AI_ENRICHSKILL_BACKEND` — Backend: `ollama` or `huggingface` (default: `ollama`)
 - `AI_ENRICHSKILL_CATEGORIES` — Comma-separated seed categories (required); used only when `job_skills` has no categories yet. The worker prompts with the live, normalized vocabulary from `job_skills` and may mint a new label when none fits
 - `AI_ENRICHSKILL_REPROCESS_CATEGORIES` — Also pick up skills that already have a description, so a queued refresh regenerates their category (default: `False`)
+- `AI_ENRICHSKILL_REVIEW_CATEGORIES` — Idle backfill that reviews categories of skills with an empty or generic category (default: `True`)
+- `AI_ENRICHSKILL_CATEGORY_REVIEW_BATCH` — Skills per idle category-review pass (default: `1`)
 - `AI_ENRICHSKILL_ENRICH_LIMIT` — Max skills per run (default: `10`)
 - `AI_ENRICHSKILL_TIMEOUT` — Timeout per item in seconds (default: `90`)
 
@@ -107,9 +109,13 @@ an empty description; re-queue it with `UPDATE job_skills SET ai_enriched = 0 WH
 ### Refreshing existing categories
 
 Categories are normalized when read by `/statistics` and when written by the worker, so old spelling variants collapse without a
-reprocess. To regenerate them with the single-label prompt, enable `AI_ENRICHSKILL_REPROCESS_CATEGORIES=True` and re-queue the
-skills (`UPDATE job_skills SET ai_enriched = 0 WHERE category IS NOT NULL`). The worker then rewrites each skill's description,
-category and learning path as well. This is a write to the live `jobs` table and needs explicit approval.
+reprocess. The idle worker also reviews skills whose category is empty or generic, using the skill description and a bounded job
+context, and stores one to four short labels. In the Skills Manager edit modal, *Suggest category* forces the same review for one
+skill through `POST /api/skills/{name}/review-category`.
+
+To regenerate descriptions, categories and learning paths with the main prompt, enable `AI_ENRICHSKILL_REPROCESS_CATEGORIES=True`
+and re-queue the skills (`UPDATE job_skills SET ai_enriched = 0 WHERE category IS NOT NULL`). This is a write to the live `jobs`
+table and needs explicit approval.
 
 ## Dependencies
 

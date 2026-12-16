@@ -21,6 +21,16 @@ def get_skill(name: str):
         raise HTTPException(status_code=404, detail="Skill not found")
     return existing
 
+@router.post("/{name:path}/review-category", response_model=str)
+def review_skill_category(name: str):
+    category = service.review_category(name)
+    if category is None:
+        raise HTTPException(status_code=404, detail="Skill not found")
+    if not category:
+        raise HTTPException(status_code=502, detail="Category review returned no label")
+    return category
+
+
 @router.post("/{name:path}", response_model=str)
 def create_skill(name: str, skill: SkillCreate):
     if name != skill.name:

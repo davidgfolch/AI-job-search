@@ -85,5 +85,36 @@ def _as_int(value: float | None) -> int | None:
     return None if value is None else int(value)
 
 
+class CategoryReviewScheduler(LearningPathScheduler):
+    """Same breaker and idle rules as learning paths, with its own log events."""
+
+    def note_deferred(self, reason: str) -> None:
+        if self._state == "deferred":
+            return
+        self._state = "deferred"
+        logger.info("skill.category_review.deferred", reason=reason, model_busy_seconds=_as_int(busy_seconds()))
+
+    def note_started(self) -> None:
+        if self._state == "running":
+            return
+        self._state = "running"
+        logger.info("skill.category_review.started")
+
+    def note_failure(self) -> bool:
+        self._failures += 1
+        if self._failures >= self._max_failures:
+            self._open = True
+            self._opened_at = time.monotonic()
+            logger.warning("skill.category_review.backoff", failures=self._failures, max_failures=self._max_failures, retry_after_seconds=self._retry_seconds)
+        return self._open
+
+    def ready(self) -> bool:
+        if self._open and self._opened_at is not None and time.monotonic() - self._opened_at >= self._retry_seconds:
+            self._open = False
+            self._opened_at = None
+            logger.info("skill.category_review.retry", retry_after_seconds=self._retry_seconds)
+        return not self._open
+
+
 def should_run_learning_paths(scheduler: LearningPathScheduler) -> bool:
     return get_learning_paths_enabled() and scheduler.ready()

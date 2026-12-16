@@ -86,6 +86,11 @@ export const skillsApi = {
   deleteSkill: async (name: string): Promise<void> => {
     await apiClient.delete(`/skills/${encodeURIComponent(name)}`);
   },
+
+  reviewSkillCategory: async (name: string): Promise<string> => {
+    const response = await apiClient.post<string>(`/skills/${encodeURIComponent(name)}/review-category`);
+    return response.data;
+  },
   
   // For migration
   bulkCreateSkills: async (skills: Skill[]): Promise<number> => {

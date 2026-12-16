@@ -30,12 +30,14 @@ export const EditSkillModal = ({ skill, onSave, onUpdate, onClose, onNext, onPre
     learningPath,
     newLinkInput, setNewLinkInput,
     isPolling,
+    isReviewingCategory,
     isNewSkill,
     handleAddLink,
     handleRemoveLink,
     handleClearAllLinks,
     handleSave,
     handleAutoFill,
+    handleReviewCategory,
     handleReload,
     handleLinkInputKeyDown
   } = useEditSkillForm({ skill, onSave, onUpdate });
@@ -145,15 +147,28 @@ export const EditSkillModal = ({ skill, onSave, onUpdate, onClose, onNext, onPre
         {isViewMode ? (
             <div style={{ padding: '8px 0', fontSize: '1rem' }}>{category || 'No category'}</div>
         ) : (
-            <input
-                id="skill-category-input"
-                name="skill-category"
-                type="text"
-                className="skill-input"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                placeholder="e.g. Frameworks, Languages, Tools..."
-            />
+            <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                <input
+                    id="skill-category-input"
+                    name="skill-category"
+                    type="text"
+                    className="skill-input"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    placeholder="e.g. Framework, Language, Tool..."
+                />
+                {__AI_ENRICH_SKILL_ENABLED__ && !isNewSkill && (
+                    <button
+                        type="button"
+                        className="btn-secondary"
+                        style={{ fontSize: '0.8rem', padding: '4px 8px', whiteSpace: 'nowrap' }}
+                        onClick={handleReviewCategory}
+                        disabled={isReviewingCategory || !name.trim()}
+                    >
+                        {isReviewingCategory ? 'Suggesting...' : 'Suggest category'}
+                    </button>
+                )}
+            </div>
         )}
       </FormField>
 

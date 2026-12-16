@@ -1,8 +1,7 @@
 from typing import List, Sequence
 
-from commonlib.repositories.skill_repository import DESCRIPTION_AND_PATH_UPDATE, DESCRIPTION_UPDATE
+from commonlib.repositories.skill_repository import DESCRIPTION_AND_PATH_UPDATE, DESCRIPTION_UPDATE, get_skill_context
 from commonlib.skill_category import normalize_categories
-from commonlib.skill_context import get_skill_context
 from commonlib.skill_learning_path import LearningPathLink, serialize_learning_path
 from commonlib.sql.mysqlUtil import MysqlUtil
 
@@ -20,6 +19,13 @@ UPDATE_LEARNING_PATH_QUERY = (
 PENDING_PRIORITY_QUERY = f"SELECT name FROM job_skills WHERE COALESCE(ai_enriched, 0) = 0{EMPTY_DESCRIPTION_FILTER} LIMIT 1"
 SKIP_SKILL_QUERY = "UPDATE job_skills SET ai_enriched = 1 WHERE name = %s"
 CATEGORIES_QUERY = "SELECT category FROM job_skills WHERE category IS NOT NULL AND category <> '' ORDER BY category"
+PENDING_CATEGORY_REVIEW_QUERY = (
+    "SELECT name FROM job_skills WHERE ai_enriched = 1 "
+    "AND (category IS NULL OR TRIM(category) = '' OR LOWER(category) LIKE '%other%' OR LOWER(category) LIKE '%uncategorized%') "
+    "ORDER BY disabled ASC, name ASC LIMIT %s"
+)
+SKILL_CATEGORY_INPUT_QUERY = "SELECT name, COALESCE(category, ''), COALESCE(description, '') FROM job_skills WHERE name = %s"
+UPDATE_CATEGORY_QUERY = "UPDATE job_skills SET category = %s WHERE name = %s"
 
 
 class SkillRepository:
@@ -46,6 +52,16 @@ class SkillRepository:
 
     def fetch_skill_context(self, name: str) -> str:
         return get_skill_context(self._mysql, name)
+
+    def fetch_pending_category_review_names(self, limit: int) -> List[str]:
+        return _first_column(self._mysql.fetchAll(PENDING_CATEGORY_REVIEW_QUERY, (limit,)))
+
+    def fetch_skill_category_input(self, name: str) -> tuple[str, str, str] | None:
+        row = self._mysql.fetchOne(SKILL_CATEGORY_INPUT_QUERY, name)
+        return (row[0], row[1], row[2]) if row else None
+
+    def save_category(self, name: str, category: str) -> None:
+        self._mysql.executeAndCommit(UPDATE_CATEGORY_QUERY, [category, name])
 
     def fetch_categories(self) -> list[str]:
         """Normalized vocabulary already in use, so the prompt can reuse instead of minting synonyms."""

@@ -17,6 +17,7 @@ export const useEditSkillForm = ({ skill, onSave, onUpdate }: UseEditSkillFormPr
   const [learningPath, setLearningPath] = useState<LearningPathLink[]>(skill.learningPath || []);
   const [newLinkInput, setNewLinkInput] = useState('');
   const [isPolling, setIsPolling] = useState(false);
+  const [isReviewingCategory, setIsReviewingCategory] = useState(false);
   
   const isNewSkill = !skill.name;
   const [syncedSkill, setSyncedSkill] = useState(skill);
@@ -105,6 +106,22 @@ export const useEditSkillForm = ({ skill, onSave, onUpdate }: UseEditSkillFormPr
     });
   };
 
+  const handleReviewCategory = async () => {
+    if (!name.trim()) return;
+    setIsReviewingCategory(true);
+    try {
+      const reviewed = await skillsApi.reviewSkillCategory(name);
+      if (reviewed) {
+        setCategory(reviewed);
+        await queryClient.invalidateQueries({ queryKey: ['skills'] });
+      }
+    } catch (e) {
+      console.error("Category review error:", e);
+    } finally {
+      setIsReviewingCategory(false);
+    }
+  };
+
   const handleReload = async () => {
      if (!name.trim()) return;
      await queryClient.invalidateQueries({ queryKey: ['skills'] });
@@ -135,12 +152,14 @@ export const useEditSkillForm = ({ skill, onSave, onUpdate }: UseEditSkillFormPr
     newLinkInput,
     setNewLinkInput,
     isPolling,
+    isReviewingCategory,
     isNewSkill,
     handleAddLink,
     handleRemoveLink,
     handleClearAllLinks,
     handleSave,
     handleAutoFill,
+    handleReviewCategory,
     handleReload,
     handleLinkInputKeyDown
   };

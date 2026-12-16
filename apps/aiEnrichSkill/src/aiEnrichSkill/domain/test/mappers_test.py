@@ -85,7 +85,8 @@ def test_skill_prompt_prefers_live_categories(_categories, _enabled, _max):
     prompt = get_skill_system_prompt("AI, Security")
     assert "AI, Security" in prompt
     assert "Language" not in prompt
-    assert "exactly ONE short category label" in prompt
+    assert "comma-separated list of 1 to 4 short category labels" in prompt
+    assert "you MAY invent a new short, generic label" in prompt
     assert "Never use 'Other' or 'Uncategorized'" in prompt
 
 

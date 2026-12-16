@@ -96,6 +96,15 @@ describe('EditSkillModal', () => {
         expect(screen.getByTitle('Previous Skill')).toBeDisabled();
     });
 
+    it('shows the category suggestion button in edit mode for existing skills', () => {
+        vi.stubGlobal('__AI_ENRICH_SKILL_ENABLED__', true);
+        renderWithClient(<EditSkillModal skill={mockSkill} onSave={vi.fn()} onClose={vi.fn()} />);
+        expect(screen.queryByRole('button', { name: /Suggest category/i })).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: /Edit/i }));
+        expect(screen.getByRole('button', { name: /Suggest category/i })).toBeInTheDocument();
+        vi.stubGlobal('__AI_ENRICH_SKILL_ENABLED__', false);
+    });
+
     it('handles AI auto-fill button visibility and state', () => {
         vi.stubGlobal('__AI_ENRICH_SKILL_ENABLED__', true);
         const { rerender } = renderWithClient(<EditSkillModal skill={mockSkill} onSave={vi.fn()} onClose={vi.fn()} />);

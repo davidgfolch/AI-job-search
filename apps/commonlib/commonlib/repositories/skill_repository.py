@@ -1,5 +1,5 @@
 from typing import List, Sequence
-from commonlib.skill_context import get_skill_context
+from commonlib.skill_context import build_skill_context
 from commonlib.skill_learning_path import LearningPathLink, serialize_learning_path
 from commonlib.sql.mysqlUtil import MysqlUtil
 
@@ -9,6 +9,17 @@ DESCRIPTION_AND_PATH_UPDATE = (
     "learning_path = CASE WHEN (learning_path IS NULL OR JSON_LENGTH(learning_path) = 0) "
     "THEN %s ELSE learning_path END WHERE name = %s"
 )
+SKILL_CONTEXT_QUERY = (
+    "SELECT required_technologies, optional_technologies, title, markdown "
+    "FROM jobs WHERE required_technologies LIKE %s OR optional_technologies LIKE %s LIMIT 20"
+)
+
+
+def get_skill_context(mysql: MysqlUtil, skill_name: str) -> str:
+    """Repository query for job context; parsing stays in `commonlib.skill_context`."""
+    search_term = f"%{skill_name}%"
+    rows = mysql.fetchAll(SKILL_CONTEXT_QUERY, (search_term, search_term))
+    return build_skill_context(rows, skill_name)
 
 
 class SkillRepository:

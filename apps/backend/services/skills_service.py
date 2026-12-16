@@ -3,6 +3,7 @@ import re
 from commonlib.observability import get_logger
 from repositories.skills_repository import SkillsRepository
 from models.skill import Skill
+from services.skill_category_review_service import generate_category_review
 
 logger = get_logger("backend.services.skills_service")
 
@@ -34,6 +35,23 @@ class SkillsService:
         if not existing:
             return None
         return self.repository.update_skill(existing['name'], update_data)
+
+    def review_category(self, name: str) -> Optional[str]:
+        """Force a category review for one skill; returns None when the skill does not exist."""
+        _, existing = self._find_skill_by_name(name)
+        if not existing:
+            return None
+        try:
+            context = self.repository.fetch_skill_context(existing['name'])
+        except Exception:
+            context = ""
+        vocabulary = ", ".join(self.repository.fetch_categories())
+        category = generate_category_review(
+            existing['name'], existing.get('category') or "", existing.get('description') or "", context, vocabulary
+        )
+        if category:
+            self.repository.update_skill(existing['name'], {"category": category})
+        return category
 
     def delete_skill(self, name: str) -> bool:
         _, existing = self._find_skill_by_name(name)

@@ -38,6 +38,19 @@ def test_update_skill_not_found(mock_update, client):
     response = client.put("/api/skills/Unknown", json=update_data)
     assert response.status_code == 404
 
+@patch('services.skills_service.SkillsService.review_category', return_value='Framework, AI')
+def test_review_skill_category(mock_review, client):
+    response = client.post("/api/skills/Ragas/review-category")
+    assert response.status_code == 200
+    assert response.json() == 'Framework, AI'
+
+
+@patch('services.skills_service.SkillsService.review_category', return_value=None)
+def test_review_skill_category_not_found(mock_review, client):
+    response = client.post("/api/skills/Unknown/review-category")
+    assert response.status_code == 404
+
+
 @patch('services.skills_service.SkillsService.delete_skill')
 def test_delete_skill(mock_delete, client):
     mock_delete.return_value = True

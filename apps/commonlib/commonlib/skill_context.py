@@ -1,55 +1,51 @@
 import ast
 from typing import Set
-from commonlib.sql.mysqlUtil import MysqlUtil
 
-def get_skill_context(mysql: MysqlUtil, skill_name: str) -> str:
+
+def build_skill_context(rows, skill_name: str) -> str:
     """
-    Fetches context for a skill by looking at required and optional technologies
-    in jobs where the skill appears.
-    Returns a comma-separated string of unique co-occurring technologies.
+    Builds context for a skill from job rows (required, optional technologies, title, text).
+    Returns a comma-separated string of unique co-occurring technologies plus short job snippets.
     """
-    query = """
-    SELECT required_technologies, optional_technologies 
-    FROM jobs 
-    WHERE required_technologies LIKE %s OR optional_technologies LIKE %s 
-    LIMIT 20
-    """
-    search_term = f"%{skill_name}%"
-    rows = mysql.fetchAll(query, (search_term, search_term))
-    
     co_occurring: Set[str] = set()
-    
-    for row in rows:
-        # row[0] is required_tech, row[1] is optional_tech
-        for tech_str in row:
+
+    for row in rows or []:
+        for tech_str in row[:2]:
             if not tech_str:
                 continue
-                
-            # Try to parse as list if it looks like one, otherwise split by comma
             try:
-                # efficient check for list-like string
-                if tech_str.strip().startswith('[') and tech_str.strip().endswith(']'):
-                    techs = ast.literal_eval(tech_str)
+                stripped = str(tech_str).strip()
+                if stripped.startswith("[") and stripped.endswith("]"):
+                    techs = ast.literal_eval(stripped)
                     if isinstance(techs, list):
-                        for t in techs:
-                            if isinstance(t, str):
-                                co_occurring.add(t.strip())
+                        for tech in techs:
+                            if isinstance(tech, str):
+                                co_occurring.add(tech.strip())
                         continue
             except (ValueError, SyntaxError):
                 pass
-            
-            # Fallback to comma separation
-            for t in tech_str.split(','):
-                cleaned = t.strip()
+            for tech in str(tech_str).split(","):
+                cleaned = tech.strip()
                 if cleaned:
                     co_occurring.add(cleaned)
 
-    # Remove the skill itself (case insensitive cleanup)
     lower_skill = skill_name.lower()
-    final_techs = [t for t in co_occurring if t.lower() != lower_skill]
-    
-    # Sort for deterministic output
-    final_techs.sort()
-    
-    # Return top 30 to avoid prompt overflow
-    return ", ".join(final_techs[:30])
+    final_techs = sorted(tech for tech in co_occurring if tech.lower() != lower_skill)
+    techs = ", ".join(final_techs[:30])
+    return ", ".join(filter(None, [techs, _job_snippets(rows)]))
+
+
+def _job_snippets(rows, max_snippets: int = 3, max_chars: int = 200) -> str:
+    """Short job-title/sentence snippets so the model sees real usage, capped to stay small."""
+    snippets: list[str] = []
+    for row in rows or []:
+        if len(snippets) >= max_snippets:
+            break
+        if len(row) < 4:
+            continue
+        title = " ".join(str(row[2] or "").split())
+        text = " ".join(str(row[3] or "").split())
+        snippet = " — ".join(filter(None, [title, text]))
+        if snippet:
+            snippets.append(snippet[:max_chars])
+    return "Job context: " + " | ".join(snippets) if snippets else ""
