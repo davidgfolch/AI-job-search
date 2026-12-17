@@ -1,9 +1,7 @@
 import pytest
 from unittest.mock import MagicMock, patch
 
-from commonlib.ai_helpers import RETRY_ERROR_PREFIX
-
-from ..dataExtractor import _save, _process_job_safe, _notify_watcher_backend
+from ..dataExtractor import _save, _process_job_safe
 from ..enrichRunner import retry_failed_jobs
 
 from .dataExtractor_mocks import (
