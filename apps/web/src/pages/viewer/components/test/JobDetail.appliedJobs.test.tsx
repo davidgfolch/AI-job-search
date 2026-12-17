@@ -30,7 +30,7 @@ describe('JobDetail - Applied Jobs', () => {
     beforeEach(() => {
         vi.resetAllMocks();
         vi.mocked(jobsApi.getAppliedJobsByCompany).mockResolvedValue([]);
-        vi.mocked(skillsApi.getSkills).mockResolvedValue([]);
+        vi.mocked(skillsApi.getSkills).mockResolvedValue({ items: [], total: 0, page: 1, size: 100 });
     });
 
     it('displays applied company jobs indicator when jobs exist', async () => {

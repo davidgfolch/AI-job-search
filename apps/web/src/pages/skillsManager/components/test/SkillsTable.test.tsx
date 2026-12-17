@@ -15,6 +15,12 @@ describe('SkillsTable', () => {
         expect(screen.getByText('desc').tagName).toBe('STRONG');
     });
 
+    it('marks skills with an enrichment error', () => {
+        const skills = [{ name: 'React', description: '', learningPath: [], enrich_error: 'timeout' }];
+        render(<SkillsTable skills={skills} onEdit={vi.fn()} onRemove={vi.fn()} onToggleDisabled={vi.fn()} onRemoveLearningPathLink={vi.fn()} />);
+        expect(screen.getByLabelText('Enrich failed: timeout')).toHaveTextContent('⚠');
+    });
+
     it('toggles description expansion on click', () => {
         const skills = [{ name: 'Test Skill', description: 'Long description', learningPath: [] }];
         render(<SkillsTable skills={skills} onEdit={vi.fn()} onRemove={vi.fn()} onToggleDisabled={vi.fn()} onRemoveLearningPathLink={vi.fn()} />);

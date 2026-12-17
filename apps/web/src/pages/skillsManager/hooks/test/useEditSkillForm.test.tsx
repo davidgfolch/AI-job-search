@@ -89,13 +89,14 @@ describe('useEditSkillForm', () => {
     it('should handle auto-fill and polling', async () => {
         vi.useFakeTimers();
         const onUpdate = vi.fn();
+        const failedSkill = { ...mockSkill, enrich_error: 'timeout' };
         const enrichedSkill = { ...mockSkill, description: 'AI Content', ai_enriched: true };
         vi.mocked(skillsApi.getSkill).mockResolvedValue(enrichedSkill);
         
-        const { result } = renderHook(() => useEditSkillForm({ skill: mockSkill, onSave: vi.fn(), onUpdate }), { wrapper });
+        const { result } = renderHook(() => useEditSkillForm({ skill: failedSkill, onSave: vi.fn(), onUpdate }), { wrapper });
         await act(async () => { await result.current.handleAutoFill(); });
         expect(result.current.isPolling).toBe(true);
-        expect(onUpdate).toHaveBeenCalledWith(expect.objectContaining({ enrich_requested: true, ai_enriched: false }));
+        expect(onUpdate).toHaveBeenCalledWith(expect.objectContaining({ enrich_requested: true, ai_enriched: false, enrich_error: null }));
 
         await act(async () => { vi.advanceTimersByTime(10000); });
         expect(result.current.description).toBe('AI Content');

@@ -1,6 +1,7 @@
 import pytest
 from unittest.mock import patch, MagicMock
 
+from commonlib.ai_helpers import NO_DESCRIPTION_REASON
 from commonlib.services.skill_enricher_service import BackendUnavailable
 from ..enrichment_service import _enrich_ollama, enrich_skills, generate_skill_description_ollama
 from .enrichment_service_fixtures import assert_failure_metric, make_ollama_mocks, run_enrich_ollama
@@ -147,7 +148,7 @@ def test_unanswerable_skill_leaves_the_queue_when_ollama_is_up(mock_build, mock_
     repository.has_pending_enrichment.return_value = True
     make_ollama_mocks(mock_build, mock_query, query_result=None)
     run_enrich_ollama(repository=repository)
-    repository.skip_skill.assert_called_once_with("Python")
+    repository.fail_skill.assert_called_once_with("Python", NO_DESCRIPTION_REASON)
 
 
 @patch("aiEnrichSkill.services.enrichment_service.build_skill_prompt_messages")
@@ -160,7 +161,7 @@ def test_backend_going_down_mid_batch_leaves_the_skill_pending(_mock_ping, mock_
     make_ollama_mocks(mock_build, mock_query, query_result=None)
     with pytest.raises(BackendUnavailable):
         run_enrich_ollama(repository=repository)
-    repository.skip_skill.assert_not_called()
+    repository.fail_skill.assert_not_called()
 
 
 @patch("aiEnrichSkill.services.enrichment_service.collector")

@@ -2,7 +2,7 @@ from typing import List, Optional, Dict, Any
 import re
 from commonlib.observability import get_logger
 from repositories.skills_repository import SkillsRepository
-from models.skill import Skill
+from models.skill import Skill, SkillsListResponse, SKILL_PAGE_SIZE
 from services.skill_category_review_service import generate_category_review
 
 logger = get_logger("backend.services.skills_service")
@@ -20,8 +20,25 @@ class SkillsService:
         normalized_name = self._normalize_skill_name(name)
         return normalized_name, self.repository.find_by_name_case_insensitive(normalized_name)
 
-    def list_skills(self) -> List[Skill]:
-        return self.repository.list_skills()
+    def list_skills(self, page: int = 1, size: int = SKILL_PAGE_SIZE, verified: Optional[bool] = None,
+                    ai_enriched: Optional[bool] = None, enrich_requested: Optional[bool] = None,
+                    disabled: Optional[bool] = None, category: Optional[str] = None) -> SkillsListResponse:
+        params = {
+            'page': page,
+            'size': size,
+            'verified': verified,
+            'ai_enriched': ai_enriched,
+            'enrich_requested': enrich_requested,
+            'disabled': disabled,
+            'category': category,
+        }
+        result = self.repository.list_skills(params)
+        return SkillsListResponse(
+            items=result['items'],
+            total=result['total'],
+            page=result['page'],
+            size=result['size'],
+        )
 
     def create_skill(self, skill: Skill) -> str:
         normalized_name, existing = self._find_skill_by_name(skill.name)

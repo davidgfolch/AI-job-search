@@ -33,7 +33,7 @@ const createWrapper = () => {
 const setupHook = async (mockData: Skill[] | Error = mockSkills) => {
     vi.clearAllMocks();
     if (mockData instanceof Error) mockClient.get.mockRejectedValue(mockData);
-    else mockClient.get.mockResolvedValue({ data: mockData });
+    else mockClient.get.mockResolvedValue({ data: { items: mockData, total: mockData.length, page: 1, size: 100 } });
 
     const utils = renderHook(() => useLearnList(), { wrapper: createWrapper() });
     
@@ -48,7 +48,7 @@ describe('useLearnList', () => {
         const { result } = await setupHook();
         expect(result.current.learnList).toEqual(mockSkills);
         expect(result.current.error).toBeNull();
-        expect(mockClient.get).toHaveBeenCalledWith('/skills');
+        expect(mockClient.get).toHaveBeenCalledWith('/skills?page=1&size=20');
     });
 
     it('should handle fetch error', async () => {
@@ -66,7 +66,7 @@ describe('useLearnList', () => {
     ])('toggleSkill should $action skill', async ({ name, initial, method, expectedCall }) => {
         const { result } = await setupHook(initial);
         mockClient[method as 'post' | 'put'].mockResolvedValue({ data: 'success' });
-        mockClient.get.mockResolvedValueOnce({ data: mockSkills }); // Re-fetch mock
+        mockClient.get.mockResolvedValueOnce({ data: { items: mockSkills, total: mockSkills.length, page: 1, size: 100 } }); // Re-fetch mock
 
         await act(async () => await result.current.toggleSkill(name));
 
@@ -77,7 +77,7 @@ describe('useLearnList', () => {
     it('removeSkill should hard delete the skill from the database', async () => {
         const { result } = await setupHook();
         mockClient.delete.mockResolvedValue({ data: 'success' });
-        mockClient.get.mockResolvedValueOnce({ data: mockSkills });
+        mockClient.get.mockResolvedValueOnce({ data: { items: mockSkills, total: mockSkills.length, page: 1, size: 100 } });
 
         await act(async () => await result.current.removeSkill('React'));
 
@@ -95,7 +95,7 @@ describe('useLearnList', () => {
     it('updates skill details via API', async () => {
         const { result } = await setupHook();
         mockClient.put.mockResolvedValue({ data: 'success' });
-        mockClient.get.mockResolvedValueOnce({ data: mockSkills });
+        mockClient.get.mockResolvedValueOnce({ data: { items: mockSkills, total: mockSkills.length, page: 1, size: 100 } });
 
         await act(async () => await result.current.updateSkill('React', { description: 'Updated' }));
 
@@ -106,7 +106,7 @@ describe('useLearnList', () => {
     it('saveSkill creates new skill if not exists', async () => {
         const { result } = await setupHook();
         mockClient.post.mockResolvedValue({ data: 'success' });
-        mockClient.get.mockResolvedValueOnce({ data: mockSkills });
+        mockClient.get.mockResolvedValueOnce({ data: { items: mockSkills, total: mockSkills.length, page: 1, size: 100 } });
 
         await act(async () => await result.current.saveSkill({ 
             name: 'NewSkill', 
@@ -124,7 +124,7 @@ describe('useLearnList', () => {
     it('saveSkill updates existing skill', async () => {
         const { result } = await setupHook();
         mockClient.put.mockResolvedValue({ data: 'success' });
-        mockClient.get.mockResolvedValueOnce({ data: mockSkills });
+        mockClient.get.mockResolvedValueOnce({ data: { items: mockSkills, total: mockSkills.length, page: 1, size: 100 } });
 
         await act(async () => await result.current.saveSkill({ 
             name: 'React', // Existing in mockSkills

@@ -19,6 +19,7 @@ MAX_AI_ENRICH_ERROR_LEN = 500
 RETRY_ERROR_PREFIX = "RETRY ERROR: "
 MAX_AI_INPUT_CHARS = 30000
 TOO_LONG_CONTEXT_REASON = "too long context"
+NO_DESCRIPTION_REASON = "no description from the model"
 
 
 def get_max_ai_input_chars() -> int:

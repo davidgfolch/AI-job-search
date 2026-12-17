@@ -26,6 +26,11 @@ describe('EditSkillModal', () => {
         expect(screen.queryByText('Save Changes')).not.toBeInTheDocument();
     });
 
+    it('shows the enrichment failure reason when present', () => {
+        renderWithClient(<EditSkillModal skill={{ ...mockSkill, enrich_error: 'timeout' }} onSave={vi.fn()} onClose={vi.fn()} />);
+        expect(screen.getByRole('alert')).toHaveTextContent('Enrich failed: timeout');
+    });
+
     it('carries the shared skill detail styling wherever the modal is rendered', () => {
         renderWithClient(<EditSkillModal skill={mockSkill} onSave={vi.fn()} onClose={vi.fn()} />);
         expect(screen.getByRole('dialog')).toHaveClass('skill-detail-modal');

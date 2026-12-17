@@ -7,6 +7,7 @@ export const MOCK_SKILLS = [
         disabled: false,
         ai_enriched: true,
         enrich_requested: true,
+        enrich_error: 'timeout',
     },
     {
         name: 'Python',
@@ -17,3 +18,10 @@ export const MOCK_SKILLS = [
         ai_enriched: false,
     },
 ];
+
+export const MOCK_SKILLS_RESPONSE = {
+    items: MOCK_SKILLS,
+    total: MOCK_SKILLS.length,
+    page: 1,
+    size: 100,
+};

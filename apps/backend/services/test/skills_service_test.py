@@ -1,16 +1,21 @@
 from unittest.mock import patch, MagicMock
 from services.skills_service import SkillsService
-from models.skill import Skill
+from models.skill import Skill, SkillsListResponse
 
 @patch('services.skills_service.SkillsRepository')
 def test_list_skills(mock_repo_class):
     mock_repo = MagicMock()
     mock_repo_class.return_value = mock_repo
-    mock_skills = [Skill(name="Python", description="Language", disabled=False)]
+    mock_skills = {'items': [Skill(name="Python", description="Language", disabled=False)], 'total': 1, 'page': 1, 'size': 20}
     mock_repo.list_skills.return_value = mock_skills
     service = SkillsService()
     result = service.list_skills()
-    assert result == mock_skills
+    assert isinstance(result, SkillsListResponse)
+    assert result.total == 1
+    assert result.page == 1
+    assert result.size == 20
+    assert len(result.items) == 1
+    assert result.items[0].name == 'Python'
     mock_repo.list_skills.assert_called_once()
 
 @patch('services.skills_service.SkillsRepository')

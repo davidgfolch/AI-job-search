@@ -26,6 +26,17 @@ def test_process_batch_success():
     handle_error_fn.assert_not_called()
 
 
+def test_process_batch_caps_max_time_to_one_item():
+    pipeline = MagicMock()
+    pipeline.tokenizer = MagicMock()
+    pipeline.return_value = [[{"generated_text": "result"}]]
+    items = [{"id": 1}, {"id": 2}, {"id": 3}]
+
+    process_batch(pipeline, items, MagicMock(return_value="prompt"), MagicMock(return_value=[{"role": "user", "content": "x"}]), MagicMock(), MagicMock(), 30.0)
+
+    assert pipeline.call_args.kwargs["generation_config"].max_time == 30.0
+
+
 def test_process_batch_logs_progress():
     pipeline = MagicMock()
     pipeline.tokenizer = MagicMock()

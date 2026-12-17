@@ -92,6 +92,7 @@ ALTER TABLE job_skills ADD COLUMN created DATETIME DEFAULT CURRENT_TIMESTAMP;
 ALTER TABLE job_skills ADD COLUMN modified TIMESTAMP NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP;
 ALTER TABLE job_skills ADD COLUMN verified TINYINT(1) DEFAULT 1;
 ALTER TABLE job_skills ADD COLUMN enrich_requested TINYINT(1) DEFAULT 0;
+ALTER TABLE job_skills ADD COLUMN enrich_error VARCHAR(500) DEFAULT NULL;
 --
 -- Migration: index the aiEnrichSkill idle-loop scans.
 -- The worker polls pending enrichment, learning paths, categories and duplicate names

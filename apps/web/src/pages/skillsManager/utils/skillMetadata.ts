@@ -2,11 +2,20 @@ import type { Skill } from '../api/SkillsManagerApi';
 
 export type SkillMetadataKey = 'verified' | 'ai_enriched' | 'enrich_requested' | 'disabled';
 
+export type FilterState = 'on' | 'off' | 'all';
+
 export interface SkillMetadataValues {
   verified: boolean;
   ai_enriched: boolean;
   enrich_requested: boolean;
   disabled: boolean;
+}
+
+export interface SkillMetadataFilterValues {
+  verified: FilterState;
+  ai_enriched: FilterState;
+  enrich_requested: FilterState;
+  disabled: FilterState;
 }
 
 export interface SkillMetadataItem {

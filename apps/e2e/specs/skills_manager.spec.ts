@@ -1,7 +1,7 @@
 import { test, expect } from './coverage.fixtures';
 import { Page } from '@playwright/test';
 import { BASE_URL, setupPageLogging, setupAppBootstrapMocks, setupTimezoneMock, setupModalityMock } from './common.helpers';
-import { MOCK_SKILLS } from './skills.mocks';
+import { MOCK_SKILLS_RESPONSE } from './skills.mocks';
 
 test.use({
     bypassCSP: true,
@@ -18,7 +18,7 @@ async function setupSkillsMocks(page: Page) {
     await page.route(/.*\/api\/skills.*/, async (route) => {
         const req = route.request();
         if (req.method() === 'GET') {
-            await route.fulfill({ contentType: 'application/json', json: MOCK_SKILLS });
+            await route.fulfill({ contentType: 'application/json', json: MOCK_SKILLS_RESPONSE });
         } else {
             await route.fulfill({ status: 200, contentType: 'application/json', json: 'ok' });
         }
@@ -38,6 +38,18 @@ test.describe('Skills Manager E2E', () => {
         await expect(page.locator('.skills-table')).toContainText('React');
         await expect(page.locator('.skills-table')).toContainText('Python');
         await expect(page.locator('.skills-table')).toContainText('https://react.dev');
+    });
+
+    test('should show the enrichment failure and clear it on retry', async ({ page }) => {
+        await page.goto(`${BASE_URL}/skills-manager`);
+        const badge = page.locator('#skill-enrich-error-0');
+        await expect(badge).toHaveAttribute('title', 'timeout');
+        await page.locator('.skill-row').filter({ hasText: 'React' }).getByTitle('Edit Skill').click();
+        await expect(page.locator('#skill-enrich-error')).toContainText('Enrich failed: timeout');
+        const putRequest = page.waitForRequest(SKILLS_PUT);
+        await page.getByRole('button', { name: 'Auto-fill with AI' }).click();
+        const request = await putRequest;
+        expect(request.postDataJSON()).toMatchObject({ enrich_error: null, enrich_requested: true });
     });
 
     test('should toggle between table and markdown views', async ({ page }) => {

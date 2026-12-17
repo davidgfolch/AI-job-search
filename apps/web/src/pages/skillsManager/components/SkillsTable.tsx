@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import ReactMarkdown from 'react-markdown';
 import type { Skill } from '../hooks/useLearnList';
 import { toSkillMetadataValues } from '../utils/skillMetadata';
 import { SkillMetadataBadges } from './SkillMetadata';
+import { useAutoLoadMore } from '../../viewer/hooks/useAutoLoadMore';
 
 interface SkillsTableProps {
   skills: Skill[];
@@ -10,13 +11,18 @@ interface SkillsTableProps {
   onRemove: (skillName: string) => void;
   onToggleDisabled: (skill: Skill) => void;
   onRemoveLearningPathLink: (skillName: string, linkIndex: number) => void;
+  onLoadMore?: () => void;
+  hasMore?: boolean;
+  isLoadingMore?: boolean;
+  total?: number;
+  autoLoadMore?: boolean;
 }
 
 const SkillDescriptionCell = ({ description }: { description: string }) => {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <div 
+    <div
       className={`read-only-text ${expanded ? 'expanded' : ''}`}
       onClick={() => setExpanded(!expanded)}
       title={expanded ? "Click to collapse" : "Click to expand"}
@@ -26,9 +32,27 @@ const SkillDescriptionCell = ({ description }: { description: string }) => {
   );
 };
 
-export const SkillsTable = ({ skills, onEdit, onRemove, onToggleDisabled, onRemoveLearningPathLink }: SkillsTableProps) => {
+export const SkillsTable = ({ skills, onEdit, onRemove, onToggleDisabled, onRemoveLearningPathLink, onLoadMore, hasMore, isLoadingMore, total, autoLoadMore }: SkillsTableProps) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+
+  // Only wire useAutoLoadMore when autoLoadMore is false (scroll mode).
+  // When autoLoadMore is true, useLearnList automatically fetches all pages.
+  const shouldUseAutoLoadMore = useMemo(() => !autoLoadMore, [autoLoadMore]);
+
+  if (shouldUseAutoLoadMore) {
+    useAutoLoadMore({
+      contentRef: containerRef,
+      sentinelRef,
+      itemCount: skills.length,
+      hasMore: !!hasMore && !!total && skills.length < total,
+      isLoading: !!isLoadingMore,
+      onLoadMore,
+    });
+  }
+
   return (
-    <div className="skills-table-container">
+    <div className="skills-table-container" ref={containerRef}>
       <table className="skills-table">
         <thead>
           <tr>
@@ -39,18 +63,21 @@ export const SkillsTable = ({ skills, onEdit, onRemove, onToggleDisabled, onRemo
           </tr>
         </thead>
         <tbody>
-          {skills.map((skill) => (
+          {skills.map((skill, index) => (
             <tr
               key={skill.name}
               className={`skill-row ${skill.disabled ? 'disabled' : ''}`}>
               <td>
                 <span className="skill-name text-no-wrap">{skill.name}</span>
                 {skill.category && (
-                    <div style={{ fontSize: '0.8em', color: '#888', marginTop: '2px' }}>
-                        {skill.category}
-                    </div>
+                  <div style={{ fontSize: '0.8em', color: '#888', marginTop: '2px' }}>
+                    {skill.category}
+                  </div>
                 )}
                 <SkillMetadataBadges values={toSkillMetadataValues(skill)} />
+                {skill.enrich_error && (
+                  <span id={`skill-enrich-error-${index}`} className="skill-meta-badge skill-meta-error" title={skill.enrich_error} aria-label={`Enrich failed: ${skill.enrich_error}`}>⚠</span>
+                )}
               </td>
               <td>
                 <SkillDescriptionCell description={skill.description} />
@@ -90,7 +117,7 @@ export const SkillsTable = ({ skills, onEdit, onRemove, onToggleDisabled, onRemo
                   title={skill.disabled ? "Enable Skill" : "Disable Skill"}>
                   {skill.disabled ? '▶' : '⏸'}
                 </button>
-                <button 
+                <button
                   className="btn-icon delete"
                   onClick={() => onRemove(skill.name)}
                   title="Delete Skill">
@@ -101,6 +128,9 @@ export const SkillsTable = ({ skills, onEdit, onRemove, onToggleDisabled, onRemo
           ))}
         </tbody>
       </table>
+      {/* Stable bottom-of-list marker. It must not be a table row: a row that gets replaced when a
+          page is appended would leave the IntersectionObserver watching a mid-list element. */}
+      <div ref={sentinelRef} className="skills-table-sentinel" aria-hidden="true" />
     </div>
   );
 };

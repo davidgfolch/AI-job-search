@@ -3,9 +3,9 @@ from commonlib.skill_context import build_skill_context
 from commonlib.skill_learning_path import LearningPathLink, serialize_learning_path
 from commonlib.sql.mysqlUtil import MysqlUtil
 
-DESCRIPTION_UPDATE = "UPDATE job_skills SET description = %s, category = %s, ai_enriched = 1, enrich_requested = 0 WHERE LOWER(name) = LOWER(%s)"
+DESCRIPTION_UPDATE = "UPDATE job_skills SET description = %s, category = %s, ai_enriched = 1, enrich_requested = 0, enrich_error = NULL WHERE LOWER(name) = LOWER(%s)"
 DESCRIPTION_AND_PATH_UPDATE = (
-    "UPDATE job_skills SET description = %s, category = %s, ai_enriched = 1, enrich_requested = 0, "
+    "UPDATE job_skills SET description = %s, category = %s, ai_enriched = 1, enrich_requested = 0, enrich_error = NULL, "
     "learning_path = CASE WHEN (learning_path IS NULL OR JSON_LENGTH(learning_path) = 0) "
     "THEN %s ELSE learning_path END WHERE LOWER(name) = LOWER(%s)"
 )
@@ -29,7 +29,7 @@ class SkillRepository:
         self._mysql = mysql
 
     def fetch_pending_skill_names(self, limit: int, check_empty_description_only: bool = True) -> List[str]:
-        auto_pending = "((ai_enriched = 0 OR ai_enriched IS NULL) AND verified = 1"
+        auto_pending = "((ai_enriched = 0 OR ai_enriched IS NULL) AND verified = 1 AND (enrich_error IS NULL OR enrich_error = '')"
         if check_empty_description_only:
             auto_pending += " AND (description IS NULL OR description = '')"
         where_clause = f"{auto_pending}) OR enrich_requested = 1"

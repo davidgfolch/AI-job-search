@@ -33,6 +33,7 @@ describe('skillsApi - getSkill', () => {
             learning_path: [{ url: 'Learn variables', source: 'llm' }],
             ai_enriched: true,
             category: 'Programming',
+            enrich_error: 'timeout',
         };
         mocks.get.mockResolvedValueOnce({ data: backendResponse });
         
@@ -41,6 +42,7 @@ describe('skillsApi - getSkill', () => {
         expect(skill).not.toBeNull();
         expect(skill?.name).toBe('Python');
         expect(skill?.learningPath).toEqual([{ url: 'Learn variables', source: 'llm' }]);
+        expect(skill?.enrich_error).toBe('timeout');
     });
 
     it('should return null on error', async () => {

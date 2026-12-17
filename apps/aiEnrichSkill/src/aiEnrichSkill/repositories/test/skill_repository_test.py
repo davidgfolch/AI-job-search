@@ -13,6 +13,7 @@ def test_fetch_pending_skill_names_treats_null_ai_enriched_as_pending():
     assert "verified = 1" in query
     assert "verified = 0" not in query
     assert "enrich_requested = 1" in query
+    assert "enrich_error IS NULL OR enrich_error = ''" in query
     assert "description" not in query
     assert "ORDER BY enrich_requested DESC, modified DESC" in query
     assert params == (10,)
@@ -77,13 +78,15 @@ def test_fetch_categories_normalizes_stored_vocabulary():
     assert SkillRepository(mysql).fetch_categories() == ["Tool", "Framework", "AI", "Big Data"]
     assert "job_skills" in mysql.fetchAll.call_args[0][0]
 
-def test_skip_skill_marks_enriched_so_it_leaves_the_pending_queue():
+@pytest.mark.parametrize("reason, expected", [("bad output", "bad output"), ("x" * 600, "x" * 500)])
+def test_fail_skill_marks_enriched_and_stores_reason(reason, expected):
     mysql = MagicMock()
-    SkillRepository(mysql).skip_skill("Python")
+    SkillRepository(mysql).fail_skill("Python", reason)
     query, params = mysql.executeAndCommit.call_args[0]
     assert "SET ai_enriched = 1" in query
+    assert "enrich_error = %s" in query
     assert "verified = 1 OR enrich_requested = 1" in query
-    assert params == ["Python"]
+    assert params == [expected, "Python"]
 
 
 @pytest.mark.parametrize("learning_path, expected_args, has_learning_path_field", [

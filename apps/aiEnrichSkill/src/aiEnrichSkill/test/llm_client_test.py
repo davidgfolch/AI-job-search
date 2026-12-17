@@ -1,5 +1,6 @@
 from unittest.mock import patch, MagicMock
 
+from ..config import get_max_new_tokens
 from ..llm_client import get_pipeline, MODEL_ID
 from .. import llm_client
 
@@ -38,7 +39,7 @@ def test_get_pipeline_initialization(mock_batch_size, mock_torch, mock_pipeline,
     assert kwargs['batch_size'] == 4
     generation_config = pipeline_instance.generation_config
     assert generation_config.max_length is None
-    assert generation_config.max_new_tokens == 2048
+    assert generation_config.max_new_tokens == get_max_new_tokens()
     assert generation_config.temperature == 0.1
     assert generation_config.top_p == 0.9
     assert generation_config.repetition_penalty == 1.1

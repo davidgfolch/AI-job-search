@@ -1,6 +1,7 @@
 import time
 from typing import Any, Dict, List
 
+from commonlib.ai_helpers import NO_DESCRIPTION_REASON
 from commonlib.services.skill_enricher_service import log_no_pending_skills
 from commonlib.stopWatch import StopWatch
 from commonlib.observability import get_logger
@@ -116,6 +117,7 @@ def _process_skill_batch(
             success_count += 1
         else:
             logger.warning("skill.failed_to_generate", skill=name)
+            repository.fail_skill(name, NO_DESCRIPTION_REASON)
 
     def on_error(item: Dict[str, str], ex: Exception):
         name = item['name']
@@ -126,6 +128,7 @@ def _process_skill_batch(
         collector.record_error("aiEnrichSkill", str(ex))
         logger.info("skill.result", duration=duration, skill=name, success=False)
         logger.exception("skill.failed", skill=name, error=str(ex))
+        repository.fail_skill(name, str(ex))
 
     extra_kwargs = {"should_stop_fn": should_stop_fn} if should_stop_fn is not None else {}
     process_batch(

@@ -69,9 +69,9 @@ def process_batch(
     try:
         batch_start = time.time()
         log_batch_inference_start(logger, batch_size=len(prompts), batch_type=batch_description, current=current, total=total)
-        timeout = timeout_per_item * len(prompts)
         generation_config = copy.copy(pipeline.generation_config)
-        generation_config.max_time = timeout
+        # A batch runs concurrently, so its wall time is one item's timeout, not the sum.
+        generation_config.max_time = timeout_per_item
         generate_kwargs = {"stopping_criteria": [criteria]} if criteria is not None else {}
         outputs = pipeline(prompts, batch_size=len(prompts), generation_config=generation_config, **generate_kwargs)
         batch_duration = time.time() - batch_start

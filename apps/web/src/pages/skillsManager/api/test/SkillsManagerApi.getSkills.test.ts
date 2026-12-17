@@ -21,6 +21,8 @@ vi.mock('axios', () => {
     };
 });
 
+const paginated = (items: unknown[]) => ({ items, total: items.length, page: 1, size: 100 });
+
 describe('skillsApi - getSkills', () => {
     afterEach(() => {
         vi.clearAllMocks();
@@ -36,36 +38,39 @@ describe('skillsApi - getSkills', () => {
                 category: 'Programming',
             }
         ];
-        mocks.get.mockResolvedValueOnce({ data: backendResponse });
-        
-        const skills = await skillsApi.getSkills();
-        
-        expect(skills).toHaveLength(1);
-        expect(skills[0].name).toBe('Python');
-        expect(skills[0].learningPath).toEqual([{ url: 'Learn variables', source: 'llm' }]);
-        expect(skills[0].ai_enriched).toBe(true);
-        expect(skills[0].category).toBe('Programming');
+        mocks.get.mockResolvedValueOnce({ data: { items: backendResponse, total: backendResponse.length, page: 1, size: 100 } });
+
+        const response = await skillsApi.getSkills();
+
+        expect(mocks.get).toHaveBeenCalledWith('/skills');
+        expect(response.items).toHaveLength(1);
+        expect(response.items[0].name).toBe('Python');
+        expect(response.items[0].learningPath).toEqual([{ url: 'Learn variables', source: 'llm' }]);
+        expect(response.items[0].ai_enriched).toBe(true);
+        expect(response.items[0].category).toBe('Programming');
     });
 
     it('should handle missing learning_path', async () => {
-        const backendResponse = [
-            { name: 'Python', description: 'A programming language' }
-        ];
-        mocks.get.mockResolvedValueOnce({ data: backendResponse });
-        
-        const skills = await skillsApi.getSkills();
-        
-        expect(skills[0].learningPath).toEqual([]);
+        mocks.get.mockResolvedValueOnce({ data: paginated([{ name: 'Python', description: 'A programming language' }]) });
+
+        const response = await skillsApi.getSkills();
+
+        expect(response.items[0].learningPath).toEqual([]);
     });
 
     it('should handle learningPath in camelCase', async () => {
-        const backendResponse = [
-            { name: 'Python', description: 'A programming language', learningPath: [{ url: 'Test', source: 'manual' }] }
-        ];
-        mocks.get.mockResolvedValueOnce({ data: backendResponse });
-        
-        const skills = await skillsApi.getSkills();
-        
-        expect(skills[0].learningPath).toEqual([{ url: 'Test', source: 'manual' }]);
+        mocks.get.mockResolvedValueOnce({ data: paginated([{ name: 'Python', description: 'A programming language', learningPath: [{ url: 'Test', source: 'manual' }] }]) });
+
+        const response = await skillsApi.getSkills();
+
+        expect(response.items[0].learningPath).toEqual([{ url: 'Test', source: 'manual' }]);
+    });
+
+    it('should forward filters and pagination params', async () => {
+        mocks.get.mockResolvedValueOnce({ data: { items: [], total: 0, page: 2, size: 20 } });
+
+        await skillsApi.getSkills({ page: 2, size: 20, verified: true, category: 'Language,Testing' });
+
+        expect(mocks.get).toHaveBeenCalledWith('/skills?page=2&size=20&verified=true&category=Language%2CTesting');
     });
 });

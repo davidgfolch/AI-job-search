@@ -1,5 +1,6 @@
 import time
 
+from commonlib.ai_helpers import NO_DESCRIPTION_REASON
 from commonlib.observability import get_logger
 from commonlib.skill_learning_path import LearningPathLink
 from commonlib.services.metrics_collector import MetricsCollector
@@ -51,15 +52,15 @@ def _backend_is_up(ollama_base_url=None) -> bool:
     return ping_ollama(primary_url=ollama_base_url or get_ollama_base_url(), log=logger)
 
 
-def _handle_failed_skill(repository: SkillRepository, name: str, ollama_base_url=None) -> None:
-    """Ollama up: the skill leaves the pending queue, or retrying it every cycle would keep the head of
-    the queue occupied forever. Ollama down: nothing is marked, the batch stops (BackendUnavailable)
-    and the worker retries the skill once the server answers again."""
+def _handle_failed_skill(repository: SkillRepository, name: str, reason: str, ollama_base_url=None) -> None:
+    """Ollama up: the skill leaves the pending queue with its reason, or retrying it every cycle would
+    keep the head of the queue occupied forever. Ollama down: nothing is marked, the batch stops
+    (BackendUnavailable) and the worker retries the skill once the server answers again."""
     if not _backend_is_up(ollama_base_url):
         logger.error("ai.unreachable", backend="ollama", skill=name)
         raise BackendUnavailable(name)
-    repository.skip_skill(name)
-    logger.error("skill.enrich_error", skill=name, reason="no description from the model")
+    repository.fail_skill(name, reason)
+    logger.error("skill.enrich_error", skill=name, reason=reason)
 
 
 def _enrich_ollama(repository: SkillRepository, ollama_base_url=None) -> int:
@@ -81,7 +82,7 @@ def _enrich_ollama(repository: SkillRepository, ollama_base_url=None) -> int:
         except Exception as e:
             collector.record_job("aiEnrichSkill", time.time() - start, False)
             collector.record_error("aiEnrichSkill", str(e))
-            _handle_failed_skill(repository, name, ollama_base_url)
+            _handle_failed_skill(repository, name, str(e), ollama_base_url)
             return ("", "Other", [])
         duration = time.time() - start
         description = result[0] if isinstance(result, tuple) and len(result) >= 2 else (result if isinstance(result, str) else "")
@@ -89,7 +90,7 @@ def _enrich_ollama(repository: SkillRepository, ollama_base_url=None) -> int:
         collector.record_job("aiEnrichSkill", duration, success)
         logger.info("skill.result", duration=duration, skill=name, success=success)
         if not success:
-            _handle_failed_skill(repository, name, ollama_base_url)
+            _handle_failed_skill(repository, name, NO_DESCRIPTION_REASON, ollama_base_url)
         return result
     return process_skill_enrichment(
         repository,

@@ -15,6 +15,7 @@ select * from jobs WHERE
 select title, company, location, url, markdown , salary, required_technologies, optional_technologies from jobs
 -- update jobs set ai_enriched=1, flagged=1, comments='AI enrichment hangs on this job'
 
+select created, comments,salary, modality, hybrid_info, required_technologies, optional_technologies from jobs where flagged=1 order by created DESC;
 update jobs set ai_enriched=0, salary=NULL, required_technologies=NULL, optional_technologies=NULL, modality=null, hybrid_info=null, ignored=null
 -- WHERE modality is null
 where flagged=1 and DATE(created) > DATE_SUB(CURDATE(), INTERVAL 1 DAY);
@@ -293,7 +294,7 @@ select * from job_skills where disabled!=0;
 select * from job_skills where ai_enriched != 1;
 select * from job_skills where ai_enriched = 1 and category is null or category = '' limit 10;
 select * from job_skills where job_skills.name like '%Fix protocol%';
-select * from job_skills where job_skills.name = 'Eclipse RCP';
+select * from job_skills where job_skills.name rlike 'Apache airflow|pyspark|artifactory|azure data factory';
 select * from job_skills where disabled = 1;
 UPDATE job_skills SET enrich_requested = 1 WHERE COALESCE(ai_enriched, 0) = 1;
 select * from job_skills where enrich_requested = 1 and COALESCE(ai_enriched, 0) = 0;
@@ -308,6 +309,12 @@ update job_skills set ai_enriched = null, category = null, description = null, l
 where name = 'Fix protocol';
 where name like '%idempotency%' limit 1;
 where ai_enriched = 1 and (category is null or category = '') limit 10;
+UPDATE job_skills
+SET ai_enriched = 0
+WHERE ai_enriched = 1
+  AND (description IS NULL OR description = '')
+  AND verified = 0
+  AND enrich_requested = 0;
 
 delete from job_skills where job_skills.name = 'Control-M';
 

@@ -45,6 +45,17 @@
   opacity: 0.35;
 }
 
+.skill-meta-badge.skill-meta-error {
+  color: var(--error-color);
+  border-color: var(--error-color);
+}
+
+.skill-enrich-error {
+  color: var(--error-color);
+  font-size: 0.85rem;
+  margin-bottom: 8px;
+}
+
 .skill-metadata-toggles {
   display: flex;
   flex-wrap: wrap;

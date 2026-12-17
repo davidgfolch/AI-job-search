@@ -15,6 +15,7 @@ def test_fetch_pending_skill_names_query(check_empty, has_description_filter):
     assert "ai_enriched = 0 OR ai_enriched IS NULL" in query
     assert "verified = 1" in query
     assert "verified = 0" not in query
+    assert "enrich_error IS NULL OR enrich_error = ''" in query
     assert ("description IS NULL" in query) is has_description_filter
 
 
@@ -41,6 +42,7 @@ def test_save_skill_result(learning_path, expected_query, expected_json):
     SkillRepository(mysql).save_skill_result("Python", "Desc", "Cat", learning_path)
     query, args = mysql.executeAndCommit.call_args[0]
     assert query == expected_query
+    assert "enrich_error = NULL" in expected_query
     assert args[0] == "Desc" and args[1] == "Cat" and args[-1] == "Python"
     assert (expected_json in args) is (expected_json is not None)
 

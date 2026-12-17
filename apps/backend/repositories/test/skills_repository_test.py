@@ -6,39 +6,51 @@ from commonlib.test.db_mock_util import create_mock_db
 @patch('repositories.skills_repository.MysqlUtil')
 @patch('repositories.skills_repository.getConnection')
 def test_list_skills(mock_get_connection, mock_mysql_util):
-    mock_db = create_mock_db(fetchAll=[
+    mock_db = create_mock_db(count=2, fetchAll=[
         ('Python', 'Programming language', '["basics", "advanced"]', 0, 0, 'Language', 0),
         ('JavaScript', 'Web language', None, 0, 0, 'Language', 0)
     ])
     mock_mysql_util.return_value = mock_db
     repo = SkillsRepository()
-    skills = repo.list_skills()
-    assert len(skills) == 2
-    assert skills[0].name == 'Python'
-    assert len(skills[0].learning_path) == 2
+    result = repo.list_skills({})
+    assert len(result['items']) == 2
+    assert result['total'] == 2
+    assert result['page'] == 1
+    assert result['size'] == 20
+    assert result['items'][0].name == 'Python'
+    assert len(result['items'][0].learning_path) == 2
+
+@patch('repositories.skills_repository.MysqlUtil')
+@patch('repositories.skills_repository.getConnection')
+def test_list_skills_reads_enrich_error(mock_get_connection, mock_mysql_util):
+    mock_db = create_mock_db(count=1, fetchAll=[
+        ('Python', '', None, 0, 1, 'Language', 0, 1, 'timeout'),
+    ])
+    mock_mysql_util.return_value = mock_db
+    assert SkillsRepository().list_skills({})['items'][0].enrich_error == 'timeout'
 
 @patch('repositories.skills_repository.MysqlUtil')
 @patch('repositories.skills_repository.getConnection')
 def test_list_skills_reads_source_tagged_links(mock_get_connection, mock_mysql_util):
-    mock_db = create_mock_db(fetchAll=[
+    mock_db = create_mock_db(count=1, fetchAll=[
         ('Python', 'Language', '[{"url": "https://docs.python.org/3/", "source": "llm"}]', 0, 0, 'Language', 0),
     ])
     mock_mysql_util.return_value = mock_db
     repo = SkillsRepository()
-    skills = repo.list_skills()
-    assert skills[0].learning_path == [LearningPathLink(url='https://docs.python.org/3/', source='llm')]
+    skills = repo.list_skills({})
+    assert skills['items'][0].learning_path == [LearningPathLink(url='https://docs.python.org/3/', source='llm')]
 
 
 @patch('repositories.skills_repository.MysqlUtil')
 @patch('repositories.skills_repository.getConnection')
 def test_list_skills_logs_unparseable_learning_path(mock_get_connection, mock_mysql_util, log_records):
-    mock_db = create_mock_db(fetchAll=[
+    mock_db = create_mock_db(count=1, fetchAll=[
         ('Python', 'Programming language', 'not-json', 0, 0, 'Language', 0),
     ])
     mock_mysql_util.return_value = mock_db
     repo = SkillsRepository()
-    skills = repo.list_skills()
-    assert skills[0].learning_path == []
+    skills = repo.list_skills({})
+    assert skills['items'][0].learning_path == []
     records = log_records(event="skills.parse_failed")
     assert len(records) == 1
     assert records[0]["level"] == "warning"
@@ -89,14 +101,14 @@ def test_delete_skill(mock_get_connection, mock_mysql_util):
 @patch('repositories.skills_repository.MysqlUtil')
 @patch('repositories.skills_repository.getConnection')
 def test_list_skills_invalid_json(mock_get_connection, mock_mysql_util):
-    mock_db = create_mock_db(fetchAll=[
+    mock_db = create_mock_db(count=1, fetchAll=[
         ('Python', 'Language', 'not-json', 0, 0, 'Language', 0),
     ])
     mock_mysql_util.return_value = mock_db
     repo = SkillsRepository()
-    skills = repo.list_skills()
-    assert len(skills) == 1
-    assert skills[0].learning_path == []
+    skills = repo.list_skills({})
+    assert len(skills['items']) == 1
+    assert skills['items'][0].learning_path == []
 
 
 @patch('repositories.skills_repository.MysqlUtil')
@@ -144,6 +156,7 @@ def test_update_skill_all_fields(mock_get_connection, mock_mysql_util):
         'disabled': True,
         'ai_enriched': True,
         'enrich_requested': True,
+        'enrich_error': 'timeout',
         'category': 'Language',
     })
     assert result == 'Python'
@@ -151,6 +164,7 @@ def test_update_skill_all_fields(mock_get_connection, mock_mysql_util):
     query = mock_db.executeAndCommit.call_args[0][0]
     assert 'disabled = %s' in query
     assert 'enrich_requested = %s' in query
+    assert 'enrich_error = %s' in query
 
 
 @patch('repositories.skills_repository.MysqlUtil')

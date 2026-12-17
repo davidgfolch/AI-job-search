@@ -36,7 +36,7 @@ describe('JobDetailPanels', () => {
         vi.resetAllMocks();
         vi.mocked(jobsApi.getAppliedJobsByCompany).mockResolvedValue([]);
         vi.mocked(jobsApi.getJob).mockImplementation(async id => createMockJob({ id, duplicated_id: null }));
-        vi.mocked(skillsApi.getSkills).mockResolvedValue([]);
+        vi.mocked(skillsApi.getSkills).mockResolvedValue({ items: [], total: 0, page: 1, size: 100 });
     });
 
     it('offers to open the duplicate of the duplicated job', async () => {

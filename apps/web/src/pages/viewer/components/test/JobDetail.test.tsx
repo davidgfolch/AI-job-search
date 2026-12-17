@@ -38,7 +38,7 @@ describe('JobDetail', () => {
     beforeEach(() => {
         vi.resetAllMocks();
         vi.mocked(jobsApi.getAppliedJobsByCompany).mockResolvedValue([]);
-        vi.mocked(skillsApi.getSkills).mockResolvedValue([]);
+        vi.mocked(skillsApi.getSkills).mockResolvedValue({ items: [], total: 0, page: 1, size: 100 });
     });
 
     it('renders basic job details, link, and CV match', async () => {

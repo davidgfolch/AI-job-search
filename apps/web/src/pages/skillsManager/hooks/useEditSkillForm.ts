@@ -114,7 +114,8 @@ export const useEditSkillForm = ({ skill, onSave, onUpdate }: UseEditSkillFormPr
         description: '', 
         learningPath,
         ai_enriched: false,
-        enrich_requested: true
+        enrich_requested: true,
+        enrich_error: null
     });
   };
 

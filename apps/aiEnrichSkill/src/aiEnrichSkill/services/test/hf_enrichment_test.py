@@ -1,6 +1,7 @@
 from structlog.testing import capture_logs
 from unittest.mock import patch, MagicMock
 
+from commonlib.ai_helpers import NO_DESCRIPTION_REASON
 from ..hf_enrichment import _enrich_huggingface
 from .enrichment_service_fixtures import assert_failure_metric, run_process_skill_batch
 
@@ -93,6 +94,7 @@ def test_process_skill_batch_on_success_records_metric_failure(mock_process_batc
     captured = run_process_skill_batch(mock_process_batch)
     captured["on_success"]({"name": "Python"}, "")
     assert_failure_metric(mock_collector, check_duration=True)
+    captured["repository"].fail_skill.assert_called_once_with("Python", NO_DESCRIPTION_REASON)
 
 
 @patch("aiEnrichSkill.services.hf_enrichment.validate_learning_paths", return_value=[])
@@ -123,3 +125,4 @@ def test_process_skill_batch_on_error_records_metric(mock_process_batch, mock_co
     captured["on_error"]({"name": "Python"}, Exception("timeout"))
     assert_failure_metric(mock_collector, check_duration=True)
     mock_collector.record_error.assert_called_once_with("aiEnrichSkill", "timeout")
+    captured["repository"].fail_skill.assert_called_once_with("Python", "timeout")

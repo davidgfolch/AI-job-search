@@ -1,5 +1,6 @@
 from typing import List, Sequence
 
+from commonlib.ai_helpers import MAX_AI_ENRICH_ERROR_LEN
 from commonlib.repositories.skill_repository import DESCRIPTION_AND_PATH_UPDATE, DESCRIPTION_UPDATE, get_skill_context
 from commonlib.skill_category import MAX_CATEGORY_LABELS, normalize_categories
 from commonlib.skill_learning_path import LearningPathLink, serialize_learning_path
@@ -7,7 +8,8 @@ from commonlib.skill_names import replace_skill_token
 from commonlib.sql.mysqlUtil import MysqlUtil
 
 PENDING_ENRICHMENT_QUERY = (
-    "SELECT name FROM job_skills WHERE (((ai_enriched = 0 OR ai_enriched IS NULL) AND verified = 1{description_filter}) "
+    "SELECT name FROM job_skills WHERE (((ai_enriched = 0 OR ai_enriched IS NULL) AND verified = 1 "
+    "AND (enrich_error IS NULL OR enrich_error = ''){description_filter}) "
     "OR enrich_requested = 1) ORDER BY enrich_requested DESC, modified DESC, name ASC LIMIT %s"
 )
 REQUESTED_ENRICHMENT_QUERY = "SELECT name FROM job_skills WHERE enrich_requested = 1 LIMIT 1"
@@ -24,11 +26,12 @@ UPDATE_LEARNING_PATH_QUERY = (
     "AND (learning_path IS NULL OR JSON_LENGTH(learning_path) = 0)"
 )
 PENDING_PRIORITY_QUERY = (
-    "SELECT name FROM job_skills WHERE (((ai_enriched = 0 OR ai_enriched IS NULL) AND verified = 1"
+    "SELECT name FROM job_skills WHERE (((ai_enriched = 0 OR ai_enriched IS NULL) AND verified = 1 "
+    "AND (enrich_error IS NULL OR enrich_error = '')"
     f"{EMPTY_DESCRIPTION_FILTER}) OR enrich_requested = 1) LIMIT 1"
 )
-SKIP_SKILL_QUERY = (
-    "UPDATE job_skills SET ai_enriched = 1, enrich_requested = 0 "
+FAIL_SKILL_QUERY = (
+    "UPDATE job_skills SET ai_enriched = 1, enrich_requested = 0, enrich_error = %s "
     "WHERE LOWER(name) = LOWER(%s) AND (verified = 1 OR enrich_requested = 1)"
 )
 CATEGORIES_QUERY = "SELECT category FROM job_skills WHERE category IS NOT NULL AND category <> '' ORDER BY category"
@@ -119,10 +122,10 @@ class SkillRepository:
                     names.append(name)
         return names
 
-    def skip_skill(self, name: str) -> None:
-        """Mark a skill the model could not describe as done: `ai_enriched = 1` is what takes it out
-        of the pending query, so it stops occupying the head of the queue every cycle."""
-        self._mysql.executeAndCommit(SKIP_SKILL_QUERY, [name])
+    def fail_skill(self, name: str, reason: str) -> None:
+        """Mark a skill the model could not describe as failed: `ai_enriched = 1` takes it out of the
+        pending queue and `enrich_error` keeps the reason until the user retries it."""
+        self._mysql.executeAndCommit(FAIL_SKILL_QUERY, [reason[:MAX_AI_ENRICH_ERROR_LEN], name])
 
     def save_learning_path(self, name: str, learning_path: Sequence[LearningPathLink | str]) -> None:
         self._mysql.executeAndCommit(UPDATE_LEARNING_PATH_QUERY, [serialize_learning_path(learning_path), name])

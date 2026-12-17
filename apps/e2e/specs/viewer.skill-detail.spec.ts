@@ -1,7 +1,7 @@
 import { test, expect } from './coverage.fixtures';
 import { Page } from '@playwright/test';
 import { BASE_URL, setupPageLogging, setupSystemMocks, setupDefaultJobsRoute } from './viewer.helpers';
-import { MOCK_SKILLS } from './skills.mocks';
+import { MOCK_SKILLS_RESPONSE } from './skills.mocks';
 
 test.use({
     bypassCSP: true,
@@ -14,7 +14,7 @@ async function setupSkillsRoute(page: Page) {
     await page.route(/.*\/api\/skills.*/, async (route) => {
         const req = route.request();
         if (req.method() === 'GET') {
-            await route.fulfill({ contentType: 'application/json', json: MOCK_SKILLS });
+            await route.fulfill({ contentType: 'application/json', json: MOCK_SKILLS_RESPONSE });
         } else {
             await route.fulfill({ status: 200, contentType: 'application/json', json: 'ok' });
         }

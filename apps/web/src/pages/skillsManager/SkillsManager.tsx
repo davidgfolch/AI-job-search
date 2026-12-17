@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useLearnList, type Skill } from './hooks/useLearnList';
 import { SkillsTable } from './components/SkillsTable';
 import { EditSkillModal } from './components/EditSkillModal';
+import { SkillsManagerFilters } from './components/SkillsManagerFilters';
+import type { SkillMetadataFilterValues } from './utils/skillMetadata';
 import { generateSkillsMarkdown, normalizeName } from './utils/skillUtils';
 import { downloadFile } from '../common/utils/fileUtils';
 import ReactMarkdownCustom from '../common/components/core/ReactMarkdownCustom';
@@ -11,10 +13,38 @@ import { useConfirmationModal } from '../common/hooks/useConfirmationModal';
 import './SkillsManager.css';
 
 const SkillsManager = () => {
-  const { learnList, removeSkill, saveSkill, updateSkill, isLoading, error } = useLearnList();
+  const [filterValues, setFilterValues] = useState<SkillMetadataFilterValues>({
+    verified: 'all',
+    ai_enriched: 'all',
+    enrich_requested: 'all',
+    disabled: 'all',
+  });
+  const [category, setCategory] = useState<string>('');
+  const [autoLoadMore, setAutoLoadMore] = useState(true);
+
+  const filters = useMemo(() => ({
+    verified: filterValues.verified === 'all' ? undefined : filterValues.verified === 'on',
+    ai_enriched: filterValues.ai_enriched === 'all' ? undefined : filterValues.ai_enriched === 'on',
+    enrich_requested: filterValues.enrich_requested === 'all' ? undefined : filterValues.enrich_requested === 'on',
+    disabled: filterValues.disabled === 'all' ? undefined : filterValues.disabled === 'on',
+    category: category || undefined,
+  }), [filterValues, category]);
+
+  const { learnList, removeSkill, saveSkill, updateSkill, isLoading, error, fetchNextPage, hasNextPage, isFetchingNextPage, total } = useLearnList(
+    filters,
+    { autoLoadMore }
+  );
   const [editingSkill, setEditingSkill] = useState<Skill | null>(null);
   const [viewMode, setViewMode] = useState<'table' | 'markdown'>('table');
   const confirmationModal = useConfirmationModal();
+
+  const handleMetadataToggle = (key: 'verified' | 'ai_enriched' | 'enrich_requested' | 'disabled') => {
+    setFilterValues((prev: SkillMetadataFilterValues) => {
+      const current = prev[key];
+      const next: 'on' | 'off' | 'all' = current === 'all' ? 'on' : current === 'on' ? 'off' : 'all';
+      return { ...prev, [key]: next };
+    });
+  };
 
   const handleRemove = (skill: string) => {
     confirmationModal.confirm(`Delete "${skill}" from the database?`, () => {
@@ -69,16 +99,26 @@ const SkillsManager = () => {
     <>
     <PageHeader title="Skills Manager" />
     <div className="skills-manager">
+        <SkillsManagerFilters
+          filterValues={filterValues}
+          onToggleMetadata={handleMetadataToggle}
+          category={category}
+          onCategoryChange={setCategory}
+          autoLoadMore={autoLoadMore}
+          onAutoLoadMoreChange={setAutoLoadMore}
+          isFetchingNextPage={isFetchingNextPage}
+        />
+
         <div className="actions-group">
-          <button 
-            className="btn-secondary" 
-            onClick={handleExport} 
+          <button
+            className="btn-secondary"
+            onClick={handleExport}
             disabled={!learnList.length}
             title="Export to Markdown"
           >
               Export
           </button>
-          <button 
+          <button
               className="btn-secondary"
               onClick={() => setViewMode(prev => prev === 'table' ? 'markdown' : 'table')}
               disabled={!learnList.length}
@@ -90,7 +130,7 @@ const SkillsManager = () => {
               + Add Skill
           </button>
         </div>
-      
+
       {error && <div className="error-message" style={{ color: 'red', margin: '10px 0' }}>{error}</div>}
       {isLoading && <div className="loading-indicator">Loading skills...</div>}
 
@@ -100,12 +140,17 @@ const SkillsManager = () => {
         </div>
       ) : (
         viewMode === 'table' ? (
-          <SkillsTable 
+          <SkillsTable
             skills={learnList}
             onEdit={setEditingSkill}
             onRemove={handleRemove}
             onToggleDisabled={handleToggleDisabled}
             onRemoveLearningPathLink={handleRemoveLearningPathLink}
+            onLoadMore={fetchNextPage}
+            hasMore={hasNextPage}
+            isLoadingMore={isFetchingNextPage}
+            total={total}
+            autoLoadMore={autoLoadMore}
           />
         ) : (
           <div className="markdown-view">
@@ -115,7 +160,7 @@ const SkillsManager = () => {
       )}
 
       {editingSkill && (
-        <EditSkillModal 
+        <EditSkillModal
           skill={editingSkill}
           onSave={saveEdit}
           onUpdate={(skill) => updateSkill(skill.name, skill)} // Used for autofill updates

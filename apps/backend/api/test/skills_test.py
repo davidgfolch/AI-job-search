@@ -1,17 +1,23 @@
 from unittest.mock import patch
-from models.skill import Skill
+from models.skill import Skill, SkillsListResponse
 
 @patch('services.skills_service.SkillsService.list_skills')
 def test_list_skills(mock_list, client):
-    mock_skills = [
-        Skill(name="Python", description="Programming language", learning_path=["basics", "advanced"], disabled=False),
-        Skill(name="JavaScript", description="Web language", learning_path=["js101"], disabled=False)
-    ]
+    mock_skills = SkillsListResponse(
+        items=[
+            Skill(name="Python", description="Programming language", learning_path=["basics", "advanced"], disabled=False),
+            Skill(name="JavaScript", description="Web language", learning_path=["js101"], disabled=False)
+        ],
+        total=2,
+        page=1,
+        size=20,
+    )
     mock_list.return_value = mock_skills
     response = client.get("/api/skills")
     assert response.status_code == 200
-    assert len(response.json()) == 2
-    assert response.json()[0]["name"] == "Python"
+    assert len(response.json()["items"]) == 2
+    assert response.json()["total"] == 2
+    assert response.json()["items"][0]["name"] == "Python"
 
 @patch('services.skills_service.SkillsService.create_skill')
 @patch('repositories.skills_repository.SkillsRepository.find_by_name_case_insensitive')

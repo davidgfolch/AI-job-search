@@ -3,7 +3,8 @@ import type { Skill } from '../hooks/useLearnList';
 import { useEditSkillForm } from '../hooks/useEditSkillForm';
 import { SkillDescriptionField } from './SkillDescriptionField';
 import { SkillLearningPathField } from './SkillLearningPathField';
-import { SkillMetadataBadges, SkillMetadataToggles } from './SkillMetadata';
+import { SkillMetadataBadges } from './SkillMetadata';
+import { SKILL_METADATA_ITEMS } from '../utils/skillMetadata';
 import { FormField } from '../../common/components/core/FormField';
 import { Modal } from '../../common/components/core/Modal';
 import '../../common/components/core/Modal.css';
@@ -116,6 +117,9 @@ export const EditSkillModal = ({ skill, onSave, onUpdate, onClose, onNext, onPre
       closeOnEscape
       closeOnOverlayClick
     >
+      {skill.enrich_error && (
+        <div id="skill-enrich-error" className="skill-enrich-error" role="alert">Enrich failed: {skill.enrich_error}</div>
+      )}
       {isNewSkill && (
           <FormField id="skill-name-input" label="Skill Name" className="form-group">
               <input id="skill-name-input" name="skill-name" type="text" className="skill-input"
@@ -145,7 +149,24 @@ export const EditSkillModal = ({ skill, onSave, onUpdate, onClose, onNext, onPre
           {isViewMode ? (
             <SkillMetadataBadges values={metadata} />
           ) : (
-            <SkillMetadataToggles values={metadata} onToggle={toggleMetadata} />
+            <div className="skill-metadata-edit">
+              {SKILL_METADATA_ITEMS.map((item) => {
+                const active = metadata[item.key];
+                return (
+                  <div key={item.key} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <button
+                      type="button"
+                      className={`skill-meta-toggle ${active ? 'active' : 'inactive'} edit-toggle`}
+                      title={`Toggle ${item.label}`}
+                      onClick={() => toggleMetadata(item.key)}
+                    >
+                      <span className="skill-meta-toggle-icon">{item.icon}</span>
+                      {item.label}: {active ? 'On' : 'Off'}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
           )}
         </FormField>
       </div>
