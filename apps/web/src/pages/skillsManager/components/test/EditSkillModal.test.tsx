@@ -60,15 +60,6 @@ describe('EditSkillModal', () => {
         expect(onSave).toHaveBeenCalled();
     });
 
-    it('toggles expand mode', () => {
-        renderWithClient(<EditSkillModal skill={mockSkill} onSave={vi.fn()} onClose={vi.fn()} />);
-        const expandBtn = screen.getByTitle('Expand');
-        fireEvent.click(expandBtn);
-        expect(screen.getByTitle('Collapse')).toBeInTheDocument();
-        fireEvent.click(screen.getByTitle('Collapse'));
-        expect(screen.getByTitle('Expand')).toBeInTheDocument();
-    });
-
     it.each([
         { title: 'Next Skill', prop: 'onNext' },
         { title: 'Previous Skill', prop: 'onPrevious' },

@@ -45,7 +45,6 @@ export const EditSkillModal = ({ skill, onSave, onUpdate, onClose, onNext, onPre
   } = useEditSkillForm({ skill, onSave, onUpdate });
 
   const [isViewMode, setIsViewMode] = React.useState(!isNewSkill && !startInEditMode);
-  const [isExpanded, setIsExpanded] = React.useState(false);
 
   const header = (
     <>
@@ -63,14 +62,6 @@ export const EditSkillModal = ({ skill, onSave, onUpdate, onClose, onNext, onPre
             {isPolling ? 'Generating...' : 'Auto-fill with AI'}
           </button>
         )}
-        <button
-            className="btn-secondary"
-            onClick={() => setIsExpanded(!isExpanded)}
-            style={{ padding: '4px 8px', fontSize: '1.2rem', lineHeight: '1rem' }}
-            title={isExpanded ? "Collapse" : "Expand"}
-        >
-            {isExpanded ? '↙' : '↗'}
-        </button>
         {!isNewSkill && (
             <button
                 className="btn-secondary"
@@ -121,7 +112,7 @@ export const EditSkillModal = ({ skill, onSave, onUpdate, onClose, onNext, onPre
       isOpen={true}
       onClose={onClose}
       header={header}
-      className={`skill-detail-modal ${isExpanded ? 'expanded' : ''}`}
+      className="skill-detail-modal"
       closeOnEscape
       closeOnOverlayClick
     >
@@ -131,31 +122,33 @@ export const EditSkillModal = ({ skill, onSave, onUpdate, onClose, onNext, onPre
                   value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. React, Python, ..." autoFocus />
           </FormField>
       )}
-      <FormField id="skill-category-input" label="Category" className="form-group">
-        {isViewMode ? (
-            <div style={{ padding: '8px 0', fontSize: '1rem' }}>{category || 'No category'}</div>
-        ) : (
-            <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                <input id="skill-category-input" name="skill-category" type="text" className="skill-input"
-                    value={category} onChange={(e) => setCategory(e.target.value)}
-                    placeholder="e.g. Framework, Language, Tool..." />
-                {__AI_ENRICH_SKILL_ENABLED__ && !isNewSkill && (
-                    <button type="button" className="btn-secondary"
-                        style={{ fontSize: '0.8rem', padding: '4px 8px', whiteSpace: 'nowrap' }}
-                        onClick={handleReviewCategory} disabled={isReviewingCategory || !name.trim()}>
-                        {isReviewingCategory ? 'Suggesting...' : 'Suggest category'}
-                    </button>
-                )}
-            </div>
-        )}
-      </FormField>
-      <FormField id="skill-metadata" label="Metadata" className="form-group">
-        {isViewMode ? (
-          <SkillMetadataBadges values={metadata} />
-        ) : (
-          <SkillMetadataToggles values={metadata} onToggle={toggleMetadata} />
-        )}
-      </FormField>
+      <div className="skill-top-fields">
+        <FormField id="skill-category-input" label="Category" className="form-group">
+          {isViewMode ? (
+              <div style={{ padding: '8px 0', fontSize: '1rem' }}>{category || 'No category'}</div>
+          ) : (
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                  <input id="skill-category-input" name="skill-category" type="text" className="skill-input"
+                      value={category} onChange={(e) => setCategory(e.target.value)}
+                      placeholder="e.g. Framework, Language, Tool..." />
+                  {__AI_ENRICH_SKILL_ENABLED__ && !isNewSkill && (
+                      <button type="button" className="btn-secondary"
+                          style={{ fontSize: '0.8rem', padding: '4px 8px', whiteSpace: 'nowrap' }}
+                          onClick={handleReviewCategory} disabled={isReviewingCategory || !name.trim()}>
+                          {isReviewingCategory ? 'Suggesting...' : 'Suggest category'}
+                      </button>
+                  )}
+              </div>
+          )}
+        </FormField>
+        <FormField id="skill-metadata" label="Metadata" className="form-group">
+          {isViewMode ? (
+            <SkillMetadataBadges values={metadata} />
+          ) : (
+            <SkillMetadataToggles values={metadata} onToggle={toggleMetadata} />
+          )}
+        </FormField>
+      </div>
       <SkillDescriptionField
          description={description}
          setDescription={setDescription}

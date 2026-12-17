@@ -343,67 +343,38 @@
   transition: all 0.2s ease-in-out;
 }
 
-.modal-content.expanded {
-    width: 70vw;
-    max-width: 80vw;
-    height: 95vh;
-    max-height: 95vh;
-}
-
-.modal-header {
-  padding: 1rem 1.5rem;
-  border-bottom: 1px solid var(--border-color);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.modal-header h3 {
-  margin: 0 1rem 0 0;
-  font-size: 1.25rem;
-  color: var(--text-primary);
-}
-
-.close-btn {
-  background: none;
-  border: none;
-  font-size: 1.5rem;
-  color: var(--text-secondary);
-  cursor: pointer;
-  padding: 0;
-  line-height: 1;
-}
-
-.close-btn:hover {
-  color: var(--text-primary);
-}
-
-.modal-body {
-  padding: 1.5rem;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  flex: 1; /* Grow to fill available space */
-  min-height: 0; /* Necessary for nested flex scrolling */
-}
-
 .form-group {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
 
+.skill-top-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1.5rem;
+  flex-shrink: 0;
+}
+
+.skill-top-fields > .form-group {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
 .form-group.flex-grow {
-  flex: 1;
-  min-height: 0; /* Allow shrinking/scrolling */
+  flex: 1 1 0;
+  min-height: 8rem; /* Allow shrinking, but keep room for the editor; modal body scrolls */
 }
 
 .description-editor-container {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  grid-template-rows: minmax(0, 1fr);
   gap: 1rem;
-  height: 100%; /* Fill container */
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .description-preview {
@@ -412,13 +383,19 @@
   padding: 0.5rem;
   background-color: var(--bg-primary);
   overflow-y: auto;
-  height: 100%; /* Fill container */
+  height: auto;
+  min-height: 0;
   max-height: none; /* Override default limit */
+}
+
+.form-group.flex-grow > .description-preview {
+  flex: 1;
 }
 
 /* Also ensure textarea fills height in expanded mode or when in flex-grow container */
 .form-group.flex-grow .skill-textarea {
-  height: 100%;
+  height: auto;
+  min-height: 0;
   max-height: none;
   resize: none; /* Disable manual resize if we control it layout-wise, or 'horizontal' only */
 }

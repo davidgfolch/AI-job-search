@@ -16,7 +16,7 @@ export const SkillDescriptionField: React.FC<SkillDescriptionFieldProps> = ({
   return (
     <FormField id="skill-description-textarea" label="Description" className="form-group flex-grow">
       {isViewMode ? (
-        <div className="description-preview" style={{ height: '100%', border: '1px solid var(--border-color)', borderRadius: '4px', padding: '8px', backgroundColor: 'var(--bg-secondary)', overflowY: 'auto' }}>
+        <div className="description-preview" style={{ border: '1px solid var(--border-color)', borderRadius: '4px', padding: '8px', backgroundColor: 'var(--bg-secondary)', overflowY: 'auto' }}>
           {description ? <ReactMarkdown>{description}</ReactMarkdown> : <span style={{ color: 'var(--text-secondary)', fontStyle: 'italic' }}>No description</span>}
         </div>
       ) : (
