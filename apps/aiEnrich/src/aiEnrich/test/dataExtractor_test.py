@@ -2,7 +2,6 @@ import pytest
 from unittest.mock import MagicMock, patch
 
 from ..dataExtractor import _save, _process_job_safe
-from ..enrichRunner import retry_failed_jobs
 
 from .dataExtractor_mocks import (
     ENRICHMENT_JSON, enrich_repo, ollama_response, process_job_patches,
