@@ -51,10 +51,9 @@ def generate_learning_path_cloud(skill_name: str, context: str = "") -> List[str
     return parse_learning_path_result(raw)
 
 
-def generate_learning_path_huggingface(skill_name: str, context: str = "") -> List[str]:
+def generate_learning_path_huggingface(skill_name: str, context: str = "", should_stop_fn=None) -> List[str]:
     from ..llm_client import get_pipeline
     from ..llm_utils import process_batch
-
     outputs = []
 
     def apply_template(tokenizer, messages):
@@ -72,6 +71,7 @@ def generate_learning_path_huggingface(skill_name: str, context: str = "") -> Li
     process_batch(
         get_pipeline(), [{"name": skill_name, "context": context}],
         apply_template, build_messages, on_success, on_error, get_timeout(), "learning paths",
+        should_stop_fn=should_stop_fn,
     )
     return parse_learning_path_result(outputs[0]) if outputs else []
 
@@ -108,9 +108,13 @@ def enrich_learning_paths(repository: SkillRepository, ollama_base_url: Optional
                 if cloud:
                     urls = generate_learning_path_cloud(name, context)
                 elif local_hf:
-                    urls = generate_learning_path_huggingface(name, context)
+                    urls = generate_learning_path_huggingface(name, context, should_stop_fn=repository.has_pending_enrichment)
                 else:
                     urls = generate_learning_path_ollama(name, context, ollama_base_url)
+            if local_hf and not urls and repository.has_pending_enrichment():
+                logger.info("skill.learning_path.yielded", skill=name, reason="priority_work")
+                scheduler.note_stopped()
+                return updated
             learning_path = validate_learning_paths(name, urls)
             if not learning_path:
                 raise UnverifiableLearningPath()

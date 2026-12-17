@@ -39,10 +39,9 @@ def generate_category_review_cloud(name: str, current: str, description: str, co
     return parse_category_review(raw or "")
 
 
-def generate_category_review_huggingface(name: str, current: str, description: str, context: str, vocabulary: str) -> str:
+def generate_category_review_huggingface(name: str, current: str, description: str, context: str, vocabulary: str, should_stop_fn=None) -> str:
     from ..llm_client import get_pipeline
     from ..llm_utils import process_batch
-
     outputs = []
     messages = build_category_review_messages(name, current, description, context, vocabulary)
 
@@ -53,21 +52,21 @@ def generate_category_review_huggingface(name: str, current: str, description: s
         get_pipeline(), [{"name": name, "messages": messages}],
         apply_template, lambda item: item["messages"],
         lambda _item, text: outputs.append(text), lambda item, exc: logger.warning("skill.category_review.failed", skill=item["name"], error=str(exc)),
-        get_timeout(), "category reviews",
+        get_timeout(), "category reviews", should_stop_fn=should_stop_fn,
     )
     return parse_category_review(outputs[0]) if outputs else ""
 
 
-def generate_category_review(name: str, current: str, description: str, context: str, vocabulary: str, ollama_base_url: Optional[str] = None) -> str:
+def generate_category_review(name: str, current: str, description: str, context: str, vocabulary: str, ollama_base_url: Optional[str] = None, should_stop_fn=None) -> str:
     provider = get_backend()
     if is_cloud(provider):
         return generate_category_review_cloud(name, current, description, context, vocabulary)
     if provider == "huggingface":
-        return generate_category_review_huggingface(name, current, description, context, vocabulary)
+        return generate_category_review_huggingface(name, current, description, context, vocabulary, should_stop_fn)
     return generate_category_review_ollama(name, current, description, context, vocabulary, ollama_base_url)
 
 
-def review_skill_category(repository: SkillRepository, name: str, ollama_base_url: Optional[str] = None) -> str:
+def review_skill_category(repository: SkillRepository, name: str, ollama_base_url: Optional[str] = None, should_stop_fn=None) -> str:
     """Review one skill category from its description and bounded job context; saves it when it changed."""
     skill = repository.fetch_skill_category_input(name)
     if not skill:
@@ -75,7 +74,7 @@ def review_skill_category(repository: SkillRepository, name: str, ollama_base_ur
     _, current, description = skill
     vocabulary = ", ".join(repository.fetch_categories())
     context = fetch_skill_context_safe(repository, name)
-    category = generate_category_review(name, current, description, context, vocabulary, ollama_base_url)
+    category = generate_category_review(name, current, description, context, vocabulary, ollama_base_url, should_stop_fn)
     if category and category != current:
         repository.save_category(name, category)
     return category
@@ -93,6 +92,7 @@ def enrich_skill_categories(repository: SkillRepository, ollama_base_url: Option
     updated = 0
     provider = get_backend()
     cloud = is_cloud(provider)
+    local_hf = provider == "huggingface"
     for name in candidates:
         if updated >= batch:
             break
@@ -108,7 +108,14 @@ def enrich_skill_categories(repository: SkillRepository, ollama_base_url: Option
                     scheduler.note_deferred("model_busy")
                     return updated
                 scheduler.note_started()
-                category = review_skill_category(repository, name, ollama_base_url)
+                if local_hf:
+                    category = review_skill_category(repository, name, ollama_base_url, should_stop_fn=repository.has_pending_enrichment)
+                else:
+                    category = review_skill_category(repository, name, ollama_base_url)
+            if local_hf and not category and repository.has_pending_enrichment():
+                logger.info("skill.category_review.yielded", skill=name, reason="priority_work")
+                scheduler.note_stopped()
+                return updated
             if not category:
                 scheduler.note_failed_skill(name)
                 continue

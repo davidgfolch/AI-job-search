@@ -43,6 +43,23 @@ def test_enrich_skill_categories_saves_when_idle(mock_review, _slot, _backend, _
 
 
 @patch("aiEnrichSkill.services.category_review_service.get_category_review_batch", return_value=1)
+@patch("aiEnrichSkill.services.category_review_service.get_backend", return_value="huggingface")
+@patch("aiEnrichSkill.services.category_review_service.request_slot")
+@patch("aiEnrichSkill.services.category_review_service.review_skill_category", return_value="")
+def test_enrich_skill_categories_huggingface_yields_when_preempted(mock_review, slot, _backend, _batch):
+    slot.return_value.__enter__.return_value = True
+    repository = MagicMock()
+    repository.fetch_pending_category_review_names.return_value = ["Ragas"]
+    repository.has_pending_enrichment.side_effect = [False, True]
+    scheduler = MagicMock()
+    scheduler.should_skip.return_value = False
+    assert enrich_skill_categories(repository, scheduler=scheduler) == 0
+    assert mock_review.call_args.kwargs["should_stop_fn"] == repository.has_pending_enrichment
+    scheduler.note_failed_skill.assert_not_called()
+    scheduler.note_stopped.assert_called()
+
+
+@patch("aiEnrichSkill.services.category_review_service.get_category_review_batch", return_value=1)
 @patch("aiEnrichSkill.services.category_review_service.get_backend", return_value="ollama")
 @patch("aiEnrichSkill.services.category_review_service.review_skill_category")
 def test_enrich_skill_categories_yields_to_priority_work(mock_review, _backend, _batch):

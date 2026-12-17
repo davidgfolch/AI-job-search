@@ -51,10 +51,9 @@ def _cloud_pairs(names: list[str], pending: list[str]) -> str:
     return raw or ""
 
 
-def _hf_pairs(names: list[str], pending: list[str]) -> str:
+def _hf_pairs(names: list[str], pending: list[str], should_stop_fn=None) -> str:
     from ..llm_client import get_pipeline
     from ..llm_utils import process_batch
-
     outputs = []
     messages = build_duplicate_messages(names, pending)
 
@@ -66,17 +65,17 @@ def _hf_pairs(names: list[str], pending: list[str]) -> str:
         apply_template, lambda item: item["messages"],
         lambda _item, text: outputs.append(text),
         lambda _item, exc: logger.warning("skill.dedup.failed", error=str(exc)),
-        get_timeout(), "duplicate reviews",
+        get_timeout(), "duplicate reviews", should_stop_fn=should_stop_fn,
     )
     return outputs[0] if outputs else ""
 
 
-def generate_duplicate_pairs(names: list[str], pending: list[str], ollama_base_url: Optional[str] = None) -> str:
+def generate_duplicate_pairs(names: list[str], pending: list[str], ollama_base_url: Optional[str] = None, should_stop_fn=None) -> str:
     provider = get_backend()
     if is_cloud(provider):
         return _cloud_pairs(names, pending)
     if provider == "huggingface":
-        return _hf_pairs(names, pending)
+        return _hf_pairs(names, pending, should_stop_fn)
     return _ollama_pairs(names, pending, ollama_base_url)
 
 
@@ -95,6 +94,7 @@ def review_duplicate_skills(repository: SkillRepository, ollama_base_url: Option
     names = _unique_names([*repository.fetch_all_skill_names(), *pending])
     provider = get_backend()
     cloud = is_cloud(provider)
+    local_hf = provider == "huggingface"
     start = time.time()
     slot = nullcontext(True) if cloud else request_slot(priority=LOW_PRIORITY)
     try:
@@ -103,7 +103,14 @@ def review_duplicate_skills(repository: SkillRepository, ollama_base_url: Option
                 scheduler.note_deferred("model_busy")
                 return 0
             scheduler.note_started()
-            raw = generate_duplicate_pairs(names, pending, ollama_base_url)
+            if local_hf:
+                raw = generate_duplicate_pairs(names, pending, ollama_base_url, should_stop_fn=repository.has_pending_enrichment)
+            else:
+                raw = generate_duplicate_pairs(names, pending, ollama_base_url)
+        if local_hf and not raw and repository.has_pending_enrichment():
+            logger.info("skill.dedup.yielded", reason="priority_work")
+            scheduler.note_stopped()
+            return 0
         pairs = parse_duplicate_pairs(raw, names, pending)
         merged = 0
         for alias, canonical in pairs:

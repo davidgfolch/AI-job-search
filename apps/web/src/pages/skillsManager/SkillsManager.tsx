@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useLearnList, type Skill } from './hooks/useLearnList';
 import { SkillsTable } from './components/SkillsTable';
 import { EditSkillModal } from './components/EditSkillModal';
-import { generateSkillsMarkdown } from './utils/skillUtils';
+import { generateSkillsMarkdown, normalizeName } from './utils/skillUtils';
 import { downloadFile } from '../common/utils/fileUtils';
 import ReactMarkdownCustom from '../common/components/core/ReactMarkdownCustom';
 import PageHeader from '../common/components/PageHeader';
@@ -44,6 +44,20 @@ const SkillsManager = () => {
           description: '',
           learningPath: [],
       });
+  };
+
+  const editingIndex = editingSkill?.name
+      ? learnList.findIndex(s => normalizeName(s.name) === normalizeName(editingSkill.name))
+      : -1;
+  const hasPrevious = editingIndex > 0;
+  const hasNext = editingIndex !== -1 && editingIndex < learnList.length - 1;
+
+  const handlePrevious = () => {
+      if (hasPrevious) setEditingSkill(learnList[editingIndex - 1]);
+  };
+
+  const handleNext = () => {
+      if (hasNext) setEditingSkill(learnList[editingIndex + 1]);
   };
 
   const handleExport = () => {
@@ -106,6 +120,10 @@ const SkillsManager = () => {
           onSave={saveEdit}
           onUpdate={(skill) => updateSkill(skill.name, skill)} // Used for autofill updates
           onClose={() => setEditingSkill(null)}
+          onNext={handleNext}
+          onPrevious={handlePrevious}
+          hasNext={hasNext}
+          hasPrevious={hasPrevious}
         />
       )}
 
