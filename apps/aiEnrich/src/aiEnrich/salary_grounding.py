@@ -32,7 +32,7 @@ def resolve_salary(result: dict, markdown: str, scraped_salary=None, log=None) -
     grounded = bool(model_salary) and is_salary_value(model_salary) and _is_grounded(model_salary, markdown)
     if model_salary and not grounded and log is not None:
         log.warning(UNGROUNDED_EVENT, salary=model_salary)
-    if _has_digits(scraped_salary):
+    if _has_digits(scraped_salary) and is_salary_value(scraped_salary):
         salary = str(scraped_salary).strip()
     elif grounded:
         salary = model_salary

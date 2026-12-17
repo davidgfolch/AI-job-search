@@ -87,7 +87,8 @@ def test_update_enrichment():
     assert "salary=%s" in mock_mysql.last_query
     assert "hybrid_info=%s" in mock_mysql.last_query
     assert "required_technologies=COALESCE(%s, required_technologies)" in mock_mysql.last_query
-    assert "modality=COALESCE(%s, modality)" in mock_mysql.last_query
+    assert "modality=%s" in mock_mysql.last_query
+    assert "COALESCE(%s, modality)" not in mock_mysql.last_query
     assert mock_mysql.last_params[3] == "REMOTE"
     assert mock_mysql.last_params[4] == "2 days office"
 

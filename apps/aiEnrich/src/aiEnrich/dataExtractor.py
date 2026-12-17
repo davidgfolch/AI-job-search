@@ -80,6 +80,7 @@ def _process_job_safe(
                 model = get_provider_model(backend) if backend != "ollama" else get_model()
                 logger.info("job.started", job_id=id, title=title, company=company, input_len=len(markdown), total=live_total, index=idx + 1, backend=backend, model=model, config=repo.config_for_job(id) or "NONE")
                 prompt = build_extraction_prompt(title, markdown)
+                offer_text = f"# {title} \n {markdown}"
                 result, response = None, None
                 if is_context_too_long(prompt):
                     logger.warning("job.context_too_long", job_id=id, title=title, company=company, input_len=len(prompt), limit=get_max_ai_input_chars())
@@ -105,10 +106,10 @@ def _process_job_safe(
                             _mark_enrich_error(repo, id, title, company, f"no response from {backend} (timeout {get_timeout_job()}s)", process_name)
                             break
                     if result is not None:
-                        filter_ungrounded_technologies(result, markdown, log=logger)
-                        filter_ungrounded_hybrid_info(result, markdown, log=logger)
+                        filter_ungrounded_technologies(result, offer_text, log=logger)
+                        filter_ungrounded_hybrid_info(result, offer_text, log=logger)
                         resolve_modality(result, title, location, markdown, log=logger)
-                        resolve_salary(result, markdown, scraped_salary, log=logger)
+                        resolve_salary(result, offer_text, scraped_salary, log=logger)
                         _save(repo, id, result)
                         success = True
                         resolve_unspecified_company(repo, id, title, company, markdown, lambda p: _query_company(p, backend, model), log=logger)

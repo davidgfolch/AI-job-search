@@ -28,6 +28,15 @@ def test_precedence(scraped, model_salary, expected):
     assert resolve(model_salary, scraped=scraped) == expected
 
 
+@pytest.mark.parametrize("scraped, markdown", [
+    ("🤝 Referral bonuses: up to €6,000 per candidate and €5,000 per client.", "Requisitos: Java"),
+    ("New Hire Home-Office Setup: One-time USD $500", "Remote role. Java and React."),
+    ("Salario: De Trabajo híbrido in Plaza Catalunya 1, 08002 Barcelona, Barcelona provincia", "Trabajo híbrido. Java."),
+])
+def test_scraped_non_salary_is_rejected(scraped, markdown):
+    assert resolve(None, markdown=markdown, scraped=scraped) is None
+
+
 def test_a_schedule_is_never_stored_as_the_salary():
     offer = "Requisitos: Java\nJornada intensiva en agosto: trabajamos de 8:00 a 15:00"
     assert resolve("Jornada intensiva en agosto: trabajamos de 8:00 a 15:00", markdown=offer) is None

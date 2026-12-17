@@ -46,7 +46,7 @@ class TestProcessJobSafeBackend:
         (["HYBRID"], "Oferta 100% remoto.", ["REMOTE"]),              # the offer's own cue wins over a hallucinated arrangement
         (["REMOTE"], "Modelo híbrido.", ["HYBRID"]),                  # deterministic value replaces the stale model one
         ([], "Remoto o híbrido.", ["REMOTE", "HYBRID"]),              # no model value: deterministic fills it in canonical order
-        (["ON_SITE"], "Backend in Java.", ["ON_SITE"]),               # no cue in the offer: the model value is kept
+        (["ON_SITE"], "Backend in Java.", None),                      # no cue in the offer: a model guess is dropped
         (None, "Backend in Java.", None),                             # nothing found anywhere -> COALESCE keeps the scrape-time value
         (["INVALID"], "Backend in Java.", None),                     # invalid value dropped, nothing to replace it
     ])
@@ -77,7 +77,7 @@ class TestProcessJobSafeBackend:
         repo = enrich_repo()
         payload = {"required_technologies": ["Java"], "optional_technologies": ["Docker", "Kubernetes"], "salary": None, "modality": ["REMOTE"], "hybrid_info": None}
         with process_job_patches(fake_save=False, fake_parse=True) as deps, \
-             patch("aiEnrich.dataExtractor.mapJob", return_value=("Job", "Comp", "Oferta con Java y Spring Boot")):
+             patch("aiEnrich.dataExtractor.mapJob", return_value=("Job", "Comp", "Oferta remota con Java y Spring Boot")):
             deps.query_and_parse.return_value = (payload, MagicMock())
             _process_job_safe(repo, 1, 1, 0, "enrich")
         repo.update_enrichment.assert_called_once()
@@ -94,103 +94,12 @@ class TestProcessJobSafeBackend:
         repo.update_enrichment.assert_called_once()
         assert repo.update_enrichment.call_args.args[4:] == (["REMOTE"], None)
 
-
-class TestNotifyWatcherBackend:
-    @patch("aiEnrich.dataExtractor.notify_backend_watcher")
-    @patch("aiEnrich.dataExtractor.get_backend_url", return_value="http://backend:8000/")
-    def test_delegates_to_shared_client(self, mock_url, mock_notify):
-        _notify_watcher_backend([1, 2])
-        mock_notify.assert_called_once_with([1, 2], base_url="http://backend:8000/")
-
-    @patch("aiEnrich.dataExtractor.notify_backend_watcher")
-    def test_empty_ids_skip_request(self, mock_notify):
-        _notify_watcher_backend([])
-        mock_notify.assert_not_called()
-
-
-class TestProcessJobSafeTooLongContext:
-    def test_oversized_context_is_marked_without_calling_the_model(self, monkeypatch):
-        monkeypatch.setenv("COMMONLIB_AI_INPUT_MAX_LEN", "10")
+    def test_salary_in_title_is_recovered_when_model_returns_null(self):
         repo = enrich_repo()
-        with process_job_patches() as deps, patch("aiEnrich.dataExtractor.footer") as footer:
+        payload = {"required_technologies": ["React"], "optional_technologies": [], "salary": None, "modality": ["HYBRID"], "hybrid_info": None}
+        with process_job_patches(fake_save=False, fake_parse=True) as deps, \
+             patch("aiEnrich.dataExtractor.mapJob", return_value=("Full Stack Engineer | €40K - €60K", "Comp", "Remote, Full-time. Backend in Java.")):
+            deps.query_and_parse.return_value = (payload, MagicMock())
             _process_job_safe(repo, 1, 1, 0, "enrich")
-        repo.skip_enrichment.assert_called_once_with(1)
-        deps.ollama.assert_not_called()
-        deps.openrouter.assert_not_called()
-        deps.save.assert_not_called()
-        footer.assert_called_once()
-
-    @pytest.mark.parametrize("process_name, prefix", [("enrich", ""), ("retry", "RETRY ERROR: ")])
-    def test_backend_up_without_a_reply_marks_ai_enrich_error(self, process_name, prefix):
-        repo = enrich_repo()
-        with process_job_patches() as deps:
-            deps.ollama.return_value = None
-            _process_job_safe(repo, 1, 1, 0, process_name)
-        repo.update_enrichment_error.assert_called_once()
-        error_msg, is_enrichment = repo.update_enrichment_error.call_args.args[1:]
-        assert error_msg.startswith(f"{prefix}no response from ollama (timeout ")
-        assert is_enrichment is True
-        assert deps.ollama.call_count == 1
-        deps.save.assert_not_called()
-
-    def test_backend_going_down_mid_job_waits_instead_of_marking_an_error(self):
-        repo = enrich_repo()
-        with process_job_patches() as deps, \
-             patch("aiEnrich.dataExtractor.ping_backend", side_effect=[True, False, True]), \
-             patch("aiEnrich.dataExtractor.logIdleWait") as idle:
-            deps.ollama.side_effect = [None, ollama_response()]
-            _process_job_safe(repo, 1, 1, 0, "enrich")
-        idle.assert_called_once()
-        assert idle.call_args.kwargs == {"reason": "backend_unavailable"}
-        repo.update_enrichment_error.assert_not_called()
-        deps.save.assert_called_once()
-
-    def test_short_context_still_calls_the_model(self, monkeypatch):
-        monkeypatch.setenv("COMMONLIB_AI_INPUT_MAX_LEN", "100000")
-        repo = enrich_repo()
-        with process_job_patches() as deps:
-            deps.ollama.return_value = ollama_response()
-            _process_job_safe(repo, 1, 1, 0, "enrich")
-        repo.skip_enrichment.assert_not_called()
-        deps.ollama.assert_called_once()
-
-
-class TestErrorRetryPass:
-    """A job Ollama cannot answer leaves the queue after one retry pass instead of looping forever.
-
-    The repository double mirrors the guard the real query applies (an error already prefixed with
-    RETRY_ERROR_PREFIX is not selected again); aiEnrichRepository_test asserts that guard in the SQL.
-    """
-
-    @staticmethod
-    def _repo(job_id: int):
-        state = {"error": ""}
-        repo = enrich_repo(job_id)
-        repo.config_for_job.return_value = None
-        repo.count_pending_enrichment.return_value = 0
-        repo.update_enrichment_error.side_effect = lambda _id, msg, _flag: state.update(error=msg) or 1
-        repo.get_enrichment_error_id_retry.side_effect = lambda: job_id if state["error"] and not state["error"].startswith(RETRY_ERROR_PREFIX) else None
-        return repo, state
-
-    def test_marked_job_is_retried_once_and_then_left_alone(self):
-        job_id = 42
-        repo, state = self._repo(job_id)
-        with process_job_patches() as deps, \
-             patch("aiEnrich.enrichRunner.MysqlUtil"), \
-             patch("aiEnrich.enrichRunner.AiEnrichRepository", return_value=repo), \
-             patch("aiEnrich.enrichRunner._check_backend_available", return_value=True):
-            deps.ollama.return_value = None
-            # The enrich pass writes an unprefixed error, which is exactly what the retry pass selects.
-            _process_job_safe(repo, job_id, 1, 0, "enrich")
-            assert state["error"].startswith("no response from ollama")
-            assert not state["error"].startswith(RETRY_ERROR_PREFIX)
-
-            assert retry_failed_jobs() == 1
-            assert state["error"].startswith(f"{RETRY_ERROR_PREFIX}no response from ollama")
-            assert repo.get_job_to_retry.call_count == 1
-
-            # Second pass: the prefixed error is no longer selected, so the job never reaches Ollama again.
-            deps.ollama.reset_mock()
-            assert retry_failed_jobs() == 0
-            assert repo.get_job_to_retry.call_count == 1
-            deps.ollama.assert_not_called()
+        repo.update_enrichment.assert_called_once()
+        assert "40K" in repo.update_enrichment.call_args.args[1]

@@ -14,7 +14,7 @@ def extraction(modality):
     (["REMOTE"], "Modelo híbrido.", ["HYBRID"]),                  # the offer's own cue replaces the stale one
     ([], "Remoto o híbrido.", ["REMOTE", "HYBRID"]),              # an empty model array is filled deterministically
     (None, "Trabajo presencial en Madrid.", ["ON_SITE"]),         # null from the model is not treated as "no offer data"
-    (["ON_SITE"], "Backend in Java.", ["ON_SITE"]),               # no cue in the offer: the model value is kept
+    (["ON_SITE"], "Backend in Java.", []),                       # no cue in the offer: a model guess is dropped
     (None, "Backend in Java.", None),                             # nothing found anywhere: COALESCE keeps the scrape-time value
 ])
 def test_deterministic_value_wins_when_the_offer_states_a_cue(model_modality, markdown, expected):
