@@ -48,7 +48,7 @@ describe('useLearnList', () => {
         const { result } = await setupHook();
         expect(result.current.learnList).toEqual(mockSkills);
         expect(result.current.error).toBeNull();
-        expect(mockClient.get).toHaveBeenCalledWith('/skills?page=1&size=20');
+        expect(mockClient.get).toHaveBeenCalledWith('/skills?page=1&size=500');
     });
 
     it('should handle fetch error', async () => {
