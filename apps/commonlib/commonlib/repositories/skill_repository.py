@@ -29,7 +29,7 @@ class SkillRepository:
         self._mysql = mysql
 
     def fetch_pending_skill_names(self, limit: int, check_empty_description_only: bool = True) -> List[str]:
-        auto_pending = "((ai_enriched = 0 OR ai_enriched IS NULL) AND (verified = 0 OR verified IS NULL)"
+        auto_pending = "((ai_enriched = 0 OR ai_enriched IS NULL) AND verified = 1"
         if check_empty_description_only:
             auto_pending += " AND (description IS NULL OR description = '')"
         where_clause = f"{auto_pending}) OR enrich_requested = 1"

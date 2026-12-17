@@ -7,7 +7,7 @@ from commonlib.skill_names import replace_skill_token
 from commonlib.sql.mysqlUtil import MysqlUtil
 
 PENDING_ENRICHMENT_QUERY = (
-    "SELECT name FROM job_skills WHERE (((ai_enriched = 0 OR ai_enriched IS NULL) AND (verified = 0 OR verified IS NULL){description_filter}) "
+    "SELECT name FROM job_skills WHERE (((ai_enriched = 0 OR ai_enriched IS NULL) AND verified = 1{description_filter}) "
     "OR enrich_requested = 1) ORDER BY enrich_requested DESC, modified DESC, name ASC LIMIT %s"
 )
 REQUESTED_ENRICHMENT_QUERY = "SELECT name FROM job_skills WHERE enrich_requested = 1 LIMIT 1"
@@ -24,10 +24,13 @@ UPDATE_LEARNING_PATH_QUERY = (
     "AND (learning_path IS NULL OR JSON_LENGTH(learning_path) = 0)"
 )
 PENDING_PRIORITY_QUERY = (
-    "SELECT name FROM job_skills WHERE (((ai_enriched = 0 OR ai_enriched IS NULL) AND (verified = 0 OR verified IS NULL)"
+    "SELECT name FROM job_skills WHERE (((ai_enriched = 0 OR ai_enriched IS NULL) AND verified = 1"
     f"{EMPTY_DESCRIPTION_FILTER}) OR enrich_requested = 1) LIMIT 1"
 )
-SKIP_SKILL_QUERY = "UPDATE job_skills SET ai_enriched = 1, enrich_requested = 0 WHERE LOWER(name) = LOWER(%s)"
+SKIP_SKILL_QUERY = (
+    "UPDATE job_skills SET ai_enriched = 1, enrich_requested = 0 "
+    "WHERE LOWER(name) = LOWER(%s) AND (verified = 1 OR enrich_requested = 1)"
+)
 CATEGORIES_QUERY = "SELECT category FROM job_skills WHERE category IS NOT NULL AND category <> '' ORDER BY category"
 PENDING_CATEGORY_REVIEW_QUERY = (
     "SELECT name FROM job_skills WHERE ai_enriched = 1 "

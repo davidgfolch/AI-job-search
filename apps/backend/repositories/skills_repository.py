@@ -19,6 +19,12 @@ def _parse_learning_path(raw, skill: str, source: str) -> List[dict]:
 
 
 CATEGORIES_QUERY = "SELECT category FROM job_skills WHERE category IS NOT NULL AND category <> '' ORDER BY category"
+LIST_SKILLS_QUERY = "SELECT name, description, learning_path, disabled, ai_enriched, category, enrich_requested, verified FROM job_skills ORDER BY name"
+FIND_SKILL_QUERY = "SELECT name, description, learning_path, disabled, ai_enriched, category, enrich_requested, verified FROM job_skills WHERE LOWER(name) = LOWER(%s)"
+
+
+def _row_verified(row) -> bool:
+    return bool(row[7]) if len(row) > 7 and row[7] is not None else True
 
 
 class SkillsRepository:
@@ -42,8 +48,7 @@ class SkillsRepository:
 
     def list_skills(self) -> List[Skill]:
         with self.get_db() as db:
-            query = "SELECT name, description, learning_path, disabled, ai_enriched, category, enrich_requested FROM job_skills ORDER BY name"
-            rows = db.fetchAll(query)
+            rows = db.fetchAll(LIST_SKILLS_QUERY)
             skills = []
             for row in rows:
                 skills.append(Skill(
@@ -53,14 +58,14 @@ class SkillsRepository:
                     disabled=bool(row[3]),
                     ai_enriched=bool(row[4]) if row[4] is not None else False,
                     category=row[5],
-                    enrich_requested=bool(row[6]) if row[6] is not None else False
+                    enrich_requested=bool(row[6]) if row[6] is not None else False,
+                    verified=_row_verified(row),
                 ))
             return skills
 
     def find_by_name_case_insensitive(self, name: str) -> Optional[Dict[str, Any]]:
         with self.get_db() as db:
-            query = "SELECT name, description, learning_path, disabled, ai_enriched, category, enrich_requested FROM job_skills WHERE LOWER(name) = LOWER(%s)"
-            row = db.fetchOne(query, name)
+            row = db.fetchOne(FIND_SKILL_QUERY, name)
             if not row:
                 return None
             return {
@@ -70,12 +75,13 @@ class SkillsRepository:
                 'disabled': bool(row[3]),
                 'ai_enriched': bool(row[4]) if row[4] is not None else False,
                 'category': row[5],
-                'enrich_requested': bool(row[6]) if row[6] is not None else False
+                'enrich_requested': bool(row[6]) if row[6] is not None else False,
+                'verified': _row_verified(row),
             }
 
     def create_skill(self, skill: Skill) -> str:
         with self.get_db() as db:
-            query = "INSERT INTO job_skills (name, description, learning_path, disabled, ai_enriched, category, enrich_requested) VALUES (%s, %s, %s, %s, %s, %s, %s)"
+            query = "INSERT INTO job_skills (name, description, learning_path, disabled, ai_enriched, category, enrich_requested, verified) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"
             params = [
                 skill.name,
                 skill.description,
@@ -83,7 +89,8 @@ class SkillsRepository:
                 skill.disabled,
                 skill.ai_enriched,
                 skill.category,
-                skill.enrich_requested
+                skill.enrich_requested,
+                skill.verified,
             ]
             db.executeAndCommit(query, params)
             return skill.name
@@ -116,6 +123,9 @@ class SkillsRepository:
             if 'category' in update_data:
                 set_clauses.append("category = %s")
                 params.append(update_data['category'])
+            if 'verified' in update_data:
+                set_clauses.append("verified = %s")
+                params.append(update_data['verified'])
 
             if not set_clauses:
                 return name

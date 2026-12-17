@@ -1,9 +1,10 @@
 import time
 
 from commonlib.cloud_llm import chat, ping
+from commonlib.cloud_rate_limit import is_provider_blocked
 from commonlib.observability import get_logger
 from commonlib.services.metrics_collector import MetricsCollector
-from commonlib.services.skill_enricher_service import process_skill_enrichment
+from commonlib.services.skill_enricher_service import BackendUnavailable, process_skill_enrichment
 
 from ..config import get_backend, get_enrich_limit, get_learning_paths_enabled, get_provider_model, get_timeout, get_reprocess_categories
 from ..domain.mappers import build_skill_prompt_messages
@@ -45,6 +46,8 @@ def _enrich_cloud(repository: SkillRepository) -> int:
             categories = ", ".join(repository.fetch_categories())
         try:
             result = generate_skill_description_cloud(name, context, categories)
+        except BackendUnavailable:
+            raise
         except Exception as e:
             collector.record_job("aiEnrichSkill", time.time() - start, False)
             collector.record_error("aiEnrichSkill", str(e))
@@ -55,6 +58,10 @@ def _enrich_cloud(repository: SkillRepository) -> int:
         collector.record_job("aiEnrichSkill", duration, success)
         logger.info("skill.result", duration=duration, skill=name, success=success)
         if not success:
+            if is_provider_blocked(provider):
+                # Keep the skill and the rest of the batch pending until the quota resets.
+                logger.warning("skill.enrich_deferred", skill=name, provider=provider, reason="rate_limited")
+                raise BackendUnavailable(name)
             repository.skip_skill(name)
         return result
 

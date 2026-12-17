@@ -112,6 +112,8 @@ def test_process_skill_enrichment_check_empty_false():
         assert count == 1
         query = mysql.fetchAll.call_args[0][0]
         assert "ai_enriched = 0 OR ai_enriched IS NULL" in query
+        assert "verified = 1" in query
+        assert "verified = 0" not in query
         assert "description IS NULL" not in query
 
 

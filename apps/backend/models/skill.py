@@ -18,6 +18,7 @@ class SkillBase(BaseModel):
     disabled: Optional[bool] = False
     ai_enriched: Optional[bool] = False
     enrich_requested: Optional[bool] = False
+    verified: Optional[bool] = True
     category: Optional[str] = None
 
     @field_validator("learning_path", mode="before")
@@ -38,3 +39,4 @@ class SkillUpdate(SkillBase):
     disabled: Optional[bool] = None
     ai_enriched: Optional[bool] = None
     enrich_requested: Optional[bool] = None
+    verified: Optional[bool] = None

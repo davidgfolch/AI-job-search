@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import type { Skill } from '../hooks/useLearnList';
+import { toSkillMetadataValues } from '../utils/skillMetadata';
+import { SkillMetadataBadges } from './SkillMetadata';
 
 interface SkillsTableProps {
   skills: Skill[];
@@ -48,6 +50,7 @@ export const SkillsTable = ({ skills, onEdit, onRemove, onToggleDisabled, onRemo
                         {skill.category}
                     </div>
                 )}
+                <SkillMetadataBadges values={toSkillMetadataValues(skill)} />
               </td>
               <td>
                 <SkillDescriptionCell description={skill.description} />

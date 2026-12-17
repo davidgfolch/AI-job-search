@@ -13,6 +13,8 @@ def test_fetch_pending_skill_names_query(check_empty, has_description_filter):
     assert SkillRepository(mysql).fetch_pending_skill_names(5, check_empty) == ["Python", "Django"]
     query = mysql.fetchAll.call_args[0][0]
     assert "ai_enriched = 0 OR ai_enriched IS NULL" in query
+    assert "verified = 1" in query
+    assert "verified = 0" not in query
     assert ("description IS NULL" in query) is has_description_filter
 
 

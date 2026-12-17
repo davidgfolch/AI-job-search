@@ -6,7 +6,7 @@ Put every key in `.env.secrets` (template: [`scripts/.env.secrets.example`](../s
 
 | Provider | Selector value | Base URL | Key | Default model |
 |---|---|---|---|---|
-| OpenRouter | `openrouter` | `https://openrouter.ai/api/v1` | `COMMONLIB_OPENROUTER_API_KEY` | `openrouter/free` (fallback `nex-agi/nex-n2.5-pro:free`) |
+| OpenRouter | `openrouter` | `https://openrouter.ai/api/v1` | `COMMONLIB_OPENROUTER_API_KEY` | `openrouter/free` (fallback `nvidia/nemotron-3.5-lightning:free`) |
 | Google Gemini | `gemini` | `https://generativelanguage.googleapis.com/v1beta/openai` | `COMMONLIB_GEMINI_API_KEY` | `gemini-2.5-flash-lite` |
 | Groq | `groq` | `https://api.groq.com/openai/v1` | `COMMONLIB_GROQ_API_KEY` | `openai/gpt-oss-20b` |
 | Cerebras | `cerebras` | `https://api.cerebras.ai/v1` | `COMMONLIB_CEREBRAS_API_KEY` | `llama-3.3-70b` |
@@ -16,11 +16,15 @@ Local values are `ollama` (aiEnrich/aiEnrichSkill), `huggingface` (aiEnrichSkill
 
 ## Official limits and model lists
 
-- [OpenRouter free models](https://openrouter.ai/models?max_price=0) — free model slugs often end in `:free`; the `openrouter/free` router picks one automatically.
+- [OpenRouter free models](https://openrouter.ai/models?max_price=0) — free model slugs often end in `:free`; the `openrouter/free` router picks one automatically. Free models share 20 requests/min and 50 requests/day (1,000/day after buying 10 credits).
 - [Gemini API rate limits](https://ai.google.dev/gemini-api/docs/rate-limits) — limits are per project and reset daily; [model list](https://ai.google.dev/gemini-api/docs/models).
 - [Groq rate limits](https://console.groq.com/docs/rate-limits) — free tier is per organization; [model list](https://console.groq.com/docs/models).
 - [Cerebras models and rate limits](https://inference-docs.cerebras.ai/).
 - [HuggingFace Inference Providers](https://huggingface.co/docs/inference-providers/index) — free credits are account-limited.
+
+## Request pacing
+
+[`commonlib/cloud_rate_limit.py`](../apps/commonlib/commonlib/cloud_rate_limit.py) keeps the published free-tier request ceilings in `MAX_REQUESTS_PER_MINUTE` and `MAX_REQUESTS_PER_DAY` (20/50 OpenRouter free, 10/20 Gemini Flash-Lite, 3/100 Groq gpt-oss-20b, 5/100 Cerebras trial, 10/100 HuggingFace Inference). Groq's 3/min keeps each ~2K-token skill request under its 8K tokens/min cap. `chat()` waits for the per-minute budget, tries the fallback model on HTTP 429 before blocking the provider, stops issuing requests after the daily cap, and backs off for `Retry-After` (or 60 seconds). aiEnrichSkill keeps rate-limited skills pending instead of marking them enriched. Tune the constants there when a provider changes its limits.
 
 ## Model selection
 

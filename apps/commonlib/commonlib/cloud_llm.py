@@ -8,6 +8,7 @@ from dataclasses import dataclass
 
 import requests
 
+from commonlib.cloud_rate_limit import acquire_request_slot, block_provider, is_rate_limited, retry_after_seconds
 from commonlib.envFileUtil import getEnvFile
 from commonlib.observability import get_logger
 from commonlib.ollama_config import get_configured_ollama_url, ollama_probe_urls
@@ -34,12 +35,14 @@ class ProviderSpec:
 
 
 PROVIDERS = {
-    OPENROUTER: ProviderSpec("https://openrouter.ai/api/v1", "COMMONLIB_OPENROUTER_API_KEY", "openrouter/free", "nex-agi/nex-n2.5-pro:free"),
+    OPENROUTER: ProviderSpec("https://openrouter.ai/api/v1", "COMMONLIB_OPENROUTER_API_KEY", "openrouter/free", "nvidia/nemotron-3.5-lightning:free"),
     GEMINI: ProviderSpec("https://generativelanguage.googleapis.com/v1beta/openai", "COMMONLIB_GEMINI_API_KEY", "gemini-2.5-flash-lite"),
     GROQ: ProviderSpec("https://api.groq.com/openai/v1", "COMMONLIB_GROQ_API_KEY", "openai/gpt-oss-20b"),
     CEREBRAS: ProviderSpec("https://api.cerebras.ai/v1", "COMMONLIB_CEREBRAS_API_KEY", "llama-3.3-70b"),
     HF_INFERENCE: ProviderSpec("https://router.huggingface.co/v1", "COMMONLIB_HF_TOKEN", "Qwen/Qwen2.5-1.5B-Instruct"),
 }
+
+RETRY_DELAYS_SECONDS = (0, 1, 3)
 
 
 def is_cloud(provider: str) -> bool:
@@ -156,19 +159,40 @@ def chat(provider: str, messages: list[dict], timeout: int = 90, json_mode: bool
     models = [primary] + ([spec.fallback_model] if spec.fallback_model and spec.fallback_model != primary else [])
     headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
     url = f"{get_base_url(provider).rstrip('/')}/chat/completions"
+    rate_limited_retry_after: float | None = None
+    rate_limited = False
     for index, model in enumerate(models):
         if index:
             logger.warning("cloud.fallback_used", provider=provider, primary=primary, fallback=model)
-        for attempt, delay in enumerate((0, 1, 3)):
+        for attempt, delay in enumerate(RETRY_DELAYS_SECONDS):
             if attempt:
                 time.sleep(delay)
+            if not acquire_request_slot(provider):
+                return None
             try:
                 resp = requests.post(url, headers=headers, json=_payload(provider, model, messages, json_mode), timeout=timeout)
+                if getattr(resp, "status_code", None) == 429:
+                    rate_limited = True
+                    rate_limited_retry_after = retry_after_seconds(resp)
+                    logger.warning("cloud.rate_limited", provider=provider, model=model, retry_after_seconds=rate_limited_retry_after)
+                    break
                 resp.raise_for_status()
-                content = resp.json()["choices"][0]["message"].get("content")
+                message = resp.json()["choices"][0]["message"]
+                content = message.get("content")
                 if content and content.strip():
                     return content.strip()
                 logger.warning("cloud.empty_response", provider=provider, model=model, attempt=attempt)
+                break
             except Exception as e:
+                if is_rate_limited(e):
+                    rate_limited = True
+                    rate_limited_retry_after = retry_after_seconds(getattr(e, "response", None))
+                    logger.warning("cloud.rate_limited", provider=provider, model=model, retry_after_seconds=rate_limited_retry_after)
+                    break
                 logger.warning("cloud.error", provider=provider, model=model, attempt=attempt, error=str(e))
+                status = getattr(getattr(e, "response", None), "status_code", None)
+                if isinstance(status, int) and 400 <= status < 500:
+                    break
+    if rate_limited:
+        block_provider(provider, rate_limited_retry_after)
     return None

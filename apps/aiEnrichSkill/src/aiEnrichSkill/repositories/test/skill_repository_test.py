@@ -10,7 +10,8 @@ def test_fetch_pending_skill_names_treats_null_ai_enriched_as_pending():
     assert SkillRepository(mysql).fetch_pending_skill_names(10) == ["Fix Protocol"]
     query, params = mysql.fetchAll.call_args[0]
     assert "ai_enriched = 0 OR ai_enriched IS NULL" in query
-    assert "verified = 0 OR verified IS NULL" in query
+    assert "verified = 1" in query
+    assert "verified = 0" not in query
     assert "enrich_requested = 1" in query
     assert "description" not in query
     assert "ORDER BY enrich_requested DESC, modified DESC" in query
@@ -47,6 +48,7 @@ def test_has_requested_and_pending_enrichment():
     assert repository.has_pending_enrichment() is False
     query = mysql.fetchAll.call_args[0][0]
     assert "ai_enriched = 0 OR ai_enriched IS NULL" in query
+    assert "verified = 1" in query
     assert "description IS NULL OR description = ''" in query
     mysql.fetchAll.side_effect = None
     mysql.fetchAll.return_value = [("Eclipse RCP",)]
@@ -80,6 +82,7 @@ def test_skip_skill_marks_enriched_so_it_leaves_the_pending_queue():
     SkillRepository(mysql).skip_skill("Python")
     query, params = mysql.executeAndCommit.call_args[0]
     assert "SET ai_enriched = 1" in query
+    assert "verified = 1 OR enrich_requested = 1" in query
     assert params == ["Python"]
 
 
