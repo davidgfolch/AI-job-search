@@ -100,6 +100,15 @@ def test_getenv_backed_getters(mock_env, getter, raw, expected):
     assert getter() == expected
 
 
+@pytest.mark.parametrize("raw", ["auto", "AUTO", "", "  "])
+@patch("aiEnrichSkill.config.detect_batch_size", return_value=3)
+@patch("aiEnrichSkill.config.getEnv")
+def test_get_batch_size_auto_uses_host_detection(mock_env, mock_detect, raw):
+    mock_env.return_value = raw
+    assert get_batch_size() == 3
+    mock_env.assert_called_once_with("AI_ENRICHSKILL_BATCH_SIZE", "auto")
+
+
 def test_get_gpu_cleanup_default_true():
     os.environ.pop("AI_ENRICHSKILL_GPU_CLEANUP", None)
     assert get_gpu_cleanup() is True

@@ -13,9 +13,11 @@ def _make_repository(names, requested=None):
     return repository
 
 
+@patch("aiEnrichSkill.services.hf_enrichment.hardware_info", return_value={})
+@patch("aiEnrichSkill.services.hf_enrichment.get_batch_size", return_value=10)
 @patch("aiEnrichSkill.llm_client.get_pipeline")
 @patch("aiEnrichSkill.services.hf_enrichment._process_skill_batch")
-def test_enrich_huggingface_batches_all_skills(mock_process_batch, mock_pipeline):
+def test_enrich_huggingface_batches_all_skills(mock_process_batch, mock_pipeline, _mock_batch_size, _mock_hardware):
     repository = _make_repository(["Python", "Docker"])
     mock_pipeline.return_value = MagicMock()
     mock_process_batch.return_value = 2
@@ -25,6 +27,8 @@ def test_enrich_huggingface_batches_all_skills(mock_process_batch, mock_pipeline
 def test_enrich_huggingface_processes_only_requested_skills():
     repository = _make_repository(["Auto Skill"], requested=["Eclipse RCP"])
     with patch("aiEnrichSkill.llm_client.get_pipeline", return_value=MagicMock()), \
+         patch("aiEnrichSkill.services.hf_enrichment.get_batch_size", return_value=10), \
+         patch("aiEnrichSkill.services.hf_enrichment.hardware_info", return_value={}), \
          patch("aiEnrichSkill.services.hf_enrichment._process_skill_batch", return_value=1) as mock_batch:
         assert _enrich_huggingface(repository) == 1
     repository.fetch_pending_skill_names.assert_not_called()
@@ -38,6 +42,8 @@ def test_enrich_huggingface_restarts_with_new_request_after_preemption():
     repository.fetch_all_requested_skill_names.side_effect = [[], ["Eclipse RCP"], ["Eclipse RCP"], ["Eclipse RCP"]]
     repository.fetch_pending_skill_names.return_value = ["Old"]
     with patch("aiEnrichSkill.llm_client.get_pipeline", return_value=MagicMock()), \
+         patch("aiEnrichSkill.services.hf_enrichment.get_batch_size", return_value=10), \
+         patch("aiEnrichSkill.services.hf_enrichment.hardware_info", return_value={}), \
          patch("aiEnrichSkill.services.hf_enrichment._process_skill_batch", side_effect=[0, 1]) as mock_batch:
         assert _enrich_huggingface(repository) == 1
     assert mock_batch.call_count == 2
@@ -47,6 +53,8 @@ def test_enrich_huggingface_restarts_with_new_request_after_preemption():
 def test_enrich_huggingface_priority_processes_only_newest_one_at_a_time():
     repository = _make_repository(["Auto"], requested=["Newest", "Older"])
     with patch("aiEnrichSkill.llm_client.get_pipeline", return_value=MagicMock()), \
+         patch("aiEnrichSkill.services.hf_enrichment.get_batch_size", return_value=10), \
+         patch("aiEnrichSkill.services.hf_enrichment.hardware_info", return_value={}), \
          patch("aiEnrichSkill.services.hf_enrichment._process_skill_batch", return_value=1) as mock_batch:
         assert _enrich_huggingface(repository) == 1
     assert mock_batch.call_count == 1
@@ -65,10 +73,12 @@ def test_enrich_huggingface_no_skills():
     assert skipped[0]["limit"]
 
 
+@patch("aiEnrichSkill.services.hf_enrichment.hardware_info", return_value={})
+@patch("aiEnrichSkill.services.hf_enrichment.get_batch_size", return_value=10)
 @patch("aiEnrichSkill.services.hf_enrichment.collector")
 @patch("aiEnrichSkill.llm_client.get_pipeline")
 @patch("aiEnrichSkill.services.hf_enrichment._process_skill_batch")
-def test_enrich_huggingface_sets_pending(mock_process_batch, mock_pipeline, mock_collector):
+def test_enrich_huggingface_sets_pending(mock_process_batch, mock_pipeline, mock_collector, _mock_batch_size, _mock_hardware):
     repository = _make_repository(["Python", "Docker"])
     mock_pipeline.return_value = MagicMock()
     mock_process_batch.return_value = 2

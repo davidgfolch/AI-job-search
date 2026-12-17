@@ -3,7 +3,7 @@ import time
 import torch
 from typing import List, Callable, Any, TypeVar
 
-from commonlib.observability import get_logger
+from commonlib.observability import get_logger, log_batch_inference_start
 from .config import get_gpu_cleanup
 
 T = TypeVar('T')
@@ -44,7 +44,9 @@ def process_batch(
     handle_error_fn: Callable[[T, Exception], None],
     timeout_per_item: float,
     batch_description: str = "items",
-    should_stop_fn: Callable[[], bool] | None = None
+    should_stop_fn: Callable[[], bool] | None = None,
+    current: int | None = None,
+    total: int | None = None
 ) -> int:
     prompts = []
     valid_indices = []
@@ -66,7 +68,7 @@ def process_batch(
     criteria = _make_stopping_criteria(should_stop_fn) if should_stop_fn is not None else None
     try:
         batch_start = time.time()
-        logger.info("batch.inference_start", batch_size=len(prompts), type=batch_description)
+        log_batch_inference_start(logger, batch_size=len(prompts), batch_type=batch_description, current=current, total=total)
         timeout = timeout_per_item * len(prompts)
         generation_config = copy.copy(pipeline.generation_config)
         generation_config.max_time = timeout

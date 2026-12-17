@@ -4,9 +4,10 @@ from unittest.mock import MagicMock, patch
 def capture_process_batch_callbacks(mock_process_batch):
     captured = {}
 
-    def side_effect(pipeline, batch_items, apply_template, build_messages, on_success, on_error, timeout, name):
+    def side_effect(pipeline, batch_items, apply_template, build_messages, on_success, on_error, timeout, name, **kwargs):
         captured["on_success"] = on_success
         captured["on_error"] = on_error
+        captured["kwargs"] = kwargs
 
     mock_process_batch.side_effect = side_effect
     return captured

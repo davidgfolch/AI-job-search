@@ -7,6 +7,7 @@ from commonlib.observability import get_logger
 from commonlib.services.metrics_collector import MetricsCollector
 
 from ..config import get_batch_size, get_enrich_limit, get_learning_paths_enabled, get_timeout
+from ..hardware import hardware_info
 from ..domain.mappers import build_skill_prompt_messages
 from ..domain.parsers import parse_skill_enrichment_result
 from ..repositories.skill_repository import SkillRepository
@@ -21,6 +22,7 @@ def _enrich_huggingface(repository: SkillRepository) -> int:
     from ..llm_client import get_pipeline
 
     batch_size = get_batch_size()
+    logger.info("batch.resolved", batch_size=batch_size, **hardware_info())
     limit = get_enrich_limit()
     pipe = None
     count = 0
@@ -135,6 +137,8 @@ def _process_skill_batch(
         on_error,
         get_timeout(),
         "skills",
+        current=start_idx + 1,
+        total=total,
         **extra_kwargs
     )
 

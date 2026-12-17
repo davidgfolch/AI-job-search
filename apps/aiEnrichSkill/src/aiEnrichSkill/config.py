@@ -4,6 +4,8 @@ from commonlib.envFileUtil import getEnvFile
 from commonlib.llm_profile import hf_model, text_model
 from commonlib.ollama_config import OLLAMA_HOST_BASE_URL
 
+from .hardware import detect_batch_size
+
 
 def get_enabled() -> bool:
     return getEnvBool("AI_ENRICHSKILL_ENABLED", True)
@@ -51,7 +53,8 @@ def get_hf_repetition_penalty() -> float:
 
 
 def get_batch_size() -> int:
-    return int(getEnv("AI_ENRICHSKILL_BATCH_SIZE", "10"))
+    raw = getEnv("AI_ENRICHSKILL_BATCH_SIZE", "auto").strip().lower()
+    return detect_batch_size() if raw in ("", "auto") else max(1, int(raw))
 
 
 def get_input_max_len() -> int:

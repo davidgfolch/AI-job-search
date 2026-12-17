@@ -8,7 +8,8 @@ from .. import llm_client
 @patch("aiEnrichSkill.llm_client.AutoModelForCausalLM")
 @patch("aiEnrichSkill.llm_client.pipeline")
 @patch("aiEnrichSkill.llm_client.torch")
-def test_get_pipeline_initialization(mock_torch, mock_pipeline, mock_model, mock_tokenizer):
+@patch("aiEnrichSkill.llm_client.get_batch_size", return_value=4)
+def test_get_pipeline_initialization(mock_batch_size, mock_torch, mock_pipeline, mock_model, mock_tokenizer):
     llm_client._PIPELINE = None
     tokenizer = MagicMock()
     mock_tokenizer.from_pretrained.return_value = tokenizer
@@ -34,7 +35,7 @@ def test_get_pipeline_initialization(mock_torch, mock_pipeline, mock_model, mock
     assert 'max_new_tokens' not in kwargs
     assert 'max_length' not in kwargs
     assert kwargs['clean_up_tokenization_spaces'] is False
-    assert kwargs['batch_size'] == 10
+    assert kwargs['batch_size'] == 4
     generation_config = pipeline_instance.generation_config
     assert generation_config.max_length is None
     assert generation_config.max_new_tokens == 2048

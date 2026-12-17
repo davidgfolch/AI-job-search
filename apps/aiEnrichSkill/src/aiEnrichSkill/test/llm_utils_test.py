@@ -1,5 +1,7 @@
 from unittest.mock import MagicMock, patch
 
+from structlog.testing import capture_logs
+
 from ..llm_utils import process_batch
 
 
@@ -22,6 +24,22 @@ def test_process_batch_success():
     handle_result_fn.assert_any_call(items[0], "result1")
     handle_result_fn.assert_any_call(items[1], "result2")
     handle_error_fn.assert_not_called()
+
+
+def test_process_batch_logs_progress():
+    pipeline = MagicMock()
+    pipeline.tokenizer = MagicMock()
+    items = [{"id": 1, "text": "item1"}]
+    tokenizer_fn = MagicMock(return_value="prompt")
+    build_messages_fn = MagicMock(return_value=[{"role": "user", "content": "item1"}])
+    pipeline.return_value = [[{"generated_text": "result1"}]]
+
+    with capture_logs() as records:
+        process_batch(pipeline, items, tokenizer_fn, build_messages_fn, MagicMock(), MagicMock(), 10.0, "skills", current=5, total=10)
+
+    started = [r for r in records if r["event"] == "batch.inference_start"]
+    assert started[0]["current"] == 5
+    assert started[0]["total"] == 10
 
 
 def test_process_batch_empty():

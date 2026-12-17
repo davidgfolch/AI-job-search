@@ -169,10 +169,17 @@ def configure_logging(app_name: str | None = None, console: str | None = None) -
 def get_logger(name: str) -> structlog.stdlib.BoundLogger:
     """Return a logger that falls back to `name` in its `module` field.
 
-    The name is bound explicitly because `structlog.get_logger(name)` passes it to the
-    logger factory, and `PrintLoggerFactory` discards it. `stamp_caller_module` normally
+    The name is bound explicitly because `structlog.get_logger(name)` passes it to
+    the logger factory, and `PrintLoggerFactory` discards it. `stamp_caller_module` normally
     replaces it with the calling app module, so this is the value used only when the
     record has no app frame above it.
     """
     configure_logging()
     return structlog.get_logger().bind(module=name)
+
+
+def log_batch_inference_start(logger, *, batch_size: int, batch_type: str, current: int | None = None, total: int | None = None) -> None:
+    """Log the start of one model call, with item progress when the caller knows it."""
+    progress = {"current": current, "total": total} if total is not None else {}
+    logger.info("batch.inference_start", batch_size=batch_size, type=batch_type, **progress)
+

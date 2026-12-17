@@ -3,7 +3,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer, pipeline
 from commonlib.environmentUtil import getEnv
 from commonlib.observability import get_logger
 
-from .config import get_hf_model_id
+from .config import get_batch_size, get_hf_model_id
 
 logger = get_logger("aiEnrichSkill.llm_client")
 
@@ -32,7 +32,7 @@ def get_pipeline():
             tokenizer=tokenizer,
             return_full_text=False,
             clean_up_tokenization_spaces=False,
-            batch_size=int(getEnv('AI_ENRICHSKILL_BATCH_SIZE', '10'))
+            batch_size=get_batch_size()
         )
         generation_config = _PIPELINE.generation_config
         generation_config.max_length = None

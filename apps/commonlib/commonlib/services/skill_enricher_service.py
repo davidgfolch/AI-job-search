@@ -1,5 +1,5 @@
 from typing import Callable
-from commonlib.observability import get_logger
+from commonlib.observability import get_logger, log_batch_inference_start
 from commonlib.stopWatch import StopWatch
 
 logger = get_logger("commonlib.services.skill_enricher_service")
@@ -40,6 +40,7 @@ def process_skill_enrichment(
         except Exception:
             pass # context fetching fail shouldn't stop flow
         logger.debug("skill.enriching", index=i + 1, total=len(names), name=name, input_length=len(context) + len(name))
+        log_batch_inference_start(logger, batch_size=1, batch_type="skills", current=i + 1, total=len(names))
         try:
             result = generate_description_fn(name, context)
             normalized = _normalize_generation_result(result)

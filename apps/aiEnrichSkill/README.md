@@ -70,7 +70,7 @@ Pull the default model before running — the HuggingFace fallback for ISPs that
 - `AI_ENRICHSKILL_HF_TEMPERATURE` — Temperature (default: `0.1`)
 - `AI_ENRICHSKILL_HF_TOP_P` — Top-p (default: `0.9`)
 - `AI_ENRICHSKILL_HF_REPETITION_PENALTY` — Repetition penalty (default: `1.1`)
-- `AI_ENRICHSKILL_BATCH_SIZE` — Batch size for HF (default: `10`)
+- `AI_ENRICHSKILL_BATCH_SIZE` — Skills generated together by the HF backend (default: `auto`; set a number to override). `auto` sizes the batch from the available CPUs, memory and GPU VRAM, including Docker CPU/memory limits: 1–4 on CPU, up to 16 on GPU
 - `AI_ENRICHSKILL_GPU_CLEANUP` — Clear GPU cache after batch (default: `True`)
 - `AI_ENRICHSKILL_INPUT_MAX_LEN` — Max input length (default: `12000`)
 
