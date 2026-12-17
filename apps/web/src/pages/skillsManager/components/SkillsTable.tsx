@@ -1,4 +1,4 @@
-import { useState, useRef, useMemo } from 'react';
+import { useState, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import type { Skill } from '../hooks/useLearnList';
 import { toSkillMetadataValues } from '../utils/skillMetadata';
@@ -36,20 +36,17 @@ export const SkillsTable = ({ skills, onEdit, onRemove, onToggleDisabled, onRemo
   const containerRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
-  // Only wire useAutoLoadMore when autoLoadMore is false (scroll mode).
-  // When autoLoadMore is true, useLearnList automatically fetches all pages.
-  const shouldUseAutoLoadMore = useMemo(() => !autoLoadMore, [autoLoadMore]);
-
-  if (shouldUseAutoLoadMore) {
-    useAutoLoadMore({
-      contentRef: containerRef,
-      sentinelRef,
-      itemCount: skills.length,
-      hasMore: !!hasMore && !!total && skills.length < total,
-      isLoading: !!isLoadingMore,
-      onLoadMore,
-    });
-  }
+  // Always call useAutoLoadMore in the same order (hook rule) —
+  // it will be a no-op when autoLoadMore is true because hasMore and onLoadMore
+  // are set to values that short-circuit the scroll-loading logic.
+  useAutoLoadMore({
+    contentRef: containerRef,
+    sentinelRef,
+    itemCount: skills.length,
+    hasMore: autoLoadMore ? false : !!hasMore && !!total && skills.length < total,
+    isLoading: autoLoadMore ? false : !!isLoadingMore,
+    onLoadMore: autoLoadMore ? undefined : onLoadMore,
+  });
 
   return (
     <div className="skills-table-container" ref={containerRef}>
