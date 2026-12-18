@@ -17,6 +17,9 @@ class SkillsService:
         return normalized.title()
 
     def _find_skill_by_name(self, name: str) -> tuple[str, Optional[Dict[str, Any]]]:
+        existing = self.repository.find_by_name_case_insensitive(name)
+        if existing:
+            return existing['name'], existing
         normalized_name = self._normalize_skill_name(name)
         return normalized_name, self.repository.find_by_name_case_insensitive(normalized_name)
 

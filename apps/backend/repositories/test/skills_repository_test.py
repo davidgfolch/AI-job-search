@@ -100,6 +100,16 @@ def test_delete_skill(mock_get_connection, mock_mysql_util):
 
 @patch('repositories.skills_repository.MysqlUtil')
 @patch('repositories.skills_repository.getConnection')
+def test_delete_skill_not_found_returns_false(mock_get_connection, mock_mysql_util):
+    mock_db = create_mock_db(executeAndCommit=0)
+    mock_mysql_util.return_value = mock_db
+    repo = SkillsRepository()
+    result = repo.delete_skill('Missing')
+    assert result is False
+
+
+@patch('repositories.skills_repository.MysqlUtil')
+@patch('repositories.skills_repository.getConnection')
 def test_list_skills_invalid_json(mock_get_connection, mock_mysql_util):
     mock_db = create_mock_db(count=1, fetchAll=[
         ('Python', 'Language', 'not-json', 0, 0, 'Language', 0),

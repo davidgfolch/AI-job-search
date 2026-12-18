@@ -29,7 +29,10 @@ def test_create_skill(mock_repo_class):
     result = service.create_skill(skill)
     assert result == "Python"
     assert skill.name == "Python"
-    mock_repo.find_by_name_case_insensitive.assert_called_once_with("Python")
+    # New code: tries raw name first, then normalized name
+    assert mock_repo.find_by_name_case_insensitive.call_count == 2
+    mock_repo.find_by_name_case_insensitive.assert_any_call("python")
+    mock_repo.find_by_name_case_insensitive.assert_any_call("Python")
     mock_repo.create_skill.assert_called_once_with(skill)
 
 
@@ -42,7 +45,8 @@ def test_update_skill(mock_repo_class):
     service = SkillsService()
     result = service.update_skill("python", {"description": "Updated"})
     assert result == "Python"
-    mock_repo.find_by_name_case_insensitive.assert_called_once_with("Python")
+    # Exact match wins on the first (raw) call; no normalization fallback needed
+    mock_repo.find_by_name_case_insensitive.assert_called_once_with("python")
     mock_repo.update_skill.assert_called_once_with("Python", {"description": "Updated"})
 
 @patch('services.skills_service.SkillsRepository')
@@ -54,8 +58,51 @@ def test_delete_skill(mock_repo_class):
     service = SkillsService()
     result = service.delete_skill("python")
     assert result is True
-    mock_repo.find_by_name_case_insensitive.assert_called_once_with("Python")
+    # Exact match wins on the first (raw) call; no normalization fallback needed
+    mock_repo.find_by_name_case_insensitive.assert_called_once_with("python")
     mock_repo.delete_skill.assert_called_once_with("Python")
+
+
+@patch('services.skills_service.SkillsRepository')
+def test_find_by_name_exact_match_before_normalize(mock_repo_class):
+    """Exact stored name (e.g., with accents) is found before lossy normalization fallback."""
+    mock_repo = MagicMock()
+    mock_repo_class.return_value = mock_repo
+    mock_repo.find_by_name_case_insensitive.side_effect = [
+        {'name': 'Herramientas de ingeniería inversa'},  # exact match wins
+    ]
+    service = SkillsService()
+    stored_name, skill = service._find_skill_by_name("Herramientas de ingeniería inversa")
+    assert stored_name == 'Herramientas de ingeniería inversa'
+    mock_repo.find_by_name_case_insensitive.assert_called_once_with("Herramientas de ingeniería inversa")
+
+
+@patch('services.skills_service.SkillsRepository')
+def test_delete_skill_accented_name(mock_repo_class):
+    """Delete succeeds via raw exact match without touching the normalization fallback."""
+    mock_repo = MagicMock()
+    mock_repo_class.return_value = mock_repo
+    mock_repo.find_by_name_case_insensitive.return_value = {'name': 'Herramientas de ingeniería inversa'}
+    mock_repo.delete_skill.return_value = True
+    service = SkillsService()
+    result = service.delete_skill("Herramientas de ingeniería inversa")
+    assert result is True
+    mock_repo.find_by_name_case_insensitive.assert_called_once_with("Herramientas de ingeniería inversa")
+    mock_repo.delete_skill.assert_called_once_with("Herramientas de ingeniería inversa")
+
+
+@patch('services.skills_service.SkillsRepository')
+def test_update_skill_accented_name(mock_repo_class):
+    """Update succeeds via raw exact match without touching the normalization fallback."""
+    mock_repo = MagicMock()
+    mock_repo_class.return_value = mock_repo
+    mock_repo.find_by_name_case_insensitive.return_value = {'name': 'Herramientas de ingeniería inversa'}
+    mock_repo.update_skill.return_value = "Herramientas de ingeniería inversa"
+    service = SkillsService()
+    result = service.update_skill("Herramientas de ingeniería inversa", {"disabled": True})
+    assert result == "Herramientas de ingeniería inversa"
+    mock_repo.find_by_name_case_insensitive.assert_called_once_with("Herramientas de ingeniería inversa")
+    mock_repo.update_skill.assert_called_once_with("Herramientas de ingeniería inversa", {"disabled": True})
 
 
 @patch('services.skills_service.SkillsRepository')

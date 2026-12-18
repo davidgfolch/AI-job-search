@@ -131,4 +131,4 @@ class SkillsRepository:
     def delete_skill(self, name: str) -> bool:
         with self.get_db() as db:
             affected = db.executeAndCommit("DELETE FROM job_skills WHERE LOWER(name) = LOWER(%s)", [name])
-            return affected > 0 or True
+            return affected > 0
