@@ -33,7 +33,9 @@ Changes under `apps/web/src/**` must also include `e2e` — the guardrail adds i
 | Documentation (`*.md`, `*.txt`, `*.rst`) | no |
 | CI workflows (`.github/workflows/`), coverage gates (`scripts/coverage/`), install/sandbox helpers (`scripts/install.*`, `scripts/uninstall.*`, `scripts/test-sandbox.*`, `scripts/lint.*`), agent rules and skills (`.claude/`, `.opencode/`), generated paths (`data/`, `node_modules/`, `.venv/`, `coverage/`, `.codegraph/`) | no |
 
-When the suites are skipped for one of the excluded categories, state that reason in the final summary.
+### Ruff static analysis
+
+Run `./scripts/lint.sh python` (Linux/Mac) or `.\scripts\lint.bat python` (Windows) after editing any `.py` file under `apps/` or `scripts/` so lint errors (e.g. unused imports) are caught before CI. The lint-enforce harness automates this: it tracks Python edits and reminds/injects `lint.sh python <files>` on the next shell call.
 
 ### Enforcement
 
@@ -44,5 +46,7 @@ The requirement is enforced in the tool call, so it does not depend on the agent
 | `.claude/rules/test-enforcement.md` | all | Canonical policy: which changes require the suite, and how it must be invoked |
 | `.claude/hooks/test-enforce.py` | Claude Code (`PreToolUse` on `Edit`/`MultiEdit`/`Write`/`NotebookEdit` and on `Bash`) | Tracks the changed files, adds `commonlib` and the pending modules (plus `e2e` for web changes) to a `scripts/test.sh` / `scripts/test.bat` invocation, and injects a reminder with the exact command to run |
 | `.opencode/plugins/test-enforce.js` | opencode | Same behavior: injects the missing targets into a test-runner call and prints the reminder once on the next shell call |
+| `.claude/hooks/lint-enforce.py` | Claude Code (`PreToolUse` on `Edit`/`MultiEdit`/`Write`/`NotebookEdit` and on `Bash`) | Tracks changed `.py` files under `apps/`/`scripts/`, injects them into `scripts/lint.sh python` invocations, and prepends a reminder to run ruff before finishing |
+| `.opencode/plugins/lint-enforce.js` | opencode | Same behavior: injects pending Python files into `lint.sh python` invocations and prepends a ruff reminder |
 
-Both are registered automatically: the hook in `.claude/settings.json`, the plugin in `.opencode/opencode.json`. They mirror each other.
+Both pairs are registered automatically: hooks in `.claude/settings.json`, plugins in `.opencode/opencode.json`. They mirror each other.

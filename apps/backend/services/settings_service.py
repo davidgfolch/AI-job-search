@@ -3,6 +3,7 @@ import time
 from commonlib.cloud_llm import get_base_url, is_cloud, list_models
 from commonlib.envFileUtil import getEnvFile
 from commonlib.environmentUtil import getEnv, getEnvAll, setEnv
+from commonlib.llm_profile import text_model
 from commonlib.observability import get_logger
 from commonlib.ollama_config import OLLAMA_DOCKER_BASE_URL, OLLAMA_HOST_BASE_URL, OLLAMA_HOST_FROM_DOCKER_BASE_URL, get_configured_ollama_url
 from commonlib.ollama_discovery import discovery_status as ollama_discovery_status
@@ -70,8 +71,8 @@ def update_scrapper_state(state: dict) -> dict:
 
 def get_ollama_discovery() -> dict:
     modules = [
-        {"module": "aienrich", "envKey": "AI_ENRICH_OLLAMA_BASE_URL", "label": "aiEnrich"},
-        {"module": "aienrichskill", "envKey": "AI_ENRICHSKILL_OLLAMA_BASE_URL", "label": "aiEnrichSkill"},
+        {"module": "aienrich", "envKey": "AI_ENRICH_OLLAMA_BASE_URL", "label": "aiEnrich", "modelEnvKey": "AI_ENRICH_OLLAMA_MODEL"},
+        {"module": "aienrichskill", "envKey": "AI_ENRICHSKILL_OLLAMA_BASE_URL", "label": "aiEnrichSkill", "modelEnvKey": "AI_ENRICHSKILL_OLLAMA_MODEL"},
     ]
     rows = []
     base_options = ["auto", OLLAMA_HOST_FROM_DOCKER_BASE_URL, OLLAMA_HOST_BASE_URL, OLLAMA_DOCKER_BASE_URL]
@@ -84,7 +85,8 @@ def get_ollama_discovery() -> dict:
             options.append(resolved)
         if configured and configured not in options and not status["auto"]:
             options.append(configured)
-        rows.append({**item, **status, "configured": configured, "options": options})
+        resolvedModel = (getEnvFile(item["modelEnvKey"], "") or "").strip() or text_model()
+        rows.append({**item, **status, "configured": configured, "options": options, "resolvedModel": resolvedModel})
     return {"modules": rows}
 
 

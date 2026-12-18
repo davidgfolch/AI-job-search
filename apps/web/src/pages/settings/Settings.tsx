@@ -102,7 +102,7 @@ export default function Settings() {
             <main className="settings-main">
                 <MessageContainer message={displayedMessage} error={null} onDismissMessage={() => { setDismissedEnvError(true); setMessage(null); }} />
                 <div className="settings-container">
-                    <LlmProviders envSettings={envSettings} setEnvSettings={setEnvSettings} onSave={handleProviderChange} />
+                    <LlmProviders envSettings={envSettings} setEnvSettings={setEnvSettings} onSave={handleProviderChange} ollamaDiscovery={ollamaDiscovery} />
                     <DiscoverySection ollama={ollamaDiscovery} mysql={mysqlDiscovery} onSelect={handleProviderChange} />
                     <div className="settings-section env-variables-section">
                         <div className="env-section-header"><h2>Environment Variables (.env.local overrides)</h2><button className="env-save-btn" onClick={handleEnvUpdateAll}>Save</button></div>

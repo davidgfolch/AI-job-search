@@ -47,6 +47,13 @@ describe('Settings LLM provider selectors', () => {
         expect([...model.options].map(o => o.value)).toContain(MODEL_OPTIONS[provider][0]);
     });
 
+    it('auto-selects the resolved Ollama model when the env value is empty', async () => {
+        await renderSelectors();
+        expect(within(card('aiEnrich')).getByLabelText('AI_ENRICH_OLLAMA_MODEL')).toHaveValue('ollama/qwen2.5:3b');
+        expect(within(card('aiEnrichSkill')).getByLabelText('AI_ENRICHSKILL_OLLAMA_MODEL')).toHaveValue('ollama/qwen2.5:3b');
+        expect(within(card('aiFormFiller')).queryByText(/Effective model:/)).toBeNull();
+    });
+
     it('renders the LLM profile combo above the three module selectors and saves it', async () => {
         await renderSelectors();
         const profile = screen.getByLabelText('COMMONLIB_LLM_PROFILE') as HTMLSelectElement;

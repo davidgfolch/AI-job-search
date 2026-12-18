@@ -315,6 +315,7 @@ WHERE ai_enriched = 1
   AND (description IS NULL OR description = '')
   AND verified = 0
   AND enrich_requested = 0;
+update job_skills set enrich_requested = 0 where enrich_requested = 1 and ai_enriched = 0;
 
 delete from job_skills where job_skills.name = 'Control-M';
 

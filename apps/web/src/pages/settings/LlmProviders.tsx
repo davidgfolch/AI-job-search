@@ -1,12 +1,13 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { FormField } from '../common/components/core/FormField';
 import { useProviderModels } from '../common/hooks/useProviderModels';
+import type { OllamaDiscoveryModule } from './api/SettingsApi';
 import { API_KEY_FIELDS, LLM_PROFILE_KEY, LLM_PROFILE_OPTIONS, LLM_PROVIDERS, MODEL_OPTIONS, PROVIDER_KEY_LINKS, type LlmProviderGroup } from './llmProviders.ts';
 
 type EnvSettings = Record<string, string>;
-type Props = { envSettings: EnvSettings; setEnvSettings: Dispatch<SetStateAction<EnvSettings>>; onSave: (key: string, value: string) => Promise<void> };
+type Props = { envSettings: EnvSettings; setEnvSettings: Dispatch<SetStateAction<EnvSettings>>; onSave: (key: string, value: string) => Promise<void>; ollamaDiscovery?: OllamaDiscoveryModule[] };
 
-export default function LlmProviders({ envSettings, setEnvSettings, onSave }: Props) {
+export default function LlmProviders({ envSettings, setEnvSettings, onSave, ollamaDiscovery }: Props) {
     return (
         <div className="settings-section llm-providers-section">
             <h2>LLM Providers</h2>
@@ -18,7 +19,7 @@ export default function LlmProviders({ envSettings, setEnvSettings, onSave }: Pr
                 </FormField>
             </div>
             <div className="llm-providers-flex">
-                {LLM_PROVIDERS.map(group => <ProviderCard key={group.key} group={group} envSettings={envSettings} onSave={onSave} />)}
+                {LLM_PROVIDERS.map(group => <ProviderCard key={group.key} group={group} envSettings={envSettings} onSave={onSave} ollamaDiscovery={ollamaDiscovery} />)}
             </div>
             <div className="llm-provider-related">
                 <h3 className="llm-subtitle">API keys</h3>
@@ -36,9 +37,9 @@ function profileValue(envSettings: EnvSettings) {
     return LLM_PROFILE_OPTIONS.some(option => option.value === configured) ? configured : 'auto';
 }
 
-type CardProps = { group: LlmProviderGroup; envSettings: EnvSettings; onSave: Props['onSave'] };
+type CardProps = { group: LlmProviderGroup; envSettings: EnvSettings; onSave: Props['onSave']; ollamaDiscovery?: OllamaDiscoveryModule[] };
 
-function ProviderCard({ group, envSettings, onSave }: CardProps) {
+function ProviderCard({ group, envSettings, onSave, ollamaDiscovery }: CardProps) {
     const [search, setSearch] = useState('');
     const provider = envSettings[group.key] || group.options[0].value;
     const modelKey = group.modelKeys[provider] || '';
@@ -46,10 +47,12 @@ function ProviderCard({ group, envSettings, onSave }: CardProps) {
     const liveModels = data?.models ?? [];
     const models = liveModels.length ? liveModels : (MODEL_OPTIONS[provider] ?? []).map(id => ({ id, label: id, free: false }));
     const current = envSettings[modelKey] || '';
+    const resolvedModel = provider === 'ollama' ? ollamaDiscovery?.find(m => m.module === (group.key === 'AI_ENRICH_LLM_BACKEND' ? 'aienrich' : group.key === 'AI_ENRICHSKILL_BACKEND' ? 'aienrichskill' : ''))?.resolvedModel : undefined;
+    const selected = current || (!search ? resolvedModel || '' : '');
     const matches = models.filter(m => `${m.id} ${m.label}`.toLowerCase().includes(search.toLowerCase()));
-    const currentListed = matches.some(m => m.id === current);
-    const keepCurrent = current && !search && !currentListed;
-    const value = current && currentListed ? current : (matches[0]?.id || '');
+    const selectedListed = matches.some(m => m.id === selected);
+    const keepSelected = selected && !search && !selectedListed;
+    const value = selected && selectedListed ? selected : (matches[0]?.id || '');
     const free = matches.filter(m => m.free);
     const other = matches.filter(m => !m.free);
     const showFreeGroups = liveModels.length > 0 && provider !== 'ollama';
@@ -66,7 +69,7 @@ function ProviderCard({ group, envSettings, onSave }: CardProps) {
             </FormField>
             <FormField id={`llm-model-${group.key}`} label={<span className="env-key-label">{modelKey}</span>} className="env-item inline-item">
                 <select id={`llm-model-${group.key}`} name={modelKey} className="env-input compact-input" value={value} onChange={e => void onSave(modelKey, e.target.value)}>
-                    {keepCurrent && <option value={current}>{current}</option>}
+                    {keepSelected && <option value={selected}>{selected}</option>}
                     {showFreeGroups ? <>
                         {free.length > 0 && <optgroup label="Free models">{free.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}</optgroup>}
                         <optgroup label="All models">{other.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}</optgroup>
