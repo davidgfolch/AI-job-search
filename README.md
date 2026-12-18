@@ -15,7 +15,7 @@
 > enforced on; `web` is the unit run alone. See
 > [Coverage Gates](READMEs/README_DEVELOPMENT.md#coverage-gates).
 
-A comprehensive system to search, aggregate, and manage job offers from multiple platforms (LinkedIn, Infojobs, Glassdoor, etc.), enriched with AI job offer structured data extraction, skills/technologies description inference, etc.
+A dockerized modular system to get, search, aggregate, and manage job offers from multiple platforms (LinkedIn, Infojobs, Glassdoor, etc.), enriched with AI for job offer structured data extraction, skills description inference, and more...
 
 ## Project Structure
 
@@ -36,15 +36,26 @@ This is a monorepo containing several applications and packages:
 ## Features
 
 - Scrapping jobs from multiple platforms
-- UI to manage job offers (& skills)
-- AI enrichment of job offers (salary, skills, work modality)
-- Deterministic salary scraping for the job boards that publish one (Indeed, Tecnoempleo), so the range is read from the offer instead of being left to the AI
-- AI enrichment of skills
-- AI enrichment of the company when a job board publishes the offer without one (stored as `unspecified` until inferred)
-- AI CV matching
-- AI Form Filler (browser extension + backend) to answer job application questions using your CV
+  - configurable search keywords, rate limiting & cloudflare filters.
+  - Agentic SDLC skill to automate implementations and fixes when source page DOM changes.
+- UI (React user interface):
+  - job offers management (job list, job detail, job edit)
+  - job filters custom configurations management
+  - skills management
+  - statistics (several job & skills stats)
+  - dashboard (services health & current backends used)
+  - settings (to manage environment variables and scrapper state from the browser; machine-local overrides are saved to `.env.local` gitignored while secrets stay in `.env.secrets`)
+- AI:
+  - job offers LLM inference enrichment (salary, skills, work modality)
+  - skills
+    - enrichment on demand via UI
+    - skill validation & merge
+    - enrichment background job
+  - enrichment of the company when a job board publishes the offer without one (stored as `unspecified` until inferred)
+  - CV matching %
+  - Form Filler (BETA-browser extension + backend) to answer job application questions using your CV
 - **Observability**: Structured logging + Prometheus metrics via `commonlib`; each app writes `data/logs/<app>.jsonl`, scraped by Prometheus (`:9090`) → Grafana (`:3000`, admin/admin); Prometheus text endpoint at `GET /api/metrics` (see [Metrics & Observability](READMEs/README_METRICS.md))
-- **Settings UI** to manage environment variables and scrapper state from the browser; machine-local overrides are saved to `.env.local` (gitignored) while secrets stay in `.env.secrets`
+
 - **Hot LLM provider switching**: change the aiEnrich, aiEnrichSkill and aiFormFiller providers and API keys in **Settings → LLM Providers**; workers apply them on their next job or request without a restart ([aiEnrich](apps/aiEnrich/README.md#llm-backend-selection), [aiEnrichSkill](apps/aiEnrichSkill/README.md#backends), [aiFormFiller](apps/aiFormFiller/README.md#ai-providers))
 - **Seamless API Routing**: Frontend automatically routes API requests seamlessly depending on environment (Docker bridge vs native localhost) and supports access from remote devices natively.
 - **Distributed execution & LAN service auto-discovery**: run the stack on one machine with Docker Compose (the default, no IPs to set), split services across machines, or keep the AI workers in Docker against an Ollama on the host or another LAN machine — MySQL/MongoDB, the backend, Ollama and the health probes are resolved automatically (see [Distributed execution & LAN service auto-discovery](READMEs/DISTRIBUTED_EXECUTION.md))
