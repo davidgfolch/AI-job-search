@@ -5,7 +5,7 @@ import tempfile
 from pathlib import Path
 from dotenv import set_key
 
-_KEY_LINE = re.compile(r'^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=')
+_KEY_LINE = re.compile(r'^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_-]*)\s*=')
 
 
 def _set_keys_in_place(path: Path, updates: dict[str, str]):
