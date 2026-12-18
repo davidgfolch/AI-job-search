@@ -128,7 +128,7 @@ def _skills_service(rows, archived=None, catalog=None):
     archived_svc = MagicMock()
     archived_svc.get_skill_demand_rows.return_value = archived or []
     skills_repo = MagicMock()
-    skills_repo.list_skills.return_value = [type('S', (), s)() for s in (catalog or [])]
+    skills_repo.list_skills.return_value = {'items': [type('S', (), s)() for s in (catalog or [])]}
     return StatisticsService(repo=repo, filter_repo=MagicMock(), jobs_repo=MagicMock(), skills_repo=skills_repo, archived_service=archived_svc), repo, archived_svc
 
 

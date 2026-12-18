@@ -97,6 +97,6 @@ class StatisticsService:
         rows = [{"_src": "job", **r} for r in self.repo.get_skill_demand_rows(start_date=start_date, end_date=end_date)]
         if include_old_jobs:
             rows += [{"_src": "snap", **r} for r in self.archived_service.get_skill_demand_rows(start_date=start_date, end_date=end_date)]
-        skills = self.skills_repo.list_skills()
+        skills = self.skills_repo.list_skills()["items"]
         skill_catalog = [{"name": s.name, "category": s.category} for s in skills]
         return aggregate_skill_demand(rows, skill_catalog, mode=mode, category=category, limit=limit)
