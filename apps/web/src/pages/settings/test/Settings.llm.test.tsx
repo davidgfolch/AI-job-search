@@ -1,9 +1,10 @@
-import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { screen, waitFor, within } from '@testing-library/react';
 import Settings from '../Settings';
 import { settingsApi } from '../api/SettingsApi';
 import { renderWithClient, setupSettingsMocks } from './Settings.mocks';
+import { mockEnvSettings } from './Settings.fixtures';
 import { groupSettingsByKey } from '../utils/SettingsUtils';
 import { CLOUD_OPTIONS, MODEL_OPTIONS } from '../llmProviders.ts';
 
@@ -48,10 +49,23 @@ describe('Settings LLM provider selectors', () => {
     });
 
     it('auto-selects the resolved Ollama model when the env value is empty', async () => {
+        vi.mocked(settingsApi.getEnvSettings).mockResolvedValue({ ...mockEnvSettings, AI_ENRICH_OLLAMA_MODEL: '', AI_ENRICHSKILL_OLLAMA_MODEL: '' });
         await renderSelectors();
         expect(within(card('aiEnrich')).getByLabelText('AI_ENRICH_OLLAMA_MODEL')).toHaveValue('ollama/qwen2.5:3b');
         expect(within(card('aiEnrichSkill')).getByLabelText('AI_ENRICHSKILL_OLLAMA_MODEL')).toHaveValue('ollama/qwen2.5:3b');
         expect(within(card('aiFormFiller')).queryByText(/Effective model:/)).toBeNull();
+        expect(settingsApi.updateEnvSetting).not.toHaveBeenCalledWith('AI_ENRICH_OLLAMA_MODEL', expect.anything());
+        expect(settingsApi.updateEnvSetting).not.toHaveBeenCalledWith('AI_ENRICHSKILL_OLLAMA_MODEL', expect.anything());
+    });
+
+    it('auto-selects resolved Ollama model when fetched model ids omit the provider prefix', async () => {
+        vi.mocked(settingsApi.getEnvSettings).mockResolvedValue({ ...mockEnvSettings, AI_ENRICH_OLLAMA_MODEL: '', AI_ENRICHSKILL_OLLAMA_MODEL: '' });
+        vi.mocked(settingsApi.getProviderModels).mockImplementation(async (provider) => provider === 'ollama'
+            ? { provider, models: [{ id: 'qwen2.5:3b', label: 'qwen2.5:3b', free: false }], source: 'ollama', cached: false, fetched_at: null }
+            : { provider, models: [], source: 'fallback', cached: false, fetched_at: null });
+        await renderSelectors();
+        await waitFor(() => expect(within(card('aiEnrich')).getByLabelText('AI_ENRICH_OLLAMA_MODEL')).toHaveValue('qwen2.5:3b'));
+        expect(within(card('aiEnrichSkill')).getByLabelText('AI_ENRICHSKILL_OLLAMA_MODEL')).toHaveValue('qwen2.5:3b');
     });
 
     it('renders the LLM profile combo above the three module selectors and saves it', async () => {
