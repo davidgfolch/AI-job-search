@@ -141,6 +141,16 @@ def test_process_skill_enrichment_stops_the_batch_when_a_priority_request_arrive
     assert "ORDER BY enrich_requested DESC" in mysql.fetchAll.call_args_list[0][0][0]
 
 
+def test_process_skill_enrichment_stops_the_batch_when_should_stop_is_true():
+    mysql = MagicMock()
+    mysql.fetchAll.side_effect = [[("Skill1",), ("Skill2",)], []]
+    with patch("commonlib.repositories.skill_repository.get_skill_context", return_value="Context"):
+        gen_fn = MagicMock(return_value=("Desc", "Cat"))
+        count = process_skill_enrichment(SkillRepository(mysql), gen_fn, should_stop_fn=lambda: True)
+    assert count == 1
+    gen_fn.assert_called_once_with("Skill1", "Context")
+
+
 def test_process_skill_enrichment_logs_batch_progress():
     mysql = MagicMock()
     mysql.fetchAll.side_effect = [[("Skill1",), ("Skill2",)], []]

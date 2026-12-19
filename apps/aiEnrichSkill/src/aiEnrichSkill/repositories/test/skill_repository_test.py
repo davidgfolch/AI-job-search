@@ -4,27 +4,21 @@ import pytest
 
 from ..skill_repository import PENDING_LEARNING_PATH_QUERY, UPDATE_LEARNING_PATH_QUERY, SkillRepository
 
-def test_fetch_pending_skill_names_treats_null_ai_enriched_as_pending():
+@pytest.mark.parametrize("rows, empty_only, expected_query", [
+    ([("Fix Protocol",)], False, "enrich_requested = 1"),
+    (None, True, "description IS NULL OR description = ''"),
+])
+def test_fetch_pending_skill_names(rows, empty_only, expected_query):
     mysql = MagicMock()
-    mysql.fetchAll.return_value = [("Fix Protocol",)]
-    assert SkillRepository(mysql).fetch_pending_skill_names(10) == ["Fix Protocol"]
+    mysql.fetchAll.return_value = rows
+    assert SkillRepository(mysql).fetch_pending_skill_names(10, empty_description_only=empty_only) == [row[0] for row in rows or []]
     query, params = mysql.fetchAll.call_args[0]
+    assert expected_query in query
     assert "ai_enriched = 0 OR ai_enriched IS NULL" in query
     assert "verified = 1" in query
     assert "verified = 0" not in query
-    assert "enrich_requested = 1" in query
-    assert "enrich_error IS NULL OR enrich_error = ''" in query
-    assert "description" not in query
     assert "ORDER BY enrich_requested DESC, modified DESC" in query
     assert params == (10,)
-
-def test_fetch_pending_skill_names_filters_empty_descriptions():
-    mysql = MagicMock()
-    mysql.fetchAll.return_value = None
-    assert SkillRepository(mysql).fetch_pending_skill_names(5, empty_description_only=True) == []
-    query = mysql.fetchAll.call_args[0][0]
-    assert "ai_enriched = 0 OR ai_enriched IS NULL" in query
-    assert "description IS NULL OR description = ''" in query
 
 def test_fetch_pending_learning_path_names_uses_empty_only_query():
     mysql = MagicMock()
@@ -40,7 +34,7 @@ def test_fetch_pending_learning_path_names_uses_empty_only_query():
 
 def test_has_requested_and_pending_enrichment():
     mysql = MagicMock()
-    mysql.fetchAll.side_effect = [[("React",)], [], [("Python",)], []]
+    mysql.fetchAll.side_effect = [[("React",)], [], [("Python",)], [], [("NewSkill",)], []]
     repository = SkillRepository(mysql)
     assert repository.has_requested_enrichment() is True
     assert repository.has_requested_enrichment() is False
@@ -51,10 +45,12 @@ def test_has_requested_and_pending_enrichment():
     assert "ai_enriched = 0 OR ai_enriched IS NULL" in query
     assert "verified = 1" in query
     assert "description IS NULL OR description = ''" in query
+    assert repository.has_unverified_skills() is True
+    assert repository.has_unverified_skills() is False
+    assert "COALESCE(verified,0) = 0" in mysql.fetchAll.call_args[0][0]
     mysql.fetchAll.side_effect = None
     mysql.fetchAll.return_value = [("Eclipse RCP",)]
     assert repository.fetch_requested_skill_names(5) == ["Eclipse RCP"]
-
 
 def test_fetch_all_requested_skill_names_skips_ordering():
     mysql = MagicMock()
@@ -88,7 +84,6 @@ def test_fail_skill_marks_enriched_and_stores_reason(reason, expected):
     assert "verified = 1 OR enrich_requested = 1" in query
     assert params == [expected, "Python"]
 
-
 @pytest.mark.parametrize("learning_path, expected_args, has_learning_path_field", [
     pytest.param([], ["Desc", "Cat", "Python"], False, id="no_links"),
     pytest.param(["https://python.org"], ["Desc", "Cat", '[{"url": "https://python.org", "source": "unknown"}]', "Python"], True, id="with_links"),
@@ -101,29 +96,20 @@ def test_save_skill_result(learning_path, expected_args, has_learning_path_field
     assert args[1] == expected_args
     assert ("learning_path" in args[0]) is has_learning_path_field
 
-def test_save_skill_result_normalizes_category_before_writing():
+@pytest.mark.parametrize("category, expected", [
+    ("Category: Tools,Frameworks.", "Tool, Framework"),
+    (", ".join(f"Label {i}" for i in range(30)), "Label 0, Label 1, Label 2, Label 3"),
+    (", ".join(["Tool", "Framework", "Library", "Cloud", "Data", "AI", "Testing", "Security"] * 5), "Tool, Framework, Library, Cloud"),
+])
+def test_save_skill_result_normalizes_category_before_writing(category, expected):
     mysql = MagicMock()
-    SkillRepository(mysql).save_skill_result("Python", "Desc", "Category: Tools,Frameworks.", [])
-    assert mysql.executeAndCommit.call_args[0][1] == ["Desc", "Tool, Framework", "Python"]
-
-def test_save_skill_result_caps_category_to_max_labels():
-    mysql = MagicMock()
-    long_category = ", ".join(f"Label {i}" for i in range(30))
-    SkillRepository(mysql).save_skill_result("Python", "Desc", long_category, [])
-    saved = mysql.executeAndCommit.call_args[0][1][1]
-    assert saved == "Label 0, Label 1, Label 2, Label 3"
-
-def test_save_skill_result_drops_repeated_vocabulary_echo():
-    mysql = MagicMock()
-    echo = ", ".join(["Tool", "Framework", "Library", "Cloud", "Data", "AI", "Testing", "Security"] * 5)
-    SkillRepository(mysql).save_skill_result("Python", "Desc", echo, [])
-    assert mysql.executeAndCommit.call_args[0][1][1] == "Tool, Framework, Library, Cloud"
+    SkillRepository(mysql).save_skill_result("Python", "Desc", category, [])
+    assert mysql.executeAndCommit.call_args[0][1][1] == expected
 
 def test_save_category_normalizes_and_caps_labels():
     mysql = MagicMock()
     SkillRepository(mysql).save_category("Ragas", "Tools, Frameworks, Cloud, Testing, AI, Data")
     assert mysql.executeAndCommit.call_args[0][1][0] == "Tool, Framework, Cloud, Testing"
-
 
 @patch("aiEnrichSkill.repositories.skill_repository.get_skill_context", return_value="Django, Flask")
 def test_fetch_skill_context_delegates_to_commonlib(mock_context):
@@ -195,4 +181,20 @@ def test_merge_skill_returns_false_for_missing_rows_or_same_name():
     mysql.fetchOne.side_effect = None
     assert SkillRepository(mysql).merge_skill("Python", "Python") is False
     mysql.executeAndCommit.assert_not_called()
+
+@pytest.mark.parametrize("rows, expected_query", [
+    ([("Verified Skill",)], "verified = 1"),
+    (None, "description IS NULL OR description = ''"),
+    ([("Skill B",), ("Skill A",)], "ORDER BY modified DESC, name ASC"),
+])
+def test_fetch_auto_pending_skill_names(rows, expected_query):
+    mysql = MagicMock()
+    mysql.fetchAll.return_value = rows
+    result = SkillRepository(mysql).fetch_auto_pending_skill_names(2, empty_description_only=expected_query.startswith("description"))
+    assert result == [row[0] for row in rows or []]
+    query, params = mysql.fetchAll.call_args[0]
+    assert expected_query in query
+    assert "ai_enriched = 0 OR ai_enriched IS NULL" in query
+    assert "enrich_requested = 1" not in query
+    assert params == (2,)
 

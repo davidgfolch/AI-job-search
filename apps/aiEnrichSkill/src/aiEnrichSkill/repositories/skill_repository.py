@@ -30,6 +30,12 @@ PENDING_PRIORITY_QUERY = (
     "AND (enrich_error IS NULL OR enrich_error = '')"
     f"{EMPTY_DESCRIPTION_FILTER}) OR enrich_requested = 1) LIMIT 1"
 )
+AUTO_PENDING_ENRICHMENT_QUERY = (
+    "SELECT name FROM job_skills WHERE (ai_enriched = 0 OR ai_enriched IS NULL) "
+    "AND verified = 1 AND (enrich_error IS NULL OR enrich_error = ''){description_filter} "
+    "ORDER BY modified DESC, name ASC LIMIT %s"
+)
+UNVERIFIED_SKILLS_QUERY = "SELECT name FROM job_skills WHERE COALESCE(verified,0) = 0 LIMIT 1"
 FAIL_SKILL_QUERY = (
     "UPDATE job_skills SET ai_enriched = 1, enrich_requested = 0, enrich_error = %s "
     "WHERE LOWER(name) = LOWER(%s) AND (verified = 1 OR enrich_requested = 1)"
@@ -74,7 +80,9 @@ class SkillRepository:
     def __init__(self, mysql: MysqlUtil):
         self._mysql = mysql
 
-    def fetch_requested_skill_names(self, limit: int) -> List[str]:
+    def fetch_requested_skill_names(self, limit: int, _empty_description_only: bool = False) -> List[str]:
+        """Requested skills are enriched regardless of description; the extra parameter keeps the
+        two-argument signature shared with `fetch_pending_skill_names` / `fetch_auto_pending_skill_names`."""
         return _first_column(self._mysql.fetchAll(REQUESTED_SKILL_NAMES_QUERY, (limit,)))
 
     def fetch_all_requested_skill_names(self) -> List[str]:
@@ -87,6 +95,11 @@ class SkillRepository:
         query = PENDING_ENRICHMENT_QUERY.format(description_filter=description_filter)
         return _first_column(self._mysql.fetchAll(query, (limit,)))
 
+    def fetch_auto_pending_skill_names(self, limit: int, empty_description_only: bool = False) -> List[str]:
+        description_filter = EMPTY_DESCRIPTION_FILTER if empty_description_only else ""
+        query = AUTO_PENDING_ENRICHMENT_QUERY.format(description_filter=description_filter)
+        return _first_column(self._mysql.fetchAll(query, (limit,)))
+
     def fetch_pending_learning_path_names(self, limit: int) -> List[str]:
         return _first_column(self._mysql.fetchAll(PENDING_LEARNING_PATH_QUERY, (limit,)))
 
@@ -97,6 +110,10 @@ class SkillRepository:
     def has_requested_enrichment(self) -> bool:
         """Whether the UI requested a skill; the worker stops other work and starts it next."""
         return bool(self._mysql.fetchAll(REQUESTED_ENRICHMENT_QUERY))
+
+    def has_unverified_skills(self) -> bool:
+        """Whether unverified skills still need the dedup/verify pass."""
+        return bool(self._mysql.fetchAll(UNVERIFIED_SKILLS_QUERY))
 
     def fetch_skill_context(self, name: str) -> str:
         return get_skill_context(self._mysql, name)

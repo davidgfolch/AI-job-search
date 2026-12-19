@@ -19,7 +19,7 @@ logger = get_logger("aiEnrichSkill.hf_enrichment")
 collector = MetricsCollector()
 
 
-def _enrich_huggingface(repository: SkillRepository) -> int:
+def _enrich_huggingface(repository: SkillRepository, *, fetch_names_fn=None, should_stop_fn=None) -> int:
     from ..llm_client import get_pipeline
 
     batch_size = get_batch_size()
@@ -30,15 +30,18 @@ def _enrich_huggingface(repository: SkillRepository) -> int:
     overall_start_time = time.time()
 
     while True:
-        requested = repository.fetch_requested_skill_names(limit)
-        if requested:
-            logger.info("skill.priority_work", count=len(requested), reason="enrich_requested")
-            # Priority work runs one skill at a time, newest request first, so a click is answered fast.
-            names = [requested[0]]
-            run_batch_size = 1
-        else:
-            names = repository.fetch_pending_skill_names(limit)
+        if fetch_names_fn is not None:
+            names = fetch_names_fn(limit)
             run_batch_size = batch_size
+        else:
+            requested = repository.fetch_requested_skill_names(limit)
+            if requested:
+                logger.info("skill.priority_work", count=len(requested), reason="enrich_requested")
+                names = [requested[0]]
+                run_batch_size = 1
+            else:
+                names = repository.fetch_pending_skill_names(limit)
+                run_batch_size = batch_size
         skills = [{'name': name} for name in names]
         if not skills:
             if count == 0:
@@ -57,14 +60,18 @@ def _enrich_huggingface(repository: SkillRepository) -> int:
         preempted = False
         for i in range(0, len(skills), run_batch_size):
             batch_items = skills[i:i + run_batch_size]
+            stop_fn = (lambda: has_new_request() or bool(should_stop_fn and should_stop_fn()))
             processed_count = _process_skill_batch(
-                repository, pipe, batch_items, i, len(skills), count, overall_start_time, should_stop_fn=has_new_request
+                repository, pipe, batch_items, i, len(skills), count, overall_start_time, should_stop_fn=stop_fn
             )
             count += processed_count
             if has_new_request():
                 logger.info("skill.enrich_preempted", remaining=len(skills) - i - len(batch_items), reason="priority_request")
                 preempted = True
                 break
+            if should_stop_fn and should_stop_fn():
+                logger.info("skill.enrich_preempted", operation="enrich-skill", remaining=len(skills) - i - len(batch_items), reason="unverified_backlog")
+                return count
         if not preempted:
             return count
 

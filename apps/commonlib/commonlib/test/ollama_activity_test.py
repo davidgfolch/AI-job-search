@@ -126,3 +126,10 @@ def test_high_priority_fails_open_when_the_low_holder_is_stuck(mock_logger, monk
         thread.join(2)
     assert results == [True]
     mock_logger.warning.assert_called_once_with("ollama.slot.timeout", timeout=0.02)
+
+def test_busy_owner_filter():
+    with request_slot(owner="aiEnrich") as acquired:
+        assert acquired is True
+        assert is_busy(owner="aiEnrich") is True
+        assert is_busy(owner="aiEnrichSkill") is False
+    assert is_busy(owner="aiEnrich") is False

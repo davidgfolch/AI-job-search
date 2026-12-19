@@ -51,7 +51,7 @@ def generate_category_review_huggingface(name: str, current: str, description: s
     process_batch(
         get_pipeline(), [{"name": name, "messages": messages}],
         apply_template, lambda item: item["messages"],
-        lambda _item, text: outputs.append(text), lambda item, exc: logger.warning("skill.category_review.failed", skill=item["name"], error=str(exc)),
+        lambda _item, text: outputs.append(text), lambda item, exc: logger.warning("skill.category_review.failed", operation="categories", skill=item["name"], error=str(exc)),
         get_timeout(), "category reviews", should_stop_fn=should_stop_fn,
     )
     return parse_category_review(outputs[0]) if outputs else ""
@@ -97,7 +97,7 @@ def enrich_skill_categories(repository: SkillRepository, ollama_base_url: Option
         if updated >= batch:
             break
         if repository.has_pending_enrichment():
-            logger.info("skill.category_review.yielded", skill=name, reason="priority_work")
+            logger.info("skill.category_review.yielded", operation="categories", skill=name, reason="priority_work")
             scheduler.note_stopped()
             break
         start = time.time()
@@ -113,7 +113,7 @@ def enrich_skill_categories(repository: SkillRepository, ollama_base_url: Option
                 else:
                     category = review_skill_category(repository, name, ollama_base_url)
             if local_hf and not category and repository.has_pending_enrichment():
-                logger.info("skill.category_review.yielded", skill=name, reason="priority_work")
+                logger.info("skill.category_review.yielded", operation="categories", skill=name, reason="priority_work")
                 scheduler.note_stopped()
                 return updated
             if not category:
@@ -121,14 +121,14 @@ def enrich_skill_categories(repository: SkillRepository, ollama_base_url: Option
                 continue
             duration = time.time() - start
             collector.record_job(MODULE, duration, True)
-            logger.info("skill.category_review.saved", skill=name, category=category, duration=duration)
+            logger.info("skill.category_review.saved", operation="categories", skill=name, category=category, duration=duration)
             scheduler.note_success()
             updated += 1
         except Exception as exc:
             duration = time.time() - start
             collector.record_job(MODULE, duration, False)
             collector.record_error(MODULE, str(exc))
-            logger.exception("skill.category_review.failed", skill=name, error=str(exc))
+            logger.exception("skill.category_review.failed", operation="categories", skill=name, error=str(exc))
             scheduler.note_failure()
             break
     return updated

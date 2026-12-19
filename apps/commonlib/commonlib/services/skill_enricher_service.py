@@ -21,11 +21,14 @@ def log_no_pending_skills(limit: int) -> None:
 def process_skill_enrichment(
     repository,
     generate_description_fn: Callable[[str, str], tuple[str, str]],
+    fetch_names_fn: Callable = None,
     limit: int = 10,
-    check_empty_description_only: bool = True
+    check_empty_description_only: bool = True,
+    should_stop_fn: Callable[[], bool] = None
 ) -> int:
     """Run the shared enrichment loop over a repository, keeping DB access out of services."""
-    names = repository.fetch_pending_skill_names(limit, check_empty_description_only)
+    fetch_names = fetch_names_fn if fetch_names_fn else repository.fetch_pending_skill_names
+    names = fetch_names(limit, check_empty_description_only)
     if not names:
         log_no_pending_skills(limit)
         return 0
@@ -71,6 +74,9 @@ def process_skill_enrichment(
         logger.debug("skill.iteration_completed", index=i + 1, total=len(names))
         if i + 1 < len(names) and repository.has_requested_enrichment():
             logger.info("skill.enrich_preempted", remaining=len(names) - i - 1, reason="priority_request")
+            break
+        if i + 1 < len(names) and should_stop_fn and should_stop_fn():
+            logger.info("skill.enrich_preempted", remaining=len(names) - i - 1, reason="preempted")
             break
     logger.info("skill.enrich_completed", updated=count, count=len(names))
     return count

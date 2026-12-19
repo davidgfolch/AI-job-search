@@ -17,7 +17,7 @@ from .learning_config import get_dedup_enabled
 from .repositories.skill_repository import SkillRepository
 from .services.category_review_service import enrich_skill_categories
 from .services.duplicate_review_service import review_duplicate_skills
-from .services.enrichment_service import enrich_skills
+from .services.enrichment_service import enrich_skills, enrich_auto_pending
 from .services.idle_scheduler import (
     CategoryReviewScheduler, DuplicateReviewScheduler, LearningPathScheduler, should_run_learning_paths,
 )
@@ -62,17 +62,28 @@ def run():
     scheduler = LearningPathScheduler()
     category_scheduler = CategoryReviewScheduler()
     duplicate_scheduler = DuplicateReviewScheduler()
-    while True:
-        backend = get_backend()
-        if backend != active_backend:
-            active_backend = backend
-            if backend == "ollama":
-                # A live switch back from HuggingFace needs a fresh URL in this process.
-                ollama_base_url = _resolve_ollama_url()
-        collector.record_heartbeat("aiEnrichSkill")
-        with MysqlUtil() as mysql:
+    with MysqlUtil() as mysql:
+        while True:
+            backend = get_backend()
+            if backend != active_backend:
+                active_backend = backend
+                if backend == "ollama":
+                    # A live switch back from HuggingFace needs a fresh URL in this process.
+                    ollama_base_url = _resolve_ollama_url()
+            collector.record_heartbeat("aiEnrichSkill")
             repository = SkillRepository(mysql)
             count = enrich_skills(repository, ollama_base_url=ollama_base_url)
+            if count > 0:
+                collector.persist()
+                continue
+            if get_dedup_enabled() and duplicate_scheduler.ready():
+                processed = review_duplicate_skills(repository, ollama_base_url=ollama_base_url, scheduler=duplicate_scheduler)
+                if processed > 0:
+                    collector.persist()
+                    continue
+            else:
+                duplicate_scheduler.note_stopped()
+            count = enrich_auto_pending(repository, ollama_base_url=ollama_base_url)
             if count > 0:
                 collector.persist()
                 continue
@@ -90,16 +101,9 @@ def run():
                     continue
             else:
                 category_scheduler.note_stopped()
-            if get_dedup_enabled() and duplicate_scheduler.ready():
-                merged = review_duplicate_skills(repository, ollama_base_url=ollama_base_url, scheduler=duplicate_scheduler)
-                if merged > 0:
-                    collector.persist()
-                    continue
+            collector.persist()
+            if scheduler.deferred:
+                # The backfill already recorded `skill.learning_path.deferred` for this cycle.
+                idleWait(cyan('Ollama busy, waiting for a free slot.'), '3s')
             else:
-                duplicate_scheduler.note_stopped()
-        collector.persist()
-        if scheduler.deferred:
-            # The backfill already recorded `skill.learning_path.deferred` for this cycle.
-            idleWait(cyan('Ollama busy, waiting for a free slot.'), '3s')
-        else:
-            idleWait(cyan('All skills enriched.'), '10s')
+                idleWait(cyan('All skills enriched.'), '10s')

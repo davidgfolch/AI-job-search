@@ -86,9 +86,9 @@
                       "group": "prometheus",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "avg(ai_enrich_job_duration_seconds{module=\"aiEnrichSkill\"})",
+                        "expr": "avg by (module) (ai_enrich_job_duration_seconds{module=~\"aiEnrich.*|aiEnrichSkill.*\"})",
                         "fromExploreMetrics": false,
-                        "legendFormat": "aiEnrichSkill"
+                        "legendFormat": "{{module}}"
                       },
                       "version": "v0"
                     },

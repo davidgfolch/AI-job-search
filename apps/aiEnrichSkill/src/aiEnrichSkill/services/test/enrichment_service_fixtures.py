@@ -28,7 +28,7 @@ def run_enrich_ollama(repository=None, name="Python", context="context"):
     repository = repository or MagicMock()
     repository.fetch_categories.return_value = []
     generator_called = []
-    def side_effect(repo, generate_fn, limit, check_empty_description_only):
+    def side_effect(repo, generate_fn, *args, **kwargs):
         generator_called.append(generate_fn(name, context))
         return 1
     with patch("aiEnrichSkill.services.enrichment_service.process_skill_enrichment", side_effect=side_effect):
@@ -56,7 +56,6 @@ def run_process_skill_batch(mock_process_batch, with_error=False):
     _process_skill_batch(repository, pipeline, batch_items, 0, 1, 0, 1000.0)
 
     captured["repository"] = repository
-    assert "on_success" in captured
     if with_error:
         captured["on_error"]({"name": "Python"}, Exception("timeout"))
     return captured

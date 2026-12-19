@@ -1,7 +1,7 @@
 import pytest
 from unittest.mock import patch
 
-from ..idle_scheduler import LearningPathScheduler, should_run_learning_paths
+from ..idle_scheduler import DuplicateReviewScheduler, LearningPathScheduler, should_run_learning_paths
 
 
 @pytest.mark.parametrize("failures, expected_open, expected_ready", [
@@ -53,7 +53,7 @@ def test_scheduler_logs_deferred_once_per_streak(mock_logger, _busy):
     scheduler.note_deferred("model_busy")
     scheduler.note_deferred("model_busy")
     scheduler.note_deferred("model_busy")
-    mock_logger.info.assert_called_once_with("skill.learning_path.deferred", reason="model_busy", model_busy_seconds=12)
+    mock_logger.info.assert_called_once_with("skill.learning_path.deferred", operation="learning-path", reason="model_busy", model_busy_seconds=12)
 
 
 @patch("aiEnrichSkill.services.idle_scheduler.logger")
@@ -64,6 +64,13 @@ def test_scheduler_logs_started_once_per_streak(mock_logger):
     scheduler.note_started()
     started = [c for c in mock_logger.info.call_args_list if c.args and c.args[0] == "skill.learning_path.started"]
     assert len(started) == 1
+
+
+@patch("aiEnrichSkill.services.idle_scheduler.logger")
+def test_dedup_started_logs_pending_names(mock_logger):
+    scheduler = DuplicateReviewScheduler(max_failures=3)
+    scheduler.note_started(["API Gateway", "API gateways"])
+    mock_logger.info.assert_called_once_with("skill.dedup.started", operation="dedup-skill", names=["API Gateway", "API gateways"])
 
 
 @patch("aiEnrichSkill.services.idle_scheduler.get_learning_paths_enabled", return_value=False)

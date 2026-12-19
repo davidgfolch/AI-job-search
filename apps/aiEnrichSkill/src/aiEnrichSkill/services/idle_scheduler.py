@@ -31,13 +31,13 @@ class LearningPathScheduler:
         if self._state == "deferred":
             return
         self._state = "deferred"
-        logger.info("skill.learning_path.deferred", reason=reason, model_busy_seconds=_as_int(busy_seconds()))
+        logger.info("skill.learning_path.deferred", operation="learning-path", reason=reason, model_busy_seconds=_as_int(busy_seconds()))
 
     def note_started(self) -> None:
         if self._state == "running":
             return
         self._state = "running"
-        logger.info("skill.learning_path.started")
+        logger.info("skill.learning_path.started", operation="learning-path")
 
     def note_stopped(self) -> None:
         self._state = None
@@ -66,14 +66,14 @@ class LearningPathScheduler:
         if self._failures >= self._max_failures:
             self._open = True
             self._opened_at = time.monotonic()
-            logger.warning("skill.learning_path.backoff", failures=self._failures, max_failures=self._max_failures, retry_after_seconds=self._retry_seconds)
+            logger.warning("skill.learning_path.backoff", operation="learning-path", failures=self._failures, max_failures=self._max_failures, retry_after_seconds=self._retry_seconds)
         return self._open
 
     def ready(self) -> bool:
         if self._open and self._opened_at is not None and time.monotonic() - self._opened_at >= self._retry_seconds:
             self._open = False
             self._opened_at = None
-            logger.info("skill.learning_path.retry", retry_after_seconds=self._retry_seconds)
+            logger.info("skill.learning_path.retry", operation="learning-path", retry_after_seconds=self._retry_seconds)
         return not self._open
 
     @property
@@ -92,27 +92,27 @@ class CategoryReviewScheduler(LearningPathScheduler):
         if self._state == "deferred":
             return
         self._state = "deferred"
-        logger.info("skill.category_review.deferred", reason=reason, model_busy_seconds=_as_int(busy_seconds()))
+        logger.info("skill.category_review.deferred", operation="categories", reason=reason, model_busy_seconds=_as_int(busy_seconds()))
 
     def note_started(self) -> None:
         if self._state == "running":
             return
         self._state = "running"
-        logger.info("skill.category_review.started")
+        logger.info("skill.category_review.started", operation="categories")
 
     def note_failure(self) -> bool:
         self._failures += 1
         if self._failures >= self._max_failures:
             self._open = True
             self._opened_at = time.monotonic()
-            logger.warning("skill.category_review.backoff", failures=self._failures, max_failures=self._max_failures, retry_after_seconds=self._retry_seconds)
+            logger.warning("skill.category_review.backoff", operation="categories", failures=self._failures, max_failures=self._max_failures, retry_after_seconds=self._retry_seconds)
         return self._open
 
     def ready(self) -> bool:
         if self._open and self._opened_at is not None and time.monotonic() - self._opened_at >= self._retry_seconds:
             self._open = False
             self._opened_at = None
-            logger.info("skill.category_review.retry", retry_after_seconds=self._retry_seconds)
+            logger.info("skill.category_review.retry", operation="categories", retry_after_seconds=self._retry_seconds)
         return not self._open
 
 
@@ -123,27 +123,27 @@ class DuplicateReviewScheduler(LearningPathScheduler):
         if self._state == "deferred":
             return
         self._state = "deferred"
-        logger.info("skill.dedup.deferred", reason=reason, model_busy_seconds=_as_int(busy_seconds()))
+        logger.info("skill.dedup.deferred", operation="dedup-skill", reason=reason, model_busy_seconds=_as_int(busy_seconds()))
 
-    def note_started(self) -> None:
+    def note_started(self, names: list[str] | None = None) -> None:
         if self._state == "running":
             return
         self._state = "running"
-        logger.info("skill.dedup.started")
+        logger.info("skill.dedup.started", operation="dedup-skill", names=names or [])
 
     def note_failure(self) -> bool:
         self._failures += 1
         if self._failures >= self._max_failures:
             self._open = True
             self._opened_at = time.monotonic()
-            logger.warning("skill.dedup.backoff", failures=self._failures, max_failures=self._max_failures, retry_after_seconds=self._retry_seconds)
+            logger.warning("skill.dedup.backoff", operation="dedup-skill", failures=self._failures, max_failures=self._max_failures, retry_after_seconds=self._retry_seconds)
         return self._open
 
     def ready(self) -> bool:
         if self._open and self._opened_at is not None and time.monotonic() - self._opened_at >= self._retry_seconds:
             self._open = False
             self._opened_at = None
-            logger.info("skill.dedup.retry", retry_after_seconds=self._retry_seconds)
+            logger.info("skill.dedup.retry", operation="dedup-skill", retry_after_seconds=self._retry_seconds)
         return not self._open
 
 

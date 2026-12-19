@@ -117,3 +117,24 @@ def test_run_retries_quickly_while_the_model_is_busy(loop):
     assert loop.idle.call_args.args == ("Ollama busy, waiting for a free slot.", "3s")
     assert loop.idle.call_args.kwargs == {}
     inspect.signature(real_idle_wait).bind(*loop.idle.call_args.args, **loop.idle.call_args.kwargs)
+
+def test_run_priority_order_requested_then_dedup_then_auto(loop):
+    loop.dedup.return_value = True
+    loop.enrich.side_effect = [0, Exception("BreakLoop")]
+    loop.dedup_review.return_value = 1
+    loop.enrich_auto.side_effect = Exception("should not run")
+    _run_until_break()
+    assert loop.enrich.call_count == 2  # the second call raises BreakLoop to end the loop
+    loop.dedup_review.assert_called_once()
+    loop.enrich_auto.assert_not_called()
+
+
+def test_run_auto_pending_runs_only_after_no_requested_and_no_dedup(loop):
+    loop.dedup.return_value = True
+    loop.enrich.side_effect = [0, Exception("BreakLoop")]
+    loop.dedup_review.return_value = 0
+    loop.enrich_auto.return_value = 1
+    _run_until_break()
+    assert loop.enrich.call_count == 2  # the second call raises BreakLoop to end the loop
+    loop.dedup_review.assert_called_once()
+    loop.enrich_auto.assert_called_once()

@@ -51,18 +51,18 @@ def _marker_file() -> Path:
     return activity_dir() / f"{socket.gethostname()}-{os.getpid()}.json"
 
 
-def _write_marker(busy: bool) -> None:
+def _write_marker(busy: bool, owner: str | None = None) -> None:
     target = _marker_file()
     tmp = target.with_name(f"{target.name}.{threading.get_ident()}.tmp")
     try:
         target.parent.mkdir(parents=True, exist_ok=True)
-        tmp.write_text(json.dumps({"busy": busy, "updated_at": time.time()}))
+        tmp.write_text(json.dumps({"busy": busy, "updated_at": time.time(), "owner": owner}))
         os.replace(tmp, target)
     except OSError as exc:
         logger.debug("ollama.activity.write_failed", error=str(exc))
 
 
-def busy_seconds(stale_after: float = STALE_SECONDS) -> float | None:
+def busy_seconds(stale_after: float = STALE_SECONDS, owner: str | None = None) -> float | None:
     """How long the newest in-flight request has been running, or None when the model is free."""
     now = time.time()
     newest = None
@@ -75,13 +75,15 @@ def busy_seconds(stale_after: float = STALE_SECONDS) -> float | None:
         if age > stale_after:
             _discard(path)
             continue
+        if owner and data.get("owner") != owner:
+            continue
         if data.get("busy") and (newest is None or age < newest):
             newest = age
     return newest
 
 
-def is_busy(stale_after: float = STALE_SECONDS) -> bool:
-    return busy_seconds(stale_after) is not None
+def is_busy(stale_after: float = STALE_SECONDS, owner: str | None = None) -> bool:
+    return busy_seconds(stale_after, owner=owner) is not None
 
 
 def _discard(path: Path) -> None:
@@ -135,7 +137,7 @@ def _leave() -> None:
 
 
 @contextmanager
-def request_slot(priority: str = HIGH_PRIORITY, timeout: float = SLOT_WAIT_SECONDS) -> Iterator[bool]:
+def request_slot(priority: str = HIGH_PRIORITY, timeout: float = SLOT_WAIT_SECONDS, owner: str | None = None) -> Iterator[bool]:
     """Hold the inference slot for the duration of the block.
 
     High priority shares the slot and only waits (bounded, fail-open) while a low-priority
@@ -151,12 +153,12 @@ def request_slot(priority: str = HIGH_PRIORITY, timeout: float = SLOT_WAIT_SECON
     try:
         acquired, fd = _open_slot(priority == HIGH_PRIORITY, timeout)
         if acquired:
-            _write_marker(True)
+            _write_marker(True, owner=owner)
         try:
             yield acquired
         finally:
             if acquired:
-                _write_marker(False)
+                _write_marker(False, owner=owner)
             if fd is not None:
                 unlock(fd)
                 os.close(fd)

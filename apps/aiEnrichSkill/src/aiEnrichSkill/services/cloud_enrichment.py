@@ -31,7 +31,7 @@ def generate_skill_description_cloud(skill_name, context="", categories="") -> t
     return description, category, learning_path
 
 
-def _enrich_cloud(repository: SkillRepository) -> int:
+def _enrich_cloud(repository: SkillRepository, *, fetch_names_fn=None, should_stop_fn=None) -> int:
     provider = get_backend()
     if repository.has_pending_enrichment() and not ping(provider):
         logger.error("ai.unreachable", backend=provider)
@@ -67,5 +67,7 @@ def _enrich_cloud(repository: SkillRepository) -> int:
         return result
 
     return process_skill_enrichment(
-        repository, timed_generate, limit=get_enrich_limit(), check_empty_description_only=not get_reprocess_categories(),
+        repository, timed_generate, fetch_names_fn=fetch_names_fn,
+        limit=get_enrich_limit(), check_empty_description_only=not get_reprocess_categories(),
+        should_stop_fn=should_stop_fn,
     )

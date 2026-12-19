@@ -114,6 +114,7 @@ def query_ollama(
     *,
     response_schema: dict | None = None,
     return_metadata: bool = False,
+    owner: str | None = None,
     log=None,
 ) -> str | OllamaResponse | None:
     log = log or logger
@@ -136,7 +137,7 @@ def query_ollama(
         payload["format"] = response_schema or "json"
     log.info("ollama.request", model=model, prompt_length=len(prompt), num_predict=num_predict, num_ctx=num_ctx, think=think, schema=response_schema is not None)
 
-    with request_slot():
+    with request_slot(owner=owner):
         result = _generate_first_reachable(primary_url, payload, timeout, log)
     if result is None:
         log.error("ollama.failed", model=model)

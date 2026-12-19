@@ -35,7 +35,7 @@ def _query_job(prompt: str, backend: str, model: str, response_schema: dict | No
         )
     return query_ollama(
         prompt=prompt, model=model, primary_url=ollama_url or _get_ollama_base_url(), timeout=get_timeout_job(), json_mode=True,
-        response_schema=response_schema or EXTRACTION_SCHEMA, return_metadata=True, log=logger,
+        response_schema=response_schema or EXTRACTION_SCHEMA, return_metadata=True, owner="aiEnrich", log=logger,
     )
 
 
