@@ -188,11 +188,11 @@ class TestColumnOrder:
         configure_logging("order", console=CONSOLE_RECORD)
         get_logger("order.case").info("jobs.skipped", message="All CV matches calculated.", reason="no_pending_jobs", wait_seconds=10)
         out = stripAnsi(capsys.readouterr().out)
-        assert out.index("[order.case]") < out.index("[info") < out.index("jobs.skipped") < out.index("message=") < out.index("reason=") < out.index("wait_seconds=")
+        assert out.index("[info") < out.index("[order.case]") < out.index("jobs.skipped") < out.index("message=") < out.index("reason=") < out.index("wait_seconds=")
         assert "module=" not in out
         get_logger("order.case").info("job.started", job_id=7)
         out = stripAnsi(capsys.readouterr().out)
-        assert out.index("[order.case]") < out.index("[info") < out.index("job.started") < out.index("job_id=7")
+        assert out.index("[info") < out.index("[order.case]") < out.index("job.started") < out.index("job_id=7")
         configure_logging("backend", console=CONSOLE_RECORD)
         get_logger("middleware.request_logging").info("http.request_completed")
         assert "[backend.middleware.request_logging]" in stripAnsi(capsys.readouterr().out)

@@ -32,7 +32,7 @@ entrypoint can select it after a shared module already logged:
 `commonlib.sql.query_executor` and `commonlib.ollama_client` build their loggers at
 import time, before the entrypoint runs.
 
-`CONSOLE_RECORD` renders `timestamp [app.module] [level] event message=... fields...`: the
+`CONSOLE_RECORD` renders `timestamp [level] [app.module] event message=... fields...`: the
 bracket shows the app and the emitting module (`module`, falling back to the app name),
 `message` is the first named field so a human phrase is never buried in the middle of
 the field list no matter where the call put it, and records without `message` render
@@ -56,13 +56,13 @@ DEFAULT_CONSOLE_MODE = CONSOLE_RECORD
 
 _console_mode: str | None = None
 _BASE_RENDERER = structlog.dev.ConsoleRenderer()
-# structlog renders timestamp/level/event/`[logger]`; the app tag moves in front of the
-# level so a line names the app first, and `message` stays the first named field right
+# structlog renders timestamp/level/event/`[logger]`; the level stays after the timestamp
+# and the app/module tag follows it, and `message` stays the first named field right
 # after the prefix. The default column (`key=""`) is what structlog requires to fall back
 # on for every remaining field, rendered after the columns below in sorted key order.
 _DEFAULT_COLUMN = structlog.dev.Column("", _BASE_RENDERER._default_column_formatter)
 _MESSAGE_COLUMN = structlog.dev.Column("message", _BASE_RENDERER._default_column_formatter)
-_PREFIX_ORDER = ("timestamp", "logger", "logger_name", "level", "event")
+_PREFIX_ORDER = ("timestamp", "level", "logger", "logger_name", "event")
 _BY_KEY = {col.key: col for col in _BASE_RENDERER.columns if col.key}
 _PREFIX_COLUMNS = [_BY_KEY.pop(key) for key in _PREFIX_ORDER if key in _BY_KEY]
 _REST_COLUMNS = [col for col in _BASE_RENDERER.columns if col.key in _BY_KEY]
