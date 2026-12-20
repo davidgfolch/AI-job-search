@@ -32,12 +32,12 @@ entrypoint can select it after a shared module already logged:
 `commonlib.sql.query_executor` and `commonlib.ollama_client` build their loggers at
 import time, before the entrypoint runs.
 
-`CONSOLE_RECORD` renders `timestamp [app] [level] event message=... fields...`: the
-app tag (`logger`, bracketed) sits right after the timestamp so a container line names
-the app before anything else, `message` is the first named field so a human phrase is
-never buried in the middle of the field list no matter where the call put it, and
-records without `message` render exactly as before with the remaining fields last. The
-renderer only affects stdout, never the JSONL.
+`CONSOLE_RECORD` renders `timestamp [app.module] [level] event message=... fields...`: the
+bracket shows the app and the emitting module (`module`, falling back to the app name),
+`message` is the first named field so a human phrase is never buried in the middle of
+the field list no matter where the call put it, and records without `message` render
+exactly as before with the remaining fields last. The renderer only affects stdout,
+never the JSONL (which keeps `logger` and `module` as separate fields).
 """
 import sys
 
@@ -100,6 +100,13 @@ def split_console_text(logger, method_name, event_dict: dict) -> dict:  # noqa: 
     return event_dict
 
 
+def _display_logger(event_dict: dict) -> None:
+    module = event_dict.pop("module", None)
+    app = event_dict.get("logger")
+    if module:
+        event_dict["logger"] = module if not app or module == app or module.startswith(app + ".") else f"{app}.{module}"
+
+
 def render_console(logger, method_name, event_dict):
     """Print the `console` text, or render/drop the record, then stop the chain.
 
@@ -116,4 +123,5 @@ def render_console(logger, method_name, event_dict):
         raise structlog.DropEvent
     if console_mode() == CONSOLE_MESSAGE:
         raise structlog.DropEvent
+    _display_logger(event_dict)
     return (_CONSOLE_RENDERER if color_enabled() else _JSON_RENDERER)(logger, method_name, event_dict)
