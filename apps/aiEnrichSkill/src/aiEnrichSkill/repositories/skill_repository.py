@@ -48,7 +48,7 @@ PENDING_CATEGORY_REVIEW_QUERY = (
 )
 SKILL_CATEGORY_INPUT_QUERY = "SELECT name, COALESCE(category, ''), COALESCE(description, '') FROM job_skills WHERE LOWER(name) = LOWER(%s)"
 UPDATE_CATEGORY_QUERY = "UPDATE job_skills SET category = %s WHERE LOWER(name) = LOWER(%s)"
-PENDING_DUPLICATE_NAMES_QUERY = "SELECT name FROM job_skills WHERE verified = 0 ORDER BY name LIMIT %s"
+PENDING_DUPLICATE_NAMES_QUERY = "SELECT name FROM job_skills WHERE COALESCE(verified,0) = 0 ORDER BY enrich_requested DESC, name ASC LIMIT %s"
 ALL_SKILL_NAMES_QUERY = "SELECT name FROM job_skills ORDER BY name"
 MARK_SKILLS_VERIFIED_QUERY = "UPDATE job_skills SET verified = 1 WHERE LOWER(name) = LOWER(%s)"
 SKILL_ROW_QUERY = "SELECT name, description, category, learning_path, ai_enriched, verified, enrich_requested FROM job_skills WHERE LOWER(name) = LOWER(%s)"

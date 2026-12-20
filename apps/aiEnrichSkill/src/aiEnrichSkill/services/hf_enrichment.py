@@ -40,7 +40,7 @@ def _enrich_huggingface(repository: SkillRepository, *, fetch_names_fn=None, sho
                 names = [requested[0]]
                 run_batch_size = 1
             else:
-                names = repository.fetch_pending_skill_names(limit)
+                names = []
                 run_batch_size = batch_size
         skills = [{'name': name} for name in names]
         if not skills:

@@ -73,6 +73,12 @@ def test_enrich_huggingface_no_skills():
     assert skipped[0]["limit"]
 
 
+def test_enrich_huggingface_tier1_only_requested_like_ollama():
+    repository = _make_repository(["Auto Skill"], requested=[])
+    assert _enrich_huggingface(repository) == 0
+    repository.fetch_pending_skill_names.assert_not_called()
+
+
 @patch("aiEnrichSkill.services.hf_enrichment.hardware_info", return_value={})
 @patch("aiEnrichSkill.services.hf_enrichment.get_batch_size", return_value=10)
 @patch("aiEnrichSkill.services.hf_enrichment.collector")
@@ -82,7 +88,7 @@ def test_enrich_huggingface_sets_pending(mock_process_batch, mock_pipeline, mock
     repository = _make_repository(["Python", "Docker"])
     mock_pipeline.return_value = MagicMock()
     mock_process_batch.return_value = 2
-    _enrich_huggingface(repository)
+    _enrich_huggingface(repository, fetch_names_fn=repository.fetch_pending_skill_names)
     mock_collector.set_pending.assert_called_once_with("aiEnrichSkill", 2)
 
 
@@ -129,13 +135,11 @@ def test_process_skill_batch_on_error_records_metric(mock_process_batch, mock_co
 
 def test_enrich_huggingface_stops_when_unverified_backlog_appears():
     repository = MagicMock()
-    repository.fetch_requested_skill_names.side_effect = [[], []]
-    repository.fetch_all_requested_skill_names.return_value = []
-    repository.fetch_pending_skill_names.side_effect = [["Old"], []]
+    repository.fetch_auto_pending_skill_names.side_effect = [["Old"], []]
     repository.has_unverified_skills.side_effect = [False, True]
     with patch("aiEnrichSkill.llm_client.get_pipeline", return_value=MagicMock()), \
          patch("aiEnrichSkill.services.hf_enrichment.get_batch_size", return_value=10), \
          patch("aiEnrichSkill.services.hf_enrichment.hardware_info", return_value={}), \
          patch("aiEnrichSkill.services.hf_enrichment._process_skill_batch", return_value=1) as mock_batch:
-        assert _enrich_huggingface(repository, should_stop_fn=repository.has_unverified_skills) == 1
+        assert _enrich_huggingface(repository, fetch_names_fn=repository.fetch_auto_pending_skill_names, should_stop_fn=repository.has_unverified_skills) == 1
     assert mock_batch.call_count == 1

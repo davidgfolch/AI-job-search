@@ -145,8 +145,8 @@ def test_fetch_pending_duplicate_names_reads_only_unverified_rows():
     mysql.fetchAll.return_value = [("Camel",)]
     assert SkillRepository(mysql).fetch_pending_duplicate_names(5) == ["Camel"]
     query, params = mysql.fetchAll.call_args[0]
-    assert "verified = 0" in query
-    assert params == (5,)
+    assert "COALESCE(verified,0) = 0" in query
+    assert "ORDER BY enrich_requested DESC, name ASC" in query and params == (5,)
 
 def test_mark_skills_verified_updates_each_name():
     mysql = MagicMock()
