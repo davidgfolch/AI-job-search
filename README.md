@@ -44,6 +44,7 @@ This is a monorepo containing several applications and packages:
   - skills management
   - statistics (several job & skills stats)
   - dashboard (services health & current backends used)
+  - Grafana/prometheus dashboard
   - settings (to manage environment variables and scrapper state from the browser; machine-local overrides are saved to `.env.local` gitignored while secrets stay in `.env.secrets`)
 - AI:
   - job offers LLM inference enrichment (salary, skills, work modality)
