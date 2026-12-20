@@ -158,7 +158,7 @@ def test_count_pending_cv_match():
     assert repo.count_pending_cv_match() == 3
 def test_register_inferred_skills_inserts_unverified_without_duplicates():
     mock_mysql, repo = mockRepo()
-    assert repo.register_inferred_skills(["Camel", "camel", "Apache Camel", ""]) == 2
+    assert repo.register_inferred_skills(["Camel", "camel", "Apache Camel", "", "one two three four"]) == 2
     assert "INSERT IGNORE INTO job_skills" in mock_mysql.last_query and "verified" in mock_mysql.last_query
     assert mock_mysql.last_params == ("Apache Camel",)
 def test_get_pending_cv_match_ids():

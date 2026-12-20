@@ -1,12 +1,19 @@
 """Helpers to compare, clean and merge skill names without any fixed catalog."""
 
 MAX_SKILL_NAME_LEN = 255
+MAX_SKILL_NAME_WORDS = 3
 
 
 def clean_skill_name(value) -> str:
     """Collapse whitespace and cap a skill name at the column length."""
     text = " ".join(str(value or "").split())
     return text[:MAX_SKILL_NAME_LEN]
+
+
+def is_auto_registerable_skill_name(value) -> bool:
+    """Automatic enrichment only stores short skill tokens (max 3 words)."""
+    name = clean_skill_name(value)
+    return bool(name) and len(name.split()) <= MAX_SKILL_NAME_WORDS
 
 
 def split_skill_names(value) -> list[str]:

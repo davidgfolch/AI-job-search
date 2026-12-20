@@ -7,7 +7,7 @@ from commonlib.company_normalizer import UNSPECIFIED_COMPANY
 from commonlib.findLastDuplicated import find_last_duplicated
 from commonlib.modality_extractor import modalities_to_db
 from commonlib.observability import get_logger
-from commonlib.skill_names import split_skill_names
+from commonlib.skill_names import is_auto_registerable_skill_name, split_skill_names
 
 logger = get_logger("commonlib.repositories.aiEnrichRepository")
 REGISTER_INFERRED_SKILL_QUERY = "INSERT IGNORE INTO job_skills (name, ai_enriched, verified) VALUES (%s, 0, 0)"
@@ -117,6 +117,8 @@ class AiEnrichRepository:
         """Insert inferred technologies into `job_skills` as unverified rows when they do not exist yet."""
         added = 0
         for name in split_skill_names(technologies):
+            if not is_auto_registerable_skill_name(name):
+                continue
             if self.mysql.executeAndCommit(REGISTER_INFERRED_SKILL_QUERY, (name,)) > 0:
                 added += 1
         return added
