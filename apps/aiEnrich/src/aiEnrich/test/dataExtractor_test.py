@@ -13,9 +13,16 @@ class TestSave:
         repo = MagicMock()
         with patch('aiEnrich.dataExtractor._notify_watcher_backend') as notify:
             _save(repo, 1, {'salary': '100k', 'required_technologies': ['Java', 'Python'], 'optional_technologies': ['Docker'], 'modality': ['REMOTE'], 'hybrid_info': '2 days office'})
-        repo.update_enrichment.assert_called_once_with(1, '100k', 'Java,Python', 'Docker', ['REMOTE'], '2 days office')
+        repo.update_enrichment.assert_called_once_with(1, '100k', 'Java, Python', 'Docker', ['REMOTE'], '2 days office')
         repo.register_inferred_skills.assert_called_once_with(['Java', 'Python', 'Docker'])
         notify.assert_called_once_with([1])
+
+    def test_save_splits_and_cleans_garbage_skills(self):
+        repo = MagicMock()
+        with patch('aiEnrich.dataExtractor._notify_watcher_backend'):
+            _save(repo, 1, {'salary': None, 'required_technologies': ['Java/Spring', 'etc.', 'Version 8 or later'], 'optional_technologies': ['java and docker', 'N/A'], 'modality': None, 'hybrid_info': None})
+        repo.update_enrichment.assert_called_once_with(1, None, 'Java, Spring', 'java, docker', None, None)
+        repo.register_inferred_skills.assert_called_once_with(['Java', 'Spring', 'java', 'docker'])
 
 
 class TestProcessJobSafeBackend:

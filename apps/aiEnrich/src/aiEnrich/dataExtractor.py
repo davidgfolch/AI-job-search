@@ -106,6 +106,8 @@ def _process_job_safe(
                             _mark_enrich_error(repo, id, title, company, f"no response from {backend} (timeout {get_timeout_job()}s)", process_name)
                             break
                     if result is not None:
+                        result["required_technologies"] = split_skill_names(result.get("required_technologies"))
+                        result["optional_technologies"] = split_skill_names(result.get("optional_technologies"))
                         filter_ungrounded_technologies(result, offer_text, log=logger)
                         filter_ungrounded_hybrid_info(result, offer_text, log=logger)
                         resolve_modality(result, title, location, markdown, log=logger)
@@ -134,12 +136,12 @@ def _process_job_safe(
 
 def _save(repo: AiEnrichRepository, id, result: dict):
     validateResult(result)
-    required = result.get("required_technologies", None)
-    optional = result.get("optional_technologies", None)
-    repo.update_enrichment(id, result.get("salary", None), required, optional,
+    required = split_skill_names(result.get("required_technologies"))
+    optional = split_skill_names(result.get("optional_technologies"))
+    repo.update_enrichment(id, result.get("salary", None), ", ".join(required) or None, ", ".join(optional) or None,
                            result.get("modality", None), result.get("hybrid_info", None))
     try:
-        repo.register_inferred_skills(split_skill_names(required) + split_skill_names(optional))
+        repo.register_inferred_skills(required + optional)
     except Exception as ex:
         logger.warning("skill.register_failed", job_id=id, error=str(ex))
     _notify_watcher_backend([id])

@@ -1,25 +1,80 @@
 """Helpers to compare, clean and merge skill names without any fixed catalog."""
 
+import re
+
 MAX_SKILL_NAME_LEN = 255
 MAX_SKILL_NAME_WORDS = 3
+_EDGE_PUNCT = " \t\r\n,;:!?()[]{}\"'`"
+_PLACEHOLDER_NAMES = {
+    "etc", "etcetera", "n/a", "na", "n.a", "n a", "none", "null", "unknown",
+    "other", "others", "varios", "varias", "misc", "miscellaneous",
+    "more", "and more", "tbd", "todo", "sin especificar", "not specified",
+    "later", "higher", "above", "newer", "older",
+}
+_SPLIT_AND_OR = re.compile(r"\s+(?:and|or)\s+", re.IGNORECASE)
+_VERSION_LIKE = re.compile(r"^(?:v(?:ersion)?\.?\s*)?\d[\d.x+]*$", re.IGNORECASE)
+_VERSION_PHRASE = re.compile(r"^(?:version|ver|v)\s*\d", re.IGNORECASE)
 
 
 def clean_skill_name(value) -> str:
-    """Collapse whitespace and cap a skill name at the column length."""
+    """Collapse whitespace, trim edge punctuation and cap a skill name at the column length."""
     text = " ".join(str(value or "").split())
-    return text[:MAX_SKILL_NAME_LEN]
+    if text.startswith(".") and re.match(r"\.[A-Za-z]", text):
+        text = "." + text[1:].strip(_EDGE_PUNCT)
+    else:
+        text = text.strip(_EDGE_PUNCT)
+    if text.endswith(".") and not re.search(r"[A-Za-z0-9]\.[A-Za-z0-9]", text):
+        text = text.rstrip(".").rstrip()
+    return text[:MAX_SKILL_NAME_LEN].strip()
 
 
 def is_auto_registerable_skill_name(value) -> bool:
-    """Automatic enrichment only stores short skill tokens (max 3 words)."""
+    """Automatic enrichment only stores short, real skill tokens (max 3 words)."""
     name = clean_skill_name(value)
-    return bool(name) and len(name.split()) <= MAX_SKILL_NAME_WORDS
+    return is_valid_skill_name(name) and len(name.split()) <= MAX_SKILL_NAME_WORDS
+
+
+def is_valid_skill_name(value) -> bool:
+    """Reject empty, placeholder and punctuation-only skill names."""
+    name = clean_skill_name(value)
+    if not name:
+        return False
+    key = name.casefold().rstrip(".")
+    if key in _PLACEHOLDER_NAMES:
+        return False
+    if not any(ch.isalnum() for ch in name):
+        return False
+    if _VERSION_LIKE.fullmatch(name):
+        return False
+    if _VERSION_PHRASE.match(name):
+        return False
+    return True
+
+
+def _is_mnemonic_slash(token: str) -> bool:
+    parts = [p for p in token.split("/") if p]
+    return len(parts) > 1 and all(re.fullmatch(r"[A-Z0-9]{1,3}", p) for p in parts)
+
+
+def _split_composite(token: str) -> list[str]:
+    parts: list[str] = []
+    for piece in _SPLIT_AND_OR.split(token):
+        piece = piece.strip()
+        if not piece:
+            continue
+        if _VERSION_PHRASE.match(piece) or _VERSION_LIKE.fullmatch(piece):
+            continue
+        if "/" in piece and not _is_mnemonic_slash(piece):
+            parts.extend(p.strip() for p in piece.split("/") if p.strip())
+        else:
+            parts.append(piece)
+    return parts
 
 
 def split_skill_names(value) -> list[str]:
-    """Parse a comma-separated string or a list into unique non-empty skill names."""
+    """Parse skills into unique, cleaned names; splits commas, slash composites, and and/or."""
     if isinstance(value, (list, tuple, set)):
-        items = value
+        items = list(value)
     elif isinstance(value, str):
         items = value.split(",")
     else:
@@ -27,10 +82,14 @@ def split_skill_names(value) -> list[str]:
     names: list[str] = []
     seen: set[str] = set()
     for item in items:
-        name = clean_skill_name(item)
-        if name and name.lower() not in seen:
-            seen.add(name.lower())
-            names.append(name)
+        for part in _split_composite(str(item)):
+            name = clean_skill_name(part)
+            if not is_valid_skill_name(name):
+                continue
+            key = name.casefold()
+            if key not in seen:
+                seen.add(key)
+                names.append(name)
     return names
 
 

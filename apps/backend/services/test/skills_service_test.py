@@ -1,4 +1,6 @@
 from unittest.mock import patch, MagicMock
+import pytest
+
 from services.skills_service import SkillsService
 from models.skill import Skill, SkillsListResponse
 
@@ -34,6 +36,28 @@ def test_create_skill(mock_repo_class):
     mock_repo.find_by_name_case_insensitive.assert_any_call("python")
     mock_repo.find_by_name_case_insensitive.assert_any_call("Python")
     mock_repo.create_skill.assert_called_once_with(skill)
+
+
+@patch('services.skills_service.SkillsRepository')
+def test_create_skill_rejects_placeholder(mock_repo_class):
+    mock_repo = MagicMock()
+    mock_repo_class.return_value = mock_repo
+    mock_repo.find_by_name_case_insensitive.return_value = None
+    service = SkillsService()
+    with pytest.raises(ValueError):
+        service.create_skill(Skill(name="etc"))
+    mock_repo.create_skill.assert_not_called()
+
+
+@patch('services.skills_service.SkillsRepository')
+def test_bulk_create_skills_skips_placeholder(mock_repo_class):
+    mock_repo = MagicMock()
+    mock_repo_class.return_value = mock_repo
+    mock_repo.update_skill.return_value = None
+    service = SkillsService()
+    assert service.bulk_create_skills([Skill(name="etc"), Skill(name="Python")]) == 1
+    mock_repo.create_skill.assert_called_once()
+    assert mock_repo.create_skill.call_args.args[0].name == "Python"
 
 
 @patch('services.skills_service.SkillsRepository')

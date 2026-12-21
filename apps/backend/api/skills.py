@@ -59,7 +59,10 @@ def create_skill(name: str, skill: SkillCreate):
     existing = service.repository.find_by_name_case_insensitive(skill.name)
     if existing:
         raise HTTPException(status_code=409, detail="Skill already exists")
-    return service.create_skill(skill)
+    try:
+        return service.create_skill(skill)
+    except ValueError as ex:
+        raise HTTPException(status_code=400, detail=str(ex)) from ex
 
 @router.put("/{name:path}", response_model=str)
 def update_skill(name: str, skill_update: SkillUpdate):
