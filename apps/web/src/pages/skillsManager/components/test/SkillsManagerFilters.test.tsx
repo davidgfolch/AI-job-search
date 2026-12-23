@@ -24,6 +24,8 @@ const renderFilters = (props: Partial<Parameters<typeof SkillsManagerFilters>[0]
       onNameFilterChange={onNameFilterChange}
       longNamesOnly={false}
       onLongNamesOnlyToggle={onLongNamesOnlyToggle}
+      loadedCount={2}
+      totalCount={10}
       {...props}
     />
   );
@@ -47,6 +49,7 @@ describe('SkillsManagerFilters', () => {
     const { onAutoLoadMoreChange } = renderFilters();
     const checkbox = screen.getByLabelText('Load all skills');
     expect(checkbox).toBeChecked();
+    expect(screen.getByText('Load all skills (2/10)')).toBeInTheDocument();
     fireEvent.click(checkbox);
     expect(onAutoLoadMoreChange).toHaveBeenCalledWith(false);
   });

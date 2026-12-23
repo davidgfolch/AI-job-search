@@ -96,6 +96,8 @@ const SkillsManager = () => {
           onNameFilterChange={setNameFilter}
           longNamesOnly={longNamesOnly}
           onLongNamesOnlyToggle={() => setLongNamesOnly(prev => !prev)}
+          loadedCount={learnList.length}
+          totalCount={total}
         />
 
         <div className="actions-group">

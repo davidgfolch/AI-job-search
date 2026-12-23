@@ -17,6 +17,7 @@ export const initialSkills: Skill[] = [
 export const setupLearnListMock = (hookModule: typeof import('../skillsManager/hooks/useLearnList'), skills: Skill[] = initialSkills) => {
     vi.mocked(hookModule.useLearnList).mockReturnValue({
       learnList: skills,
+      total: skills.length,
       removeSkill: mockRemoveSkill,
       removeSkills: mockRemoveSkills,
       updateSkill: mockUpdateSkill,

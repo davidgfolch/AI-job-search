@@ -15,9 +15,11 @@ interface SkillsManagerFiltersProps {
   onNameFilterChange: (value: string) => void;
   longNamesOnly: boolean;
   onLongNamesOnlyToggle: () => void;
+  loadedCount: number;
+  totalCount: number;
 }
 
-export const SkillsManagerFilters = ({ filterValues, onToggleMetadata, category, onCategoryChange, autoLoadMore, onAutoLoadMoreChange, isFetchingNextPage, nameFilter, onNameFilterChange, longNamesOnly, onLongNamesOnlyToggle }: SkillsManagerFiltersProps) => (
+export const SkillsManagerFilters = ({ filterValues, onToggleMetadata, category, onCategoryChange, autoLoadMore, onAutoLoadMoreChange, isFetchingNextPage, nameFilter, onNameFilterChange, longNamesOnly, onLongNamesOnlyToggle, loadedCount, totalCount }: SkillsManagerFiltersProps) => (
   <>
     <div className="filters-section">
       <div className="filter-group">
@@ -68,7 +70,7 @@ export const SkillsManagerFilters = ({ filterValues, onToggleMetadata, category,
           {isFetchingNextPage ? (
             <span className="spinner">·</span>
           ) : null}
-          Load all skills
+          Load all skills ({loadedCount}/{totalCount})
         </label>
       </div>
     </div>
