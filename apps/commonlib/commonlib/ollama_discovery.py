@@ -7,7 +7,9 @@ to the env file when the configured one is stale.
 from commonlib.envFileUtil import getEnvFile
 from commonlib.environmentUtil import setEnv
 from commonlib.observability import get_logger
-from commonlib.ollama_server_registry import OLLAMA_DISCOVERY_ENABLED, OLLAMA_DISCOVERY_PORT, _host_ip, _is_lan_url, get_last_ollama_server
+from commonlib.ollama_server_registry import (
+    OLLAMA_DISCOVERY_ENABLED, OLLAMA_DISCOVERY_PORT, _host_ip, _is_lan_url, disabled_server_entries, get_last_ollama_server, is_server_disabled,
+)
 from commonlib.ollama_probe import PROBE_TIMEOUT, _candidate_urls, _is_auto_spec, _ping_url, resolve_ollama_url
 from commonlib.network.discovery import get_local_ip
 from commonlib.network.ollama_discovery import discover_ollama_hosts
@@ -32,7 +34,7 @@ def list_available_ollama_urls(*, log=None) -> list[dict]:
         if ip in seen or not verify_ollama(host, OLLAMA_DISCOVERY_PORT, timeout=2):
             return
         seen.add(ip)
-        found.append({"url": url, "ip": ip, "isLan": is_lan})
+        found.append({"url": url, "ip": ip, "isLan": is_lan, "disabled": is_server_disabled(url)})
 
     local_ip = get_local_ip()
     local_hosts = [h for h in ("127.0.0.1", local_ip, "host.docker.internal") if h]
@@ -64,6 +66,7 @@ def discovery_status(primary_url: str | None = None, *, log=None) -> dict:
         "reachable": resolved is not None,
         "discoveryEnabled": OLLAMA_DISCOVERY_ENABLED,
         "lastKnownUrl": last.get("url"),
+        "disabledServers": list(disabled_server_entries()),
     }
 
 

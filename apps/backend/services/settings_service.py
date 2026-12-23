@@ -7,6 +7,7 @@ from commonlib.llm_profile import text_model
 from commonlib.observability import get_logger
 from commonlib.ollama_config import OLLAMA_DOCKER_BASE_URL, OLLAMA_HOST_BASE_URL, OLLAMA_HOST_FROM_DOCKER_BASE_URL, get_configured_ollama_url
 from commonlib.ollama_discovery import discovery_status as ollama_discovery_status, list_available_ollama_urls
+from commonlib.ollama_server_registry import disabled_server_entries
 from repositories.scrapper_state_repository import ScrapperStateRepository
 
 logger = get_logger("backend.services.settings_service")
@@ -70,11 +71,12 @@ def update_scrapper_state(state: dict) -> dict:
 
 
 def _auto_assign_servers(modules: list[dict], available: list[dict]) -> dict[str, str]:
-    urls = [s["url"] for s in available]
+    enabled = [s for s in available if not s.get("disabled")]
+    urls = [s["url"] for s in enabled]
     if not urls:
         return {}
-    lan = [s["url"] for s in available if s.get("isLan")]
-    local = [s["url"] for s in available if not s.get("isLan")]
+    lan = [s["url"] for s in enabled if s.get("isLan")]
+    local = [s["url"] for s in enabled if not s.get("isLan")]
     picks = (lan + local) or urls
     assigned = {}
     used: set[str] = set()
@@ -118,7 +120,7 @@ def get_ollama_discovery() -> dict:
             options.append(configured)
         resolvedModel = (getEnvFile(item["modelEnvKey"], "") or "").strip() or text_model()
         rows.append({**item, **status, "configured": configured, "suggested": suggested, "options": options, "available": available, "resolvedModel": resolvedModel})
-    return {"modules": rows, "available": available}
+    return {"modules": rows, "available": available, "disabledServers": list(disabled_server_entries())}
 
 
 def get_mysql_discovery() -> dict:

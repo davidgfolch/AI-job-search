@@ -37,6 +37,8 @@ POLL_SECONDS = 1.0
 LOCK_NAME = "ollama_inference.lock"
 
 _local = threading.local()
+_active_lock = threading.Lock()
+_active_count = 0
 
 
 def activity_dir() -> Path:
@@ -136,6 +138,26 @@ def _leave() -> None:
     _local.depth = getattr(_local, "depth", 1) - 1
 
 
+def _process_active() -> int:
+    with _active_lock:
+        return _active_count
+
+
+def _mark_active(owner: str | None) -> None:
+    global _active_count
+    with _active_lock:
+        _active_count += 1
+        _write_marker(True, owner=owner)
+
+
+def _mark_idle(owner: str | None) -> None:
+    global _active_count
+    with _active_lock:
+        _active_count = max(0, _active_count - 1)
+        if _active_count == 0:
+            _write_marker(False, owner=owner)
+
+
 @contextmanager
 def request_slot(priority: str = HIGH_PRIORITY, timeout: float = SLOT_WAIT_SECONDS, owner: str | None = None) -> Iterator[bool]:
     """Hold the inference slot for the duration of the block.
@@ -151,14 +173,21 @@ def request_slot(priority: str = HIGH_PRIORITY, timeout: float = SLOT_WAIT_SECON
             _leave()
         return
     try:
-        acquired, fd = _open_slot(priority == HIGH_PRIORITY, timeout)
+        if priority == LOW_PRIORITY and _process_active() > 0:
+            acquired, fd = False, None
+        else:
+            acquired, fd = _open_slot(priority == HIGH_PRIORITY, timeout)
+            if not acquired and priority == HIGH_PRIORITY and _process_active() > 0:
+                # Another thread of this process holds the OS slot (Windows has exclusive
+                # locks only): share the process' slot instead of blocking the parallel call.
+                acquired, fd = True, None
         if acquired:
-            _write_marker(True, owner=owner)
+            _mark_active(owner)
         try:
             yield acquired
         finally:
             if acquired:
-                _write_marker(False, owner=owner)
+                _mark_idle(owner)
             if fd is not None:
                 unlock(fd)
                 os.close(fd)

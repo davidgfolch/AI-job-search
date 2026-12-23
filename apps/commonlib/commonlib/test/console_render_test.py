@@ -190,6 +190,8 @@ class TestColumnOrder:
         out = stripAnsi(capsys.readouterr().out)
         assert out.index("[info") < out.index("[order.case]") < out.index("jobs.skipped") < out.index("message=") < out.index("reason=") < out.index("wait_seconds=")
         assert "module=" not in out
+        assert "thread_id=" not in out
+        assert out.split("[order.case]")[0].rstrip().split()[-1].isdigit()
         get_logger("order.case").info("job.started", job_id=7)
         out = stripAnsi(capsys.readouterr().out)
         assert out.index("[info") < out.index("[order.case]") < out.index("job.started") < out.index("job_id=7")

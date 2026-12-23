@@ -18,6 +18,7 @@ import requests
 
 from commonlib.observability import get_logger
 from commonlib.ollama_activity import request_slot
+from commonlib.ollama_server_slot import server_slot
 from commonlib.ollama_config import get_num_predict, get_num_ctx, get_repeat_penalty, get_think, strip_provider_prefix
 from commonlib.ollama_probe import (  # re-exports: existing importers treat this module as the entry point
     INFERENCE_PROBE_TIMEOUT, PROBE_TIMEOUT, _ping_url, forget_server, healthy_urls, ping_ollama, resolve_ollama_url,  # noqa: F401
@@ -25,6 +26,7 @@ from commonlib.ollama_probe import (  # re-exports: existing importers treat thi
 
 logger = get_logger("commonlib.ollama_client")
 RETRY_DELAYS = (0, 1, 3)
+BUSY_RETRY_SECONDS = 0.2
 
 
 @dataclass(frozen=True)
@@ -81,14 +83,31 @@ def _query_url(url: str, payload: dict, timeout: int, log) -> OllamaResponse | N
 
 
 def _generate_first_reachable(primary_url: str | None, payload: dict, timeout: int, log) -> OllamaResponse | None:
-    """Send the job to each server `healthy_urls` considers capable of running it;
-    the generator probes lazily, so a candidate is only considered after the
-    previous one returned nothing."""
-    for url in healthy_urls(primary_url, payload, log):
-        result = _query_url(url, payload, timeout, log)
-        if result is not None:
-            return result
-    return None
+    """Send the job to the first ready server with a free slot, in `healthy_urls` order.
+
+    A busy server (one in-flight request of its own) is skipped in favour of the
+    next idle enabled server. When every ready server is busy, wait for one to
+    free up instead of failing the job; a server that answered and failed is not
+    retried in this call."""
+    failed: set[str] = set()
+    deadline = time.monotonic() + max(1, timeout)
+    while True:
+        saw_busy = False
+        for url in healthy_urls(primary_url, payload, log):
+            if url in failed:
+                continue
+            with server_slot(url) as acquired:
+                if not acquired:
+                    saw_busy = True
+                    log.debug("ollama.server_busy_skip", base_url=url)
+                    continue
+                result = _query_url(url, payload, timeout, log)
+            if result is not None:
+                return result
+            failed.add(url)
+        if not saw_busy or time.monotonic() >= deadline:
+            return None
+        time.sleep(BUSY_RETRY_SECONDS)
 
 
 def _log_response(result: OllamaResponse, log):

@@ -32,12 +32,13 @@ entrypoint can select it after a shared module already logged:
 `commonlib.sql.query_executor` and `commonlib.ollama_client` build their loggers at
 import time, before the entrypoint runs.
 
-`CONSOLE_RECORD` renders `timestamp [level] [app.module] event message=... fields...`: the
-bracket shows the app and the emitting module (`module`, falling back to the app name),
-`message` is the first named field so a human phrase is never buried in the middle of
-the field list no matter where the call put it, and records without `message` render
-exactly as before with the remaining fields last. The renderer only affects stdout,
-never the JSONL (which keeps `logger` and `module` as separate fields).
+`CONSOLE_RECORD` renders `timestamp [level] thread_id [app.module] event message=... fields...`:
+the thread id is a prefix, the level is padded to the width of `error` and longer names are
+shortened (`warning` becomes `warn`), the bracket shows the app and the emitting module
+(`module`, falling back to the app name), `message` is the first named field so a human
+phrase is never buried in the middle of the field list no matter where the call put it, and
+records without `message` render exactly as before with the remaining fields last. The
+renderer only affects stdout, never the JSONL (which keeps `logger` and `module` as separate fields).
 """
 import sys
 
@@ -60,11 +61,25 @@ _BASE_RENDERER = structlog.dev.ConsoleRenderer()
 # and the app/module tag follows it, and `message` stays the first named field right
 # after the prefix. The default column (`key=""`) is what structlog requires to fall back
 # on for every remaining field, rendered after the columns below in sorted key order.
+class _ShortLevelColumnFormatter:
+    """Pad levels to the width of `error` (5) and shorten longer names."""
+    _ALIASES = {"warning": "warn", "critical": "crit", "exception": "error", "notset": "unset"}
+    def __init__(self, base):
+        styles = {self._ALIASES.get(key, key)[:5]: value for key, value in (base.level_styles or {}).items()}
+        self._formatter = structlog.dev.LogLevelColumnFormatter(styles, base.reset_style, width=5)
+    def __call__(self, key: str, value: object) -> str:
+        level = str(value)
+        return self._formatter(key, self._ALIASES.get(level, level)[:5])
+
+
 _DEFAULT_COLUMN = structlog.dev.Column("", _BASE_RENDERER._default_column_formatter)
 _MESSAGE_COLUMN = structlog.dev.Column("message", _BASE_RENDERER._default_column_formatter)
 _PREFIX_ORDER = ("timestamp", "level", "logger", "logger_name", "event")
 _BY_KEY = {col.key: col for col in _BASE_RENDERER.columns if col.key}
+_BY_KEY["level"] = structlog.dev.Column("level", _ShortLevelColumnFormatter(_BY_KEY["level"].formatter))
+_THREAD_COLUMN = structlog.dev.Column("thread_id", structlog.dev.KeyValueColumnFormatter(key_style=None, value_style="\x1b[36m", reset_style="\x1b[0m", value_repr=str))
 _PREFIX_COLUMNS = [_BY_KEY.pop(key) for key in _PREFIX_ORDER if key in _BY_KEY]
+_PREFIX_COLUMNS.insert(2, _THREAD_COLUMN)
 _REST_COLUMNS = [col for col in _BASE_RENDERER.columns if col.key in _BY_KEY]
 _CONSOLE_RENDERER = structlog.dev.ConsoleRenderer(columns=[_DEFAULT_COLUMN, *_PREFIX_COLUMNS, *_REST_COLUMNS, _MESSAGE_COLUMN])
 _JSON_RENDERER = structlog.processors.JSONRenderer()

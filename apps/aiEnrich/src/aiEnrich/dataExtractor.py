@@ -1,3 +1,4 @@
+import threading
 import time
 from typing import List
 
@@ -42,6 +43,12 @@ totalCount = 0
 total = 0
 jobErrors = set[tuple[int, str]]()
 _batch_start = 0.0
+_state_lock = threading.Lock()
+
+
+def _record_job_error(job_id: int, message: str) -> None:
+    with _state_lock:
+        jobErrors.add((job_id, message))
 
 
 def begin_batch() -> None:
@@ -123,15 +130,16 @@ def _process_job_safe(
                 _handle_error(repo, id, title, company, ex, process_name)
     except Exception as e:
         logger.error("job.critical_error", job_id=id, error=str(e))
-    totalCount += 1
     duration = time.time() - start_time
-    if skipped:
-        collector.record_job_skipped("aiEnrich")
-    else:
-        collector.record_job("aiEnrich", duration, success)
-    collector.persist_if_due(60)
-    stopWatch.end()
-    footer(live_total, idx, totalCount, jobErrors, time.time() - _batch_start, duration, config=repo.config_for_job(id) or "NONE")
+    with _state_lock:
+        totalCount += 1
+        if skipped:
+            collector.record_job_skipped("aiEnrich")
+        else:
+            collector.record_job("aiEnrich", duration, success)
+        collector.persist_if_due(60)
+        stopWatch.end()
+        footer(live_total, idx, totalCount, jobErrors, time.time() - _batch_start, duration, config=repo.config_for_job(id) or "NONE")
 
 
 def _save(repo: AiEnrichRepository, id, result: dict):
@@ -173,7 +181,7 @@ def _mark_enrich_error(repo: AiEnrichRepository, id, title, company, reason: str
     RETRY_ERROR_PREFIX if it fails again, which keeps a job that can never be enriched from looping.
     """
     logger.error("job.enrich_failed", job_id=id, title=title, company=company, reason=reason, config=repo.config_for_job(id) or "NONE")
-    jobErrors.add((id, f"{title} - {company}: {reason}"))
+    _record_job_error(id, f"{title} - {company}: {reason}")
     _persist_enrich_error(repo, id, reason, process_name)
 
 
@@ -187,5 +195,5 @@ def _persist_enrich_error(repo: AiEnrichRepository, id, error_msg, process_name:
 
 def _handle_error(repo: AiEnrichRepository, id, title, company, ex, process_name):
     logger.exception("job.failed", job_id=id, title=title, company=company, error=str(ex), config=repo.config_for_job(id) or "NONE")
-    jobErrors.add((id, f"{title} - {company}: {ex}"))
+    _record_job_error(id, f"{title} - {company}: {ex}")
     _persist_enrich_error(repo, id, ex, process_name)

@@ -17,6 +17,7 @@ OLLAMA_DISCOVERY_ENABLED = os.getenv("COMMONLIB_OLLAMA_DISCOVERY", "True").strip
 OLLAMA_DISCOVERY_PORT = 11434
 AUTO_URL_SPECS = ("auto", "discover", "lan-auto")
 LAN_AUTO_SPECS = ("lan-auto",)
+DISABLED_SERVERS_ENV = "COMMONLIB_OLLAMA_DISABLED_SERVERS"
 
 _LAST_OLLAMA_SERVER: dict = {"url": None, "ip": None, "is_lan": False}
 _DEFAULT_LOCAL_HOSTS = ("localhost", "127.0.0.1", "host.docker.internal", "ollama")
@@ -43,6 +44,38 @@ def _host_ip(url: str) -> str:
         return socket.gethostbyname(host)
     except Exception:
         return host
+
+
+def disabled_server_entries() -> tuple[str, ...]:
+    """Servers turned off in /settings (`COMMONLIB_OLLAMA_DISABLED_SERVERS`, CSV of URLs or hosts)."""
+    return getEnvList(DISABLED_SERVERS_ENV)
+
+
+def _normalise_server_url(value: str) -> str:
+    value = (value or "").strip().lower().rstrip("/")
+    if value and "://" not in value:
+        return f"http://{value}"
+    return value
+
+
+def is_server_disabled(url: str) -> bool:
+    """True when `url` (or its host/IP) is listed in `COMMONLIB_OLLAMA_DISABLED_SERVERS`."""
+    entries = disabled_server_entries()
+    if not entries or not url:
+        return False
+    parts = urlsplit(url if "://" in url else f"http://{url}")
+    host = (parts.hostname or "").lower()
+    netloc = (parts.netloc or "").lower()
+    normalised = _normalise_server_url(url)
+    keys = {host, netloc, normalised, _host_ip(url).lower()}
+    for entry in entries:
+        raw = entry.strip().lower().rstrip("/")
+        if not raw:
+            continue
+        entry_host = (urlsplit(raw).hostname or raw) if "://" in raw else raw.split(":", 1)[0]
+        if raw in keys or entry_host in keys or _normalise_server_url(raw) == normalised:
+            return True
+    return False
 
 
 def _is_lan_url(url: str) -> bool:
@@ -75,5 +108,29 @@ def _discover_ollama_lan_url(log=None, *, exclude_local: bool = False) -> str | 
     if not host:
         return None
     url = f"http://{host}:{OLLAMA_DISCOVERY_PORT}"
+    if is_server_disabled(url):
+        return None
     log.info("ollama.lan_discovered", base_url=url, exclude_local=exclude_local)
     return url
+
+
+def _discover_ollama_lan_urls(log=None, *, exclude_local: bool = False) -> list[str]:
+    """Every enabled LAN Ollama server URL, first the cached/last-discovered one."""
+    if not OLLAMA_DISCOVERY_ENABLED:
+        return []
+    log = log or logger
+    urls: list[str] = []
+    first = _discover_ollama_lan_url(log, exclude_local=exclude_local)
+    if first:
+        urls.append(first)
+    try:
+        from commonlib.network.ollama_resolve import auto_discover_hosts
+        hosts = auto_discover_hosts(exclude_local=exclude_local)
+    except Exception as e:
+        log.warning("ollama.discovery_failed", error=str(e))
+        hosts = []
+    for host in hosts or []:
+        url = f"http://{host}:{OLLAMA_DISCOVERY_PORT}"
+        if url not in urls and not is_server_disabled(url):
+            urls.append(url)
+    return urls

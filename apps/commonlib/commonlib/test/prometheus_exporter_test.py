@@ -1,3 +1,4 @@
+import json
 from unittest.mock import patch, mock_open
 from commonlib.prometheus_exporter import build_prometheus_metrics, build_log_metrics
 
@@ -176,3 +177,21 @@ def test_build_log_metrics_survives_non_object_lines():
          patch("builtins.open", mock_open(read_data=log_data)):
         result = build_log_metrics()
     assert 'ai_enrich_job_duration_seconds{job_id="7"' in result.decode()
+
+
+def test_build_log_metrics_attributes_results_to_active_server(tmp_path):
+    enrich = tmp_path / "aiEnrich.jsonl"
+    skill = tmp_path / "aiEnrichSkill.jsonl"
+    enrich.write_text("\n".join(json.dumps(e) for e in [
+        {"event": "ollama.dispatch", "base_url": "http://host.docker.internal:11434", "thread_id": 1},
+        {"event": "ollama.response", "base_url": "http://host.docker.internal:11434/", "thread_id": 1},
+        {"event": "job.result", "job_id": "job-1", "duration": 12.5, "thread_id": 1},
+    ]) + "\n", encoding="utf-8")
+    skill.write_text("\n".join(json.dumps(e) for e in [
+        {"event": "ollama.dispatch", "base_url": "http://192.168.1.139:11434", "thread_id": 2},
+        {"event": "skill.result", "skill": "Java", "duration": 7.5, "thread_id": 2},
+    ]) + "\n", encoding="utf-8")
+    with patch("commonlib.prometheus_exporter.resolve_read_path", side_effect=lambda source: str(enrich if source.endswith("aiEnrich.jsonl") else skill)):
+        output = build_log_metrics().decode()
+    assert 'ai_enrich_server_duration_seconds{item="job-1",module="aiEnrich",server="http://host.docker.internal:11434"} 12.5' in output
+    assert 'ai_enrich_server_duration_seconds{item="Java",module="aiEnrichSkill",server="http://192.168.1.139:11434"} 7.5' in output

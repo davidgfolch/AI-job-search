@@ -1,3 +1,5 @@
+import threading
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from typing import Callable
 from commonlib.observability import get_logger, log_batch_inference_start
 from commonlib.stopWatch import StopWatch
@@ -24,15 +26,23 @@ def process_skill_enrichment(
     fetch_names_fn: Callable = None,
     limit: int = 10,
     check_empty_description_only: bool = True,
-    should_stop_fn: Callable[[], bool] = None
+    should_stop_fn: Callable[[], bool] = None,
+    max_workers: int = 1,
+    repository_lock=None,
 ) -> int:
-    """Run the shared enrichment loop over a repository, keeping DB access out of services."""
+    """Run the shared enrichment loop over a repository, keeping DB access out of services.
+
+    `max_workers > 1` keeps up to that many generations in flight and refills a
+    free worker as soon as one finishes (one server per idle Ollama server); DB work stays guarded by `repository_lock`.
+    """
     fetch_names = fetch_names_fn if fetch_names_fn else repository.fetch_pending_skill_names
     names = fetch_names(limit, check_empty_description_only)
     if not names:
         log_no_pending_skills(limit)
         return 0
     logger.info("skill.enrich_started", count=len(names), limit=limit, check_empty_description_only=check_empty_description_only)
+    if max_workers > 1 and len(names) > 1:
+        return _process_parallel_skills(repository, generate_description_fn, names, should_stop_fn, max_workers, repository_lock or threading.Lock())
     count = 0
     stop_watch = StopWatch()
     for i, name in enumerate(names):
@@ -78,6 +88,85 @@ def process_skill_enrichment(
         if i + 1 < len(names) and should_stop_fn and should_stop_fn():
             logger.info("skill.enrich_preempted", remaining=len(names) - i - 1, reason="preempted")
             break
+    logger.info("skill.enrich_completed", updated=count, count=len(names))
+    return count
+
+
+def _persist_generation(repository, name, result, lock) -> bool:
+    normalized = _normalize_generation_result(result)
+    if normalized is None:
+        logger.warning("skill.invalid_result", name=name, result_type=type(result).__name__)
+        return False
+    description, category, learning_path = normalized
+    if not (description and "Error" not in description):
+        logger.warning("skill.description_failed", name=name)
+        return False
+    result_log = {
+        "description": description[:100] + "..." if len(description) > 100 else description,
+        "category": category,
+        "learning_path": len(learning_path),
+    }
+    logger.debug("skill.enriched", name=name, result=result_log)
+    logger.debug("skill.persisting", name=name, fields=["description", "category"] + (["learning_path"] if learning_path else []))
+    with lock:
+        repository.save_skill_result(name, description, category, learning_path)
+    return True
+
+
+def _process_parallel_skills(repository, generate_description_fn, names, should_stop_fn, max_workers: int, lock) -> int:
+    count = 0
+    stop = False
+    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        pending = {}
+        next_index = 0
+
+        def submit_next():
+            nonlocal next_index
+            while next_index < len(names) and len(pending) < max_workers:
+                name = names[next_index]
+                with lock:
+                    try:
+                        context = repository.fetch_skill_context(name)
+                    except Exception:
+                        context = ""
+                pending[pool.submit(generate_description_fn, name, context)] = (next_index, name)
+                next_index += 1
+
+        submit_next()
+        while pending and not stop:
+            done, _ = wait(pending, return_when=FIRST_COMPLETED)
+            for future in done:
+                if stop:
+                    break
+                i, name = pending.pop(future)
+                log_batch_inference_start(logger, batch_size=1, batch_type="skills", current=i + 1, total=len(names))
+                try:
+                    result = future.result()
+                except BackendUnavailable:
+                    logger.error("skill.enrich_aborted", name=name, reason="backend_unavailable", remaining=len(names) - i - 1)
+                    stop = True
+                    break
+                except Exception:
+                    logger.exception("skill.enrich_failed", name=name)
+                    continue
+                try:
+                    if _persist_generation(repository, name, result, lock):
+                        count += 1
+                except Exception:
+                    logger.exception("skill.enrich_failed", name=name)
+                with lock:
+                    priority = next_index < len(names) and repository.has_requested_enrichment()
+                    preempted = next_index < len(names) and should_stop_fn is not None and should_stop_fn()
+                if priority:
+                    logger.info("skill.enrich_preempted", remaining=len(names) - next_index, reason="priority_request")
+                    stop = True
+                elif preempted:
+                    logger.info("skill.enrich_preempted", remaining=len(names) - next_index, reason="preempted")
+                    stop = True
+            if not stop:
+                submit_next()
+        for future in pending:
+            future.cancel()
     logger.info("skill.enrich_completed", updated=count, count=len(names))
     return count
 

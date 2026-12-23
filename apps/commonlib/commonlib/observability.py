@@ -55,9 +55,14 @@ with no app frame above it. Passing `module=` as a log field is therefore a bug,
 overwrites the value (hence `source_module` in `dashboard_repository`). `job_id` is bound
 once per unit of work with `job_log_context`, so records emitted by shared helpers such as
 `commonlib.sql.query_executor` carry the same id as the call sites around them.
+
+`thread_id` is stamped on every record from `threading.get_ident()`, so parallel workers
+can be told apart in the log stream; the console renderer shows it as a prefix after the
+level.
 """
 import os
 import sys
+import threading
 
 import structlog
 
@@ -126,6 +131,12 @@ def stamp_caller_module(logger, method_name, event_dict: dict) -> dict:  # noqa:
     return event_dict
 
 
+def stamp_thread_id(logger, method_name, event_dict: dict) -> dict:  # noqa: ARG001 - structlog processor signature
+    """Stamp the id of the thread that emitted the record."""
+    event_dict.setdefault("thread_id", threading.get_ident())
+    return event_dict
+
+
 def configure_logging(app_name: str | None = None, console: str | None = None) -> str:
     """Configure structlog once and name the JSONL output after `app_name`.
 
@@ -149,6 +160,7 @@ def configure_logging(app_name: str | None = None, console: str | None = None) -
         processors=[
             structlog.contextvars.merge_contextvars,
             stamp_caller_module,
+            stamp_thread_id,
             structlog.processors.add_log_level,
             structlog.processors.TimeStamper(fmt="iso", key="timestamp"),
             structlog.processors.format_exc_info,

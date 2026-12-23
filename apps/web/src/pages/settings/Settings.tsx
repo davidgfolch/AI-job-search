@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import PageHeader from '../common/components/PageHeader';
-import { settingsApi, type MysqlDiscovery, type OllamaDiscoveryModule } from './api/SettingsApi';
+import { settingsApi, type MysqlDiscovery, type OllamaDiscoveryModule, type OllamaServer } from './api/SettingsApi';
 import { groupSettingsByKey } from './utils/SettingsUtils';
 import MessageContainer from '../common/components/core/MessageContainer';
 import { useEnvSettings } from '../common/hooks/useEnvSettings';
@@ -15,6 +15,8 @@ export default function Settings() {
     const [envSettings, setEnvSettings] = useState<Record<string, string>>({});
     const [scrapperState, setScrapperState] = useState<string>('');
     const [ollamaDiscovery, setOllamaDiscovery] = useState<OllamaDiscoveryModule[]>([]);
+    const [ollamaAvailable, setOllamaAvailable] = useState<OllamaServer[]>([]);
+    const [disabledServers, setDisabledServers] = useState<string[]>([]);
     const [mysqlDiscovery, setMysqlDiscovery] = useState<MysqlDiscovery | null>(null);
     const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -36,7 +38,8 @@ export default function Settings() {
         if (mysql.persisted && mysql.persistedValue) persisted[mysql.envKey] = mysql.persistedValue;
         const modules = (ollama.modules || []).map(m => {
             const cfg = (m.configured || '').trim();
-            if ((!cfg || cfg === 'auto') && m.suggested && (m.available || []).length > 1) {
+            const enabledCount = (m.available || []).filter(s => !s.disabled).length;
+            if ((!cfg || cfg === 'auto') && m.suggested && enabledCount > 1) {
                 persisted[m.envKey] = m.suggested;
                 void settingsApi.updateEnvSetting(m.envKey, m.suggested);
                 return { ...m, configured: m.suggested };
@@ -44,6 +47,8 @@ export default function Settings() {
             return m;
         });
         setOllamaDiscovery(modules);
+        setOllamaAvailable(ollama.available || modules[0]?.available || []);
+        setDisabledServers(ollama.disabledServers || []);
         setMysqlDiscovery(mysql);
         if (Object.keys(persisted).length) setEnvSettings(prev => ({ ...prev, ...persisted }));
     }, []);
@@ -82,6 +87,26 @@ export default function Settings() {
         setTimeout(() => setMessage(null), 3000);
     };
 
+    const handleToggleServer = async (url: string, enable: boolean) => {
+        const current = new Set(disabledServers);
+        if (enable) current.delete(url); else current.add(url);
+        const next = [...current];
+        const previous = envSettings.COMMONLIB_OLLAMA_DISABLED_SERVERS;
+        const value = next.join(',');
+        setEnvSettings({ ...envSettings, COMMONLIB_OLLAMA_DISABLED_SERVERS: value });
+        setDisabledServers(next);
+        try {
+            await updateSettings('COMMONLIB_OLLAMA_DISABLED_SERVERS', value);
+            await loadDiscovery();
+            setMessage({ text: `${url} ${enable ? 'enabled' : 'disabled'}`, type: 'success' });
+        } catch {
+            setEnvSettings({ ...envSettings, COMMONLIB_OLLAMA_DISABLED_SERVERS: previous });
+            setDisabledServers(disabledServers);
+            setMessage({ text: `Failed to update ${url}`, type: 'error' });
+        }
+        setTimeout(() => setMessage(null), 3000);
+    };
+
     const handleEnvUpdateAll = async () => {
         try { const updated = await settingsApi.updateEnvSettingsBulk(envSettings); setEnvSettings(updated); setMessage({ text: `Settings saved successfully`, type: 'success' }); setTimeout(() => setMessage(null), 3000); }
         catch { setMessage({ text: `Failed to update settings`, type: 'error' }); }
@@ -112,7 +137,7 @@ export default function Settings() {
                 <MessageContainer message={displayedMessage} error={null} onDismissMessage={() => { setDismissedEnvError(true); setMessage(null); }} />
                 <div className="settings-container">
                     <LlmProviders envSettings={envSettings} setEnvSettings={setEnvSettings} onSave={handleProviderChange} ollamaDiscovery={ollamaDiscovery} />
-                    <DiscoverySection ollama={ollamaDiscovery} mysql={mysqlDiscovery} onSelect={handleProviderChange} />
+                    <DiscoverySection ollama={ollamaDiscovery} mysql={mysqlDiscovery} onSelect={handleProviderChange} available={ollamaAvailable} disabledServers={disabledServers} onToggleServer={handleToggleServer} />
                     <div className="settings-section env-variables-section">
                         <div className="env-section-header"><h2>Environment Variables (.env.local overrides)</h2><button className="env-save-btn" onClick={handleEnvUpdateAll}>Save</button></div>
                         <div className="env-groups-container">

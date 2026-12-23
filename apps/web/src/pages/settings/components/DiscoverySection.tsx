@@ -1,5 +1,5 @@
 import { FormField } from '../../common/components/core/FormField';
-import { type MysqlDiscovery, type OllamaDiscoveryModule } from '../api/SettingsApi';
+import { type MysqlDiscovery, type OllamaDiscoveryModule, type OllamaServer } from '../api/SettingsApi';
 
 const optionLabel = (m: OllamaDiscoveryModule, o: string) => {
     if (o === 'auto') return `Auto (suggested: ${m.suggested || 'none'})`;
@@ -9,11 +9,22 @@ const optionLabel = (m: OllamaDiscoveryModule, o: string) => {
     return o;
 };
 
-export default function DiscoverySection({ ollama, mysql, onSelect }: { ollama: OllamaDiscoveryModule[]; mysql: MysqlDiscovery | null; onSelect: (key: string, value: string) => Promise<void> }) {
+export default function DiscoverySection({ ollama, mysql, onSelect, available = [], disabledServers = [], onToggleServer }: {
+    ollama: OllamaDiscoveryModule[];
+    mysql: MysqlDiscovery | null;
+    onSelect: (key: string, value: string) => Promise<void>;
+    available?: OllamaServer[];
+    disabledServers?: string[];
+    onToggleServer?: (url: string, enable: boolean) => Promise<void>;
+}) {
+    const discovered = available.length ? available : Array.from(
+        new Map((ollama.flatMap(m => m.available || [])).map(s => [s.url, s])).values()
+    );
+    const isDisabled = (s: OllamaServer) => s.disabled ?? disabledServers.includes(s.url);
     return (
         <div className="settings-section discovery-section">
             <h2>Service discovery</h2>
-            <p className="llm-providers-hint">Auto picks an available Ollama (LAN first). When several are found, modules are assigned different servers by default; you can override per module. Selections are saved as-is.</p>
+            <p className="llm-providers-hint">Auto picks an available Ollama (LAN first). When several are found, modules are assigned different servers by default; each worker sends parallel requests to the idle enabled servers. Disable a server here to keep it out of selection.</p>
             <div className="llm-providers-flex">
                 {ollama.map(m => (
                     <div key={m.envKey} className="llm-provider-group">
@@ -36,6 +47,22 @@ export default function DiscoverySection({ ollama, mysql, onSelect }: { ollama: 
                     </div>
                 )}
             </div>
+            {discovered.length > 0 && (
+                <div className="discovery-servers">
+                    <h3>Discovered Ollama servers</h3>
+                    {discovered.map(s => (
+                        <label key={s.url} className="discovery-server-item">
+                            <input
+                                type="checkbox"
+                                checked={!isDisabled(s)}
+                                aria-label={`Enable ${s.url}`}
+                                onChange={e => void onToggleServer?.(s.url, e.target.checked)}
+                            />
+                            <span>{s.url} ({s.ip}{s.isLan ? ', LAN' : ', local'})</span>
+                        </label>
+                    ))}
+                </div>
+            )}
         </div>
     );
 }

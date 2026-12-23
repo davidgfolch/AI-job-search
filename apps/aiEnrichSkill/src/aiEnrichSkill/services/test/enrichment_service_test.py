@@ -88,6 +88,7 @@ def test_enrich_ollama_delegates_to_shared_service(_mock_backend, mock_process):
     mock_process.assert_called_once()
     assert mock_process.call_args[0][0] is repository
     assert mock_process.call_args.kwargs.get("should_stop_fn") is None
+    assert {"max_workers", "repository_lock"} <= mock_process.call_args.kwargs.keys()
 
 @patch("aiEnrichSkill.services.enrichment_service.collector")
 @patch("aiEnrichSkill.services.enrichment_service.validate_learning_paths")

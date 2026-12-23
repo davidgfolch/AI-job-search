@@ -114,6 +114,16 @@ class TestQueryOllama:
         assert query_ollama("prompt") is None
         post.assert_not_called()
 
+    def test_busy_server_is_skipped_for_the_next_idle_one(self, post, monkeypatch, tmp_path):
+        from commonlib.ollama_server_slot import server_slot
+        monkeypatch.setenv("COMMONLIB_OLLAMA_ACTIVITY_DIR", str(tmp_path))
+        monkeypatch.setattr(CANDIDATES, lambda *a, **k: (OLLAMA_DOCKER_TEST_URL, OLLAMA_TEST_URL))
+        with server_slot(OLLAMA_DOCKER_TEST_URL) as held:
+            assert held is True
+            assert query_ollama("prompt") == "x"
+        assert post.call_count == 1
+        assert post.call_args[0][0] == f"{OLLAMA_TEST_URL}/api/generate"
+
 
 class TestQueryLanDiscovery:
 

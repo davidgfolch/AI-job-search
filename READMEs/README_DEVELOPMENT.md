@@ -266,7 +266,7 @@ This is what makes the per-job duration gauge work: `job.result` carries the sam
 | Never log secrets, env values, SQL bind values, CV text, or model prompts/answers | log lengths, ids, names, counts, durations instead |
 | Never log whole documents or large blobs | pass ids and counts as fields |
 
-Records carry `event`, `module` (the calling app module), `logger` (the app name), `level`, and an ISO `timestamp`, plus whatever fields the call site passes.
+Records carry `event`, `module` (the calling app module), `logger` (the app name), `level`, `thread_id` (the emitting thread), and an ISO `timestamp`, plus whatever fields the call site passes.
 
 **Batch progress and idle countdowns are records, not prints.** `commonlib.ai_helpers.footer()` ends a batch: it logs `ai.batch_completed` with the `n/m` counters and fields, and puts the human progress line in `console=`, so the counters stay queryable and `docker-compose logs` still reads as a progress line. The line is printed once per job, so it is suited to a batch of thousands, not a per-item loop; a per-item loop belongs to `printJob()`.
 
@@ -286,7 +286,7 @@ logger.info("linkedin.job.processed", job_id=job_id, insert_id=id,
 | `CONSOLE_RECORD` (default) | the `console=` text if present, otherwise the rendered record | every record |
 | `CONSOLE_MESSAGE` | the `console=` text only, with no timestamp, level, or event name | every record |
 
-In `CONSOLE_RECORD` a rendered record reads `timestamp [app] [level] event message=... fields...`: the `[app]` tag sits right after the timestamp so a container line names the app before anything else, `message=...` is the first named field, right after the prefix, because the sentence is what a person reads first; the remaining fields follow in sorted order. The positions come from the columns, so they hold wherever the call placed `message`. A record without `message` renders exactly as before.
+In `CONSOLE_RECORD` a rendered record reads `timestamp [level] thread_id [app.module] event message=... fields...`: the thread id is a plain prefix after the level so parallel workers can be told apart at a glance, the level is padded to 5 characters (the width of `error`) and longer names are shortened (`warning` becomes `warn`), the bracket names the app and module, `message=...` is the first named field, right after the prefix, because the sentence is what a person reads first; the remaining fields follow in sorted order. The positions come from the columns, so they hold wherever the call placed `message`. A record without `message` renders exactly as before.
 
 `CONSOLE_MESSAGE` is how an app keeps a quiet, old-style console: a record without `console=` is written to the JSONL and never reaches stdout, which also mutes the chatter of the shared `commonlib` modules the app imports. The scrapper is the reference implementation (`apps/scrapper/README.md`).
 

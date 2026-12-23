@@ -7,6 +7,7 @@ from commonlib.systemUtil import isDocker
 from repositories.dashboard_repository import DashboardRepository
 
 from .dashboard_health import get_infrastructure_status
+from .dashboard_ollama import get_ollama_observability
 from .dashboard_utils import (
     _determine_status, _display_name, _pick_freshest,
 )
@@ -68,6 +69,7 @@ def get_services_status() -> dict:
     infrastructure = get_infrastructure_status(_repo)
     by_name = {entry["name"]: entry for entry in infrastructure}
     ollama = by_name["ollama"]
+    ollama_obs = get_ollama_observability()
     return {
         "services": services,
         "infrastructure": infrastructure,
@@ -77,6 +79,8 @@ def get_services_status() -> dict:
             "serverIp": ollama.get("serverIp"),
             "isLan": ollama.get("isLan", False),
             "recentErrors": ollama.get("recentErrors", []),
+            "servers": ollama_obs.get("servers", []),
+            "modules": ollama_obs.get("modules", []),
         },
         "llmBackend": LLM_BACKEND,
         "prometheus": _health_alias(by_name["prometheus"]),

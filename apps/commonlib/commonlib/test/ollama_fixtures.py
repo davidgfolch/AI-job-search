@@ -13,6 +13,7 @@ SLEEP = "time.sleep"
 CANDIDATES = "commonlib.ollama_probe._candidate_urls"
 PROBE = "commonlib.ollama_probe._probe_inference"
 AUTO_DISCOVER = "commonlib.network.ollama_resolve.auto_discover_host"
+AUTO_DISCOVER_HOSTS = "commonlib.network.ollama_resolve.auto_discover_hosts"
 DISCOVERY_ENABLED = "commonlib.ollama_server_registry.OLLAMA_DISCOVERY_ENABLED"
 PROBE_CACHE_SECONDS = "commonlib.ollama_probe.PROBE_CACHE_SECONDS"
 FALLBACK_LOG = "ollama.fallback_active"
@@ -48,6 +49,7 @@ def clean_fallback_urls(monkeypatch):
 def no_lan_scan(monkeypatch):
     """The LAN scanner must never reach the real network from the unit suite."""
     monkeypatch.setattr(AUTO_DISCOVER, MagicMock(return_value=None))
+    monkeypatch.setattr(AUTO_DISCOVER_HOSTS, MagicMock(return_value=[]))
 
 
 @pytest.fixture(autouse=True)

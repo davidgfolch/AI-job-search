@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 
 from commonlib import ollama_server_registry
 from commonlib.ollama_server_registry import (
-    _discover_ollama_lan_url, _host_ip, _is_lan_url, _record_ollama_server, get_last_ollama_server,
+    _discover_ollama_lan_url, _host_ip, _is_lan_url, _record_ollama_server, get_last_ollama_server, is_server_disabled,
 )
 from commonlib.test.ollama_fixtures import (  # noqa: F401 - the autouse fixtures register by being imported here
     AUTO_DISCOVER, DISCOVERED_HOST, DISCOVERED_URL, clear_last_ollama_server, no_lan_scan,
@@ -40,6 +40,19 @@ class TestLocalHosts:
     def test_falls_back_to_defaults_when_unset(self, monkeypatch):
         monkeypatch.setattr(ollama_server_registry, "getEnvList", lambda _key: ())
         assert ollama_server_registry.local_hosts() == ("localhost", "127.0.0.1", "host.docker.internal", "ollama")
+
+
+class TestDisabledServers:
+
+    @pytest.mark.parametrize("entry, url, expected", [
+        ("http://192.168.1.50:11434", "http://192.168.1.50:11434/", True),
+        ("192.168.1.50", "http://192.168.1.50:11434", True),
+        ("host.docker.internal", "http://host.docker.internal:11434", True),
+        ("http://192.168.1.50:11434", "http://192.168.1.51:11434", False),
+    ], ids=["url", "ip", "host", "other-server"])
+    def test_is_server_disabled(self, monkeypatch, entry, url, expected):
+        monkeypatch.setenv("COMMONLIB_OLLAMA_DISABLED_SERVERS", entry)
+        assert is_server_disabled(url) is expected
 
 
 class TestLearnedServer:
@@ -83,3 +96,10 @@ class TestLanDiscovery:
         log = MagicMock()
         assert _discover_ollama_lan_url(log) is None
         assert log.warning.call_args[0][0] == "ollama.discovery_failed"
+
+    def test_lan_urls_include_every_enabled_discovered_host(self, monkeypatch):
+        monkeypatch.setattr(AUTO_DISCOVER, MagicMock(return_value=DISCOVERED_HOST))
+        monkeypatch.setattr("commonlib.network.ollama_resolve.auto_discover_hosts", MagicMock(return_value=[DISCOVERED_HOST, "192.168.1.60", "192.168.1.70"]))
+        monkeypatch.setenv("COMMONLIB_OLLAMA_DISABLED_SERVERS", "192.168.1.60")
+        urls = ollama_server_registry._discover_ollama_lan_urls(MagicMock())
+        assert urls == [DISCOVERED_URL, "http://192.168.1.70:11434"]

@@ -1,4 +1,5 @@
 from commonlib.network.discovery_cache import cached_discover
+from commonlib.network.discovery_cache_hosts import cached_discover_hosts
 from commonlib.network.ollama_discovery import (
     SPEC_LOCAL, SPEC_AUTO, discover_ollama_hosts, get_local_ip,
 )
@@ -17,6 +18,17 @@ def auto_discover_host(exclude_local: bool = False):
     except Exception as e:
         logger.warning("ollama.discovery_failed", error=str(e))
         return None
+
+
+def auto_discover_hosts(exclude_local: bool = False):
+    """Auto-discover every Ollama host on the LAN, using the shared cache."""
+    try:
+        tried = {get_local_ip()} if exclude_local else ()
+        tried = {host for host in tried if host}
+        return cached_discover_hosts("ollama_hosts", verify=verify_ollama, scan=discover_ollama_hosts, log=logger, tried=tried)
+    except Exception as e:
+        logger.warning("ollama.discovery_failed", error=str(e))
+        return []
 
 
 def resolve_ollama_host(spec="auto"):

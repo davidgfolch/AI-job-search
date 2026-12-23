@@ -22,8 +22,8 @@ import requests
 from commonlib.observability import get_logger
 from commonlib.ollama_config import ollama_candidate_urls
 from commonlib.ollama_server_registry import (  # noqa: F401 - re-exported: existing importers treat this module as the entry point
-    AUTO_URL_SPECS, LAN_AUTO_SPECS, OLLAMA_DISCOVERY_ENABLED, OLLAMA_DISCOVERY_PORT, _discover_ollama_lan_url, _host_ip,
-    _is_lan_url, _record_ollama_server, get_last_ollama_server,
+    AUTO_URL_SPECS, LAN_AUTO_SPECS, OLLAMA_DISCOVERY_ENABLED, OLLAMA_DISCOVERY_PORT, _discover_ollama_lan_url, _discover_ollama_lan_urls,
+    _host_ip, _is_lan_url, _record_ollama_server, get_last_ollama_server, is_server_disabled,
 )
 
 logger = get_logger("commonlib.ollama_probe")
@@ -37,7 +37,7 @@ _probed_servers: dict[str, float] = {}
 
 
 def _candidate_urls(primary_url: str | None) -> tuple[str, ...]:
-    return ollama_candidate_urls(primary_url)
+    return tuple(url for url in ollama_candidate_urls(primary_url) if not is_server_disabled(url))
 
 
 def _is_auto_spec(primary_url: str | None) -> bool:
@@ -71,7 +71,7 @@ def resolve_ollama_url(primary_url: str | None = None, timeout: int = PROBE_TIME
     # 1. Last-known server first: fresh probe, no cache. lan-auto skips reuse so current host is never selected.
     last = get_last_ollama_server()
     last_url = last.get("url") if last else None
-    if last_url and not exclude_local and _ping_url(last_url, timeout, log):
+    if last_url and not exclude_local and not is_server_disabled(last_url) and _ping_url(last_url, timeout, log):
         return last_url
     # 2. auto spec -> straight to LAN discovery.
     if _is_auto_spec(primary_url):
@@ -86,8 +86,8 @@ def resolve_ollama_url(primary_url: str | None = None, timeout: int = PROBE_TIME
     tried = {_host_ip(url) for url in candidates}
     resolved = next((url for url in candidates if _ping_url(url, timeout, log)), None)
     if resolved is None:
-        discovered = _discover_ollama_lan_url(log)
-        resolved = discovered if discovered is not None and _host_ip(discovered) not in tried else None
+        discovered = next((url for url in _discover_ollama_lan_urls(log) if _host_ip(url) not in tried), None)
+        resolved = discovered
     if resolved is not None:
         _record_ollama_server(resolved, log)
         if resolved != candidates[0] and resolved not in _logged_fallback_urls:
@@ -153,22 +153,32 @@ def healthy_urls(primary_url: str | None, payload: dict, log) -> Iterator[str]:
     and its gateway IP are the same server under two names)."""
     if _is_auto_spec(primary_url):
         exclude_local = _is_lan_auto_spec(primary_url)
+        seen: set[str] = set()
         last_url = (get_last_ollama_server() or {}).get("url")
-        last_ok = last_url and not exclude_local and _server_ready(last_url, payload, log)
-        discovered = last_url if last_ok else _discover_ollama_lan_url(log, exclude_local=exclude_local)
-        if discovered is not None and _server_ready(discovered, payload, log):
-            yield discovered
+        if last_url and not exclude_local and not is_server_disabled(last_url) and _host_ip(last_url) not in seen:
+            seen.add(_host_ip(last_url))
+            if _server_ready(last_url, payload, log):
+                yield last_url
+        for url in _discover_ollama_lan_urls(log, exclude_local=exclude_local):
+            if _host_ip(url) in seen:
+                continue
+            seen.add(_host_ip(url))
+            if _server_ready(url, payload, log):
+                yield url
         return
     candidates = _candidate_urls(primary_url)
     tried = {_host_ip(url) for url in candidates}
     # The server learned by a previous job (possibly a LAN one) is probed first,
     # so a cache hit never falls through to the discovery scan.
     last_url = (get_last_ollama_server() or {}).get("url")
-    if last_url and _host_ip(last_url) not in tried and _server_ready(last_url, payload, log):
+    if last_url and not is_server_disabled(last_url) and _host_ip(last_url) not in tried and _server_ready(last_url, payload, log):
         yield last_url
     for url in candidates:
         if _server_ready(url, payload, log):
             yield url
-    discovered = _discover_ollama_lan_url(log)
-    if discovered is not None and _host_ip(discovered) not in tried and _server_ready(discovered, payload, log):
-        yield discovered
+    for url in _discover_ollama_lan_urls(log):
+        if _host_ip(url) in tried:
+            continue
+        tried.add(_host_ip(url))
+        if _server_ready(url, payload, log):
+            yield url

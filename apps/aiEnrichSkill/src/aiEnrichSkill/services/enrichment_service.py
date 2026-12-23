@@ -1,8 +1,10 @@
+import threading
 import time
 
 from commonlib.ai_helpers import NO_DESCRIPTION_REASON
 from commonlib.observability import get_logger
 from commonlib.ollama_activity import is_busy
+from commonlib.ollama_parallel import get_ollama_max_parallel
 from commonlib.skill_learning_path import LearningPathLink
 from commonlib.services.metrics_collector import MetricsCollector
 from commonlib.services.skill_enricher_service import BackendUnavailable, process_skill_enrichment
@@ -91,21 +93,28 @@ def _enrich_ollama(repository: SkillRepository, ollama_base_url=None, fetch_name
         return 0
 
     categories = None
+    repo_lock = threading.Lock()
+
+    def load_categories():
+        nonlocal categories
+        if categories is None:
+            with repo_lock:
+                categories = ", ".join(repository.fetch_categories())
+        return categories
 
     def timed_generate(name, context):
-        nonlocal categories
         if _ai_enrich_busy():
             logger.info("skill.enrich_preempted", operation="enrich-skill", phase=phase, skill=name, reason="aiEnrich_active")
             raise BackendUnavailable(name)
         start = time.time()
-        if categories is None:
-            categories = ", ".join(repository.fetch_categories())
+        skill_categories = load_categories()
         try:
-            result = generate_skill_description_ollama(name, context, ollama_base_url, categories)
+            result = generate_skill_description_ollama(name, context, ollama_base_url, skill_categories)
         except Exception as e:
             collector.record_job("aiEnrichSkill", time.time() - start, False)
             collector.record_error("aiEnrichSkill", str(e))
-            _handle_failed_skill(repository, name, str(e), ollama_base_url)
+            with repo_lock:
+                _handle_failed_skill(repository, name, str(e), ollama_base_url)
             return ("", "Other", [])
         duration = time.time() - start
         description = result[0] if isinstance(result, tuple) and len(result) >= 2 else (result if isinstance(result, str) else "")
@@ -113,7 +122,8 @@ def _enrich_ollama(repository: SkillRepository, ollama_base_url=None, fetch_name
         collector.record_job("aiEnrichSkill", duration, success)
         logger.info("skill.result", operation="enrich-skill", phase=phase, duration=duration, skill=name, success=success)
         if not success:
-            _handle_failed_skill(repository, name, NO_DESCRIPTION_REASON, ollama_base_url)
+            with repo_lock:
+                _handle_failed_skill(repository, name, NO_DESCRIPTION_REASON, ollama_base_url)
         return result
     logger.info("skill.enrich_cycle_started", operation="enrich-skill", phase=phase, limit=get_enrich_limit())
     return process_skill_enrichment(
@@ -123,6 +133,8 @@ def _enrich_ollama(repository: SkillRepository, ollama_base_url=None, fetch_name
         limit=get_enrich_limit(),
         check_empty_description_only=not get_reprocess_categories(),
         should_stop_fn=repository.has_unverified_skills if phase == "auto_pending" else None,
+        max_workers=get_ollama_max_parallel(),
+        repository_lock=repo_lock,
     )
 
 

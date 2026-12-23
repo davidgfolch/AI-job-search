@@ -160,6 +160,22 @@ def test_get_ollama_discovery_keeps_lan_auto_resolution(_get_file, status, _text
     assert [call.args[0] for call in status.call_args_list] == ["lan-auto", "lan-auto"]
 
 
+@patch("services.settings_service.disabled_server_entries", return_value=["http://a:11434"])
+@patch("services.settings_service.list_available_ollama_urls", return_value=[
+    {"url": "http://a:11434", "ip": "1.2.3.4", "isLan": True, "disabled": True},
+    {"url": "http://b:11434", "ip": "1.2.3.5", "isLan": True, "disabled": False},
+])
+@patch("services.settings_service.text_model", return_value="ollama/qwen2.5:3b")
+@patch("services.settings_service.ollama_discovery_status", return_value={"configured":"", "auto":True, "candidates":[], "resolvedUrl":"http://b:11434", "serverIp":"1.2.3.5", "isLan":True, "reachable":True, "discoveryEnabled":True, "lastKnownUrl":None})
+@patch("services.settings_service.getEnvFile", return_value="")
+def test_get_ollama_discovery_skips_disabled_servers_when_auto_assigning(_get_file, _status, _text_model, _available, _disabled):
+    result = settings_service.get_ollama_discovery()
+    assert result["modules"][0]["suggested"] == "http://b:11434"
+    assert result["modules"][1]["suggested"] == "http://b:11434"
+    assert result["disabledServers"] == ["http://a:11434"]
+    assert result["available"][0]["disabled"] is True
+
+
 @patch("commonlib.sql.connection_manager.mysql_discovery_status", return_value={"envKey":"COMMONLIB_DB_HOST", "configured":"", "auto":True, "candidates":["mysql_db"], "resolvedHost":"mysql_db", "reachable":True, "options":["auto","mysql_db"], "persisted":False, "persistedValue":None})
 def test_get_mysql_discovery(_status):
     result = settings_service.get_mysql_discovery()

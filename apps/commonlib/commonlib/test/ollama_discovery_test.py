@@ -17,6 +17,20 @@ def test_list_available_ollama_urls_deduplicates_and_marks_lan():
     log.info.assert_called_once()
 
 
+def test_list_available_ollama_urls_marks_disabled_servers(monkeypatch):
+    monkeypatch.setenv("COMMONLIB_OLLAMA_DISABLED_SERVERS", "192.168.1.20")
+    with patch('commonlib.ollama_discovery.OLLAMA_DISCOVERY_ENABLED', True), \
+         patch('commonlib.ollama_discovery.get_local_ip', return_value='192.168.1.10'), \
+         patch('commonlib.ollama_discovery.verify_ollama', side_effect=lambda host, port, timeout: True), \
+         patch('commonlib.ollama_discovery.discover_ollama_hosts', return_value=['192.168.1.10', '192.168.1.20']):
+        found = ollama_discovery.list_available_ollama_urls(log=MagicMock())
+
+    disabled = {s['url'] for s in found if s['disabled']}
+    enabled = {s['url'] for s in found if not s['disabled']}
+    assert disabled == {'http://192.168.1.20:11434'}
+    assert enabled == {'http://127.0.0.1:11434', 'http://192.168.1.10:11434', 'http://host.docker.internal:11434'}
+
+
 def test_discovery_status_reports_the_resolved_server():
     with patch('commonlib.ollama_discovery.resolve_ollama_url', return_value='http://lan:11434') as resolve, \
          patch('commonlib.ollama_discovery._candidate_urls', return_value=('http://configured:11434',)), \
