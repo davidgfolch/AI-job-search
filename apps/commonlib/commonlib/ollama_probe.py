@@ -22,7 +22,7 @@ import requests
 from commonlib.observability import get_logger
 from commonlib.ollama_config import ollama_candidate_urls
 from commonlib.ollama_server_registry import (  # noqa: F401 - re-exported: existing importers treat this module as the entry point
-    AUTO_URL_SPECS, OLLAMA_DISCOVERY_ENABLED, OLLAMA_DISCOVERY_PORT, _discover_ollama_lan_url, _host_ip,
+    AUTO_URL_SPECS, LAN_AUTO_SPECS, OLLAMA_DISCOVERY_ENABLED, OLLAMA_DISCOVERY_PORT, _discover_ollama_lan_url, _host_ip,
     _is_lan_url, _record_ollama_server, get_last_ollama_server,
 )
 
@@ -45,6 +45,10 @@ def _is_auto_spec(primary_url: str | None) -> bool:
     return isinstance(primary_url, str) and primary_url.strip().lower() in AUTO_URL_SPECS
 
 
+def _is_lan_auto_spec(primary_url: str | None) -> bool:
+    return isinstance(primary_url, str) and primary_url.strip().lower() in LAN_AUTO_SPECS
+
+
 def _ping_url(url: str, timeout: int, log) -> bool:
     try:
         resp = requests.get(f"{url.rstrip('/')}/api/tags", timeout=timeout)
@@ -63,14 +67,15 @@ def resolve_ollama_url(primary_url: str | None = None, timeout: int = PROBE_TIME
     immediately instead of waiting out a TTL. If it no longer answers, the
     configured candidates and the LAN scan are tried as fallbacks."""
     log = log or logger
-    # 1. Last-known server first: fresh probe, no cache.
+    exclude_local = _is_lan_auto_spec(primary_url)
+    # 1. Last-known server first: fresh probe, no cache. lan-auto skips reuse so current host is never selected.
     last = get_last_ollama_server()
     last_url = last.get("url") if last else None
-    if last_url and _ping_url(last_url, timeout, log):
+    if last_url and not exclude_local and _ping_url(last_url, timeout, log):
         return last_url
     # 2. auto spec -> straight to LAN discovery.
     if _is_auto_spec(primary_url):
-        url = _discover_ollama_lan_url(log)
+        url = _discover_ollama_lan_url(log, exclude_local=exclude_local)
         if url is None:
             log.error("ollama.unreachable", candidates=(primary_url,))
         else:
@@ -147,8 +152,10 @@ def healthy_urls(primary_url: str | None, payload: dict, log) -> Iterator[str]:
     unless it only leads back to an already-tried host (`host.docker.internal`
     and its gateway IP are the same server under two names)."""
     if _is_auto_spec(primary_url):
+        exclude_local = _is_lan_auto_spec(primary_url)
         last_url = (get_last_ollama_server() or {}).get("url")
-        discovered = last_url if last_url and _server_ready(last_url, payload, log) else _discover_ollama_lan_url(log)
+        last_ok = last_url and not exclude_local and _server_ready(last_url, payload, log)
+        discovered = last_url if last_ok else _discover_ollama_lan_url(log, exclude_local=exclude_local)
         if discovered is not None and _server_ready(discovered, payload, log):
             yield discovered
         return

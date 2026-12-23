@@ -32,10 +32,19 @@ export default function Settings() {
     const loadScrapperState = useCallback(async () => setScrapperState(JSON.stringify(await settingsApi.getScrapperState(), null, 2)), []);
     const loadDiscovery = useCallback(async () => {
         const [ollama, mysql] = await Promise.all([settingsApi.getOllamaDiscovery(), settingsApi.getMysqlDiscovery()]);
-        setOllamaDiscovery(ollama.modules || []);
-        setMysqlDiscovery(mysql);
         const persisted: Record<string, string> = {};
         if (mysql.persisted && mysql.persistedValue) persisted[mysql.envKey] = mysql.persistedValue;
+        const modules = (ollama.modules || []).map(m => {
+            const cfg = (m.configured || '').trim();
+            if ((!cfg || cfg === 'auto') && m.suggested && (m.available || []).length > 1) {
+                persisted[m.envKey] = m.suggested;
+                void settingsApi.updateEnvSetting(m.envKey, m.suggested);
+                return { ...m, configured: m.suggested };
+            }
+            return m;
+        });
+        setOllamaDiscovery(modules);
+        setMysqlDiscovery(mysql);
         if (Object.keys(persisted).length) setEnvSettings(prev => ({ ...prev, ...persisted }));
     }, []);
 

@@ -3,6 +3,20 @@ from unittest.mock import MagicMock, patch
 from commonlib import ollama_discovery
 
 
+def test_list_available_ollama_urls_deduplicates_and_marks_lan():
+    log = MagicMock()
+    with patch('commonlib.ollama_discovery.OLLAMA_DISCOVERY_ENABLED', True), \
+         patch('commonlib.ollama_discovery.get_local_ip', return_value='192.168.1.10'), \
+         patch('commonlib.ollama_discovery.verify_ollama', side_effect=lambda host, port, timeout: host != '192.168.1.99'), \
+         patch('commonlib.ollama_discovery.discover_ollama_hosts', return_value=['192.168.1.10', '192.168.1.20', '192.168.1.99']):
+        found = ollama_discovery.list_available_ollama_urls(log=log)
+
+    urls = {s['url'] for s in found}
+    assert urls == {'http://127.0.0.1:11434', 'http://192.168.1.10:11434', 'http://host.docker.internal:11434', 'http://192.168.1.20:11434'}
+    assert [s['url'] for s in found if s['isLan']] == ['http://192.168.1.20:11434']
+    log.info.assert_called_once()
+
+
 def test_discovery_status_reports_the_resolved_server():
     with patch('commonlib.ollama_discovery.resolve_ollama_url', return_value='http://lan:11434') as resolve, \
          patch('commonlib.ollama_discovery._candidate_urls', return_value=('http://configured:11434',)), \

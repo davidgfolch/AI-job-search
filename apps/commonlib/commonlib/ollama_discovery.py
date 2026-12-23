@@ -7,10 +7,44 @@ to the env file when the configured one is stale.
 from commonlib.envFileUtil import getEnvFile
 from commonlib.environmentUtil import setEnv
 from commonlib.observability import get_logger
-from commonlib.ollama_server_registry import OLLAMA_DISCOVERY_ENABLED, _host_ip, _is_lan_url, get_last_ollama_server
+from commonlib.ollama_server_registry import OLLAMA_DISCOVERY_ENABLED, OLLAMA_DISCOVERY_PORT, _host_ip, _is_lan_url, get_last_ollama_server
 from commonlib.ollama_probe import PROBE_TIMEOUT, _candidate_urls, _is_auto_spec, _ping_url, resolve_ollama_url
+from commonlib.network.discovery import get_local_ip
+from commonlib.network.ollama_discovery import discover_ollama_hosts
+from commonlib.network.ollama_verify import verify_ollama
 
 logger = get_logger("commonlib.ollama_discovery")
+
+
+def _url(host: str) -> str:
+    return f"http://{host}:{OLLAMA_DISCOVERY_PORT}"
+
+
+def list_available_ollama_urls(*, log=None) -> list[dict]:
+    """Verified local/LAN Ollama servers for settings selection."""
+    log = log or logger
+    found: list[dict] = []
+    seen: set[str] = set()
+
+    def add(host: str, *, is_lan: bool) -> None:
+        url = _url(host)
+        ip = _host_ip(url)
+        if ip in seen or not verify_ollama(host, OLLAMA_DISCOVERY_PORT, timeout=2):
+            return
+        seen.add(ip)
+        found.append({"url": url, "ip": ip, "isLan": is_lan})
+
+    local_ip = get_local_ip()
+    local_hosts = [h for h in ("127.0.0.1", local_ip, "host.docker.internal") if h]
+    for host in local_hosts:
+        add(host, is_lan=False)
+    if OLLAMA_DISCOVERY_ENABLED:
+        for host in discover_ollama_hosts() or []:
+            if host == local_ip:
+                continue
+            add(host, is_lan=True)
+    log.info("ollama.available_servers", count=len(found))
+    return found
 
 
 def discovery_status(primary_url: str | None = None, *, log=None) -> dict:

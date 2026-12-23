@@ -120,28 +120,44 @@ def test_update_scrapper_state_returns_input_on_error(mock_repo, log_records):
     assert "Exception" in records[0]["exception"]
 
 
+@patch("services.settings_service.list_available_ollama_urls", return_value=[{"url": "http://a:11434", "ip": "1.2.3.4", "isLan": True}, {"url": "http://b:11434", "ip": "1.2.3.5", "isLan": True}])
 @patch("services.settings_service.text_model", return_value="ollama/qwen2.5:3b")
-@patch("services.settings_service.ollama_discovery_status", return_value={"configured":"", "auto":True, "candidates":["http://a"], "resolvedUrl":"http://a", "serverIp":"1.2.3.4", "isLan":True, "reachable":True, "discoveryEnabled":True, "lastKnownUrl":"http://a"})
+@patch("services.settings_service.ollama_discovery_status", return_value={"configured":"", "auto":True, "candidates":["http://a"], "resolvedUrl":"http://a:11434", "serverIp":"1.2.3.4", "isLan":True, "reachable":True, "discoveryEnabled":True, "lastKnownUrl":"http://a:11434"})
 @patch("services.settings_service.getEnvFile", return_value="")
-def test_get_ollama_discovery(_get_file, _status, _text_model):
+def test_get_ollama_discovery(_get_file, _status, _text_model, _available):
     result = settings_service.get_ollama_discovery()
     assert len(result["modules"]) == 2
     assert result["modules"][0]["envKey"] == "AI_ENRICH_OLLAMA_BASE_URL"
-    assert result["modules"][0]["resolvedUrl"] == "http://a"
-    assert "auto" in result["modules"][0]["options"]
+    assert result["modules"][0]["resolvedUrl"] == "http://a:11434"
+    assert result["modules"][0]["options"][:2] == ["auto", "lan-auto"]
+    assert "http://a:11434" in result["modules"][0]["options"]
+    assert "http://b:11434" in result["modules"][0]["options"]
+    assert result["modules"][0]["suggested"] == "http://a:11434"
+    assert result["modules"][1]["suggested"] == "http://b:11434"
     assert result["modules"][0]["resolvedModel"] == "ollama/qwen2.5:3b"
     assert result["modules"][1]["resolvedModel"] == "ollama/qwen2.5:3b"
 
 
+@patch("services.settings_service.list_available_ollama_urls", return_value=[])
 @patch("services.settings_service.text_model", return_value="ollama/qwen2.5:3b")
 @patch("services.settings_service.ollama_discovery_status", return_value={"configured":"", "auto":False, "candidates":["http://mine:11434"], "resolvedUrl":"http://other:11434", "serverIp":"1.2.3.4", "isLan":False, "reachable":True, "discoveryEnabled":True, "lastKnownUrl":"http://other:11434"})
 @patch("services.settings_service.getEnvFile", side_effect=lambda key, default="": "http://mine:11434" if key.endswith("_BASE_URL") else "llama3.2:1b" if key == "AI_ENRICH_OLLAMA_MODEL" else "")
-def test_get_ollama_discovery_keeps_the_selected_url(_get_file, _status, _text_model):
+def test_get_ollama_discovery_keeps_the_selected_url(_get_file, _status, _text_model, _available):
     result = settings_service.get_ollama_discovery()
     assert result["modules"][0]["configured"] == "http://mine:11434"
     assert result["modules"][0]["resolvedUrl"] == "http://other:11434"
     assert result["modules"][0]["resolvedModel"] == "llama3.2:1b"
     assert result["modules"][1]["resolvedModel"] == "ollama/qwen2.5:3b"
+
+
+@patch("services.settings_service.list_available_ollama_urls", return_value=[{"url": "http://a:11434", "ip": "1.2.3.4", "isLan": True}, {"url": "http://b:11434", "ip": "1.2.3.5", "isLan": True}])
+@patch("services.settings_service.text_model", return_value="ollama/qwen2.5:3b")
+@patch("services.settings_service.ollama_discovery_status", return_value={"configured":"lan-auto", "auto":False, "candidates":[], "resolvedUrl":"http://lan:11434", "serverIp":"1.2.3.4", "isLan":True, "reachable":True, "discoveryEnabled":True, "lastKnownUrl":None})
+@patch("services.settings_service.getEnvFile", side_effect=lambda key, default="": "lan-auto" if key.endswith("_BASE_URL") else "")
+def test_get_ollama_discovery_keeps_lan_auto_resolution(_get_file, status, _text_model, _available):
+    result = settings_service.get_ollama_discovery()
+    assert result["modules"][0]["configured"] == "lan-auto"
+    assert [call.args[0] for call in status.call_args_list] == ["lan-auto", "lan-auto"]
 
 
 @patch("commonlib.sql.connection_manager.mysql_discovery_status", return_value={"envKey":"COMMONLIB_DB_HOST", "configured":"", "auto":True, "candidates":["mysql_db"], "resolvedHost":"mysql_db", "reachable":True, "options":["auto","mysql_db"], "persisted":False, "persistedValue":None})

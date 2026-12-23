@@ -6,7 +6,7 @@ from commonlib.environmentUtil import getEnv, getEnvAll, setEnv
 from commonlib.llm_profile import text_model
 from commonlib.observability import get_logger
 from commonlib.ollama_config import OLLAMA_DOCKER_BASE_URL, OLLAMA_HOST_BASE_URL, OLLAMA_HOST_FROM_DOCKER_BASE_URL, get_configured_ollama_url
-from commonlib.ollama_discovery import discovery_status as ollama_discovery_status
+from commonlib.ollama_discovery import discovery_status as ollama_discovery_status, list_available_ollama_urls
 from repositories.scrapper_state_repository import ScrapperStateRepository
 
 logger = get_logger("backend.services.settings_service")
@@ -69,25 +69,56 @@ def update_scrapper_state(state: dict) -> dict:
         return state
 
 
+def _auto_assign_servers(modules: list[dict], available: list[dict]) -> dict[str, str]:
+    urls = [s["url"] for s in available]
+    if not urls:
+        return {}
+    lan = [s["url"] for s in available if s.get("isLan")]
+    local = [s["url"] for s in available if not s.get("isLan")]
+    picks = (lan + local) or urls
+    assigned = {}
+    used: set[str] = set()
+    for item in modules:
+        configured = (getEnvFile(item["envKey"], "") or "").strip()
+        if configured and configured not in ("auto", ""):
+            assigned[item["envKey"]] = configured
+            used.add(configured)
+    for item in modules:
+        key = item["envKey"]
+        if key in assigned:
+            continue
+        choice = next((u for u in picks if u not in used), None) or picks[0]
+        assigned[key] = choice
+        used.add(choice)
+    return assigned
+
+
 def get_ollama_discovery() -> dict:
     modules = [
         {"module": "aienrich", "envKey": "AI_ENRICH_OLLAMA_BASE_URL", "label": "aiEnrich", "modelEnvKey": "AI_ENRICH_OLLAMA_MODEL"},
         {"module": "aienrichskill", "envKey": "AI_ENRICHSKILL_OLLAMA_BASE_URL", "label": "aiEnrichSkill", "modelEnvKey": "AI_ENRICHSKILL_OLLAMA_MODEL"},
     ]
+    available = list_available_ollama_urls(log=logger)
+    assignments = _auto_assign_servers(modules, available)
     rows = []
-    base_options = ["auto", OLLAMA_HOST_FROM_DOCKER_BASE_URL, OLLAMA_HOST_BASE_URL, OLLAMA_DOCKER_BASE_URL]
+    base_options = ["auto", "lan-auto", OLLAMA_HOST_FROM_DOCKER_BASE_URL, OLLAMA_HOST_BASE_URL, OLLAMA_DOCKER_BASE_URL]
     for item in modules:
         configured = (getEnvFile(item["envKey"], "") or "").strip()
-        status = ollama_discovery_status(configured or None, log=logger)
+        suggested = assignments.get(item["envKey"])
+        status = ollama_discovery_status((suggested if configured in ("", "auto") else configured) or None, log=logger)
         resolved = status.get("resolvedUrl")
         options = list(base_options)
+        for server in available:
+            url = server["url"]
+            if url not in options:
+                options.append(url)
         if resolved and resolved not in options:
             options.append(resolved)
-        if configured and configured not in options and not status["auto"]:
+        if configured and configured not in options and configured not in ("auto", "lan-auto", ""):
             options.append(configured)
         resolvedModel = (getEnvFile(item["modelEnvKey"], "") or "").strip() or text_model()
-        rows.append({**item, **status, "configured": configured, "options": options, "resolvedModel": resolvedModel})
-    return {"modules": rows}
+        rows.append({**item, **status, "configured": configured, "suggested": suggested, "options": options, "available": available, "resolvedModel": resolvedModel})
+    return {"modules": rows, "available": available}
 
 
 def get_mysql_discovery() -> dict:

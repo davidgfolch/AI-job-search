@@ -8,10 +8,12 @@ from commonlib.observability import get_logger
 logger = get_logger("commonlib.network.ollama_resolve")
 
 
-def auto_discover_host():
+def auto_discover_host(exclude_local: bool = False):
     """Auto-discover an Ollama host on the LAN, using and refreshing the shared cache."""
     try:
-        return cached_discover("ollama", verify=verify_ollama, scan=discover_ollama_hosts, log=logger)
+        tried = {get_local_ip()} if exclude_local else ()
+        tried = {host for host in tried if host}
+        return cached_discover("ollama", verify=verify_ollama, scan=discover_ollama_hosts, log=logger, tried=tried)
     except Exception as e:
         logger.warning("ollama.discovery_failed", error=str(e))
         return None

@@ -187,3 +187,11 @@ class TestResolveLanDiscovery:
     def test_auto_spec_goes_straight_to_discovery(self, get, monkeypatch, primary_url, scan_host, expected):
         monkeypatch.setattr(AUTO_DISCOVER, MagicMock(return_value=scan_host))
         assert resolve_ollama_url(primary_url=primary_url) == expected
+
+    def test_lan_auto_excludes_local_and_skips_last_known(self, get, monkeypatch):
+        scan = MagicMock(return_value=DISCOVERED_HOST)
+        monkeypatch.setattr(AUTO_DISCOVER, scan)
+        monkeypatch.setattr("commonlib.ollama_probe.get_last_ollama_server", lambda: {"url": "http://localhost:11434", "ip": "127.0.0.1", "is_lan": False})
+        assert resolve_ollama_url(primary_url="lan-auto") == DISCOVERED_URL
+        scan.assert_called_once_with(exclude_local=True)
+        get.assert_not_called()

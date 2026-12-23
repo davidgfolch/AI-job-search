@@ -15,7 +15,8 @@ logger = get_logger("commonlib.ollama_server_registry")
 
 OLLAMA_DISCOVERY_ENABLED = os.getenv("COMMONLIB_OLLAMA_DISCOVERY", "True").strip().lower() not in ("false", "0", "no")
 OLLAMA_DISCOVERY_PORT = 11434
-AUTO_URL_SPECS = ("auto", "discover")
+AUTO_URL_SPECS = ("auto", "discover", "lan-auto")
+LAN_AUTO_SPECS = ("lan-auto",)
 
 _LAST_OLLAMA_SERVER: dict = {"url": None, "ip": None, "is_lan": False}
 _DEFAULT_LOCAL_HOSTS = ("localhost", "127.0.0.1", "host.docker.internal", "ollama")
@@ -60,19 +61,19 @@ def _record_ollama_server(url: str, log) -> None:
     log.info("ollama.server_learned", base_url=url, ip=ip, lan=is_lan)
 
 
-def _discover_ollama_lan_url(log=None) -> str | None:
+def _discover_ollama_lan_url(log=None, *, exclude_local: bool = False) -> str | None:
     """Scan the LAN for an Ollama server, or None when disabled / nothing is found."""
     if not OLLAMA_DISCOVERY_ENABLED:
         return None
     log = log or logger
     try:
         from commonlib.network.ollama_resolve import auto_discover_host
-        host = auto_discover_host()
+        host = auto_discover_host(exclude_local=exclude_local)
     except Exception as e:
         log.warning("ollama.discovery_failed", error=str(e))
         return None
     if not host:
         return None
     url = f"http://{host}:{OLLAMA_DISCOVERY_PORT}"
-    log.info("ollama.lan_discovered", base_url=url)
+    log.info("ollama.lan_discovered", base_url=url, exclude_local=exclude_local)
     return url
