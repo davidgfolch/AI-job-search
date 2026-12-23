@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { memo, useState, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import type { Skill } from '../hooks/useLearnList';
 import { toSkillMetadataValues } from '../utils/skillMetadata';
@@ -21,7 +21,7 @@ interface SkillsTableProps {
   onToggleSelectAll?: (checked: boolean) => void;
 }
 
-const SkillDescriptionCell = ({ description }: { description: string }) => {
+const SkillDescriptionCell = memo(({ description }: { description: string }) => {
   const [expanded, setExpanded] = useState(false);
 
   return (
@@ -33,7 +33,75 @@ const SkillDescriptionCell = ({ description }: { description: string }) => {
       <ReactMarkdown>{description}</ReactMarkdown>
     </div>
   );
-};
+});
+
+interface SkillRowProps {
+  skill: Skill;
+  index: number;
+  selected: boolean;
+  onEdit: (skill: Skill) => void;
+  onRemove: (skillName: string) => void;
+  onToggleDisabled: (skill: Skill) => void;
+  onRemoveLearningPathLink: (skillName: string, linkIndex: number) => void;
+  onToggleSelect?: (skillName: string) => void;
+}
+
+const SkillRow = memo(({ skill, index, selected, onEdit, onRemove, onToggleDisabled, onRemoveLearningPathLink, onToggleSelect }: SkillRowProps) => (
+  <tr className={`skill-row ${skill.disabled ? 'disabled' : ''}${selected ? ' selected' : ''}`}>
+    <td className="select-cell">
+      <input
+        type="checkbox"
+        aria-label={`Select ${skill.name}`}
+        checked={selected}
+        onChange={() => onToggleSelect?.(skill.name)}
+      />
+    </td>
+    <td>
+      <span className="skill-name">{skill.name}</span>
+      {skill.category && (
+        <div style={{ fontSize: '0.8em', color: '#888', marginTop: '2px' }}>
+          {skill.category}
+        </div>
+      )}
+      <SkillMetadataBadges values={toSkillMetadataValues(skill)} />
+      {skill.enrich_error && (
+        <span id={`skill-enrich-error-${index}`} className="skill-meta-badge skill-meta-error" title={skill.enrich_error} aria-label={`Enrich failed: ${skill.enrich_error}`}>⚠</span>
+      )}
+    </td>
+    <td>
+      <SkillDescriptionCell description={skill.description} />
+    </td>
+    <td>
+      <div className="links-list read-only">
+        {skill.learningPath && skill.learningPath.map((link, i) => (
+          <div key={i} className="link-item">
+            <a href={link.url} target="_blank" rel="noopener noreferrer" className="link-url text-no-wrap">
+              {link.url}
+            </a>
+            <span className="link-source" title={`Source: ${link.source}`}>{link.source}</span>
+            <button
+              className="btn-icon delete link-remove"
+              onClick={(e) => {
+                e.stopPropagation();
+                onRemoveLearningPathLink(skill.name, i);
+              }}
+              title="Remove link"
+            >
+              ×
+            </button>
+          </div>
+        ))}
+      </div>
+    </td>
+    <td className="actions-cell">
+      <button className="btn-icon edit" onClick={() => onEdit(skill)} title="Edit Skill">✎</button>
+      <button className="btn-icon toggle-disabled" onClick={() => onToggleDisabled(skill)} title={skill.disabled ? "Enable Skill" : "Disable Skill"}>
+        {skill.disabled ? '▶' : '⏸'}
+      </button>
+      <button className="btn-icon delete" onClick={() => onRemove(skill.name)} title="Delete Skill">×</button>
+    </td>
+  </tr>
+));
 
 export const SkillsTable = ({ skills, onEdit, onRemove, onToggleDisabled, onRemoveLearningPathLink, onLoadMore, hasMore, isLoadingMore, total, autoLoadMore, selectedNames = new Set(), onToggleSelect, onToggleSelectAll }: SkillsTableProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -75,75 +143,9 @@ export const SkillsTable = ({ skills, onEdit, onRemove, onToggleDisabled, onRemo
         </thead>
         <tbody>
           {skills.map((skill, index) => (
-            <tr
-              key={skill.name}
-              className={`skill-row ${skill.disabled ? 'disabled' : ''}${selectedNames.has(skill.name) ? ' selected' : ''}`}>
-              <td className="select-cell">
-                <input
-                  type="checkbox"
-                  aria-label={`Select ${skill.name}`}
-                  checked={selectedNames.has(skill.name)}
-                  onChange={() => onToggleSelect?.(skill.name)}
-                />
-              </td>
-              <td>
-                <span className="skill-name">{skill.name}</span>
-                {skill.category && (
-                  <div style={{ fontSize: '0.8em', color: '#888', marginTop: '2px' }}>
-                    {skill.category}
-                  </div>
-                )}
-                <SkillMetadataBadges values={toSkillMetadataValues(skill)} />
-                {skill.enrich_error && (
-                  <span id={`skill-enrich-error-${index}`} className="skill-meta-badge skill-meta-error" title={skill.enrich_error} aria-label={`Enrich failed: ${skill.enrich_error}`}>⚠</span>
-                )}
-              </td>
-              <td>
-                <SkillDescriptionCell description={skill.description} />
-              </td>
-              <td>
-                <div className="links-list read-only">
-                  {skill.learningPath && skill.learningPath.map((link, i) => (
-                    <div key={i} className="link-item">
-                      <a href={link.url} target="_blank" rel="noopener noreferrer" className="link-url text-no-wrap">
-                        {link.url}
-                      </a>
-                      <span className="link-source" title={`Source: ${link.source}`}>{link.source}</span>
-                      <button
-                        className="btn-icon delete link-remove"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onRemoveLearningPathLink(skill.name, i);
-                        }}
-                        title="Remove link"
-                      >
-                        ×
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </td>
-              <td className="actions-cell">
-                <button
-                  className="btn-icon edit"
-                  onClick={() => onEdit(skill)}
-                  title="Edit Skill">
-                  ✎
-                </button>
-                <button
-                  className="btn-icon toggle-disabled"
-                  onClick={() => onToggleDisabled(skill)}
-                  title={skill.disabled ? "Enable Skill" : "Disable Skill"}>
-                  {skill.disabled ? '▶' : '⏸'}
-                </button>
-                <button
-                  className="btn-icon delete"
-                  onClick={() => onRemove(skill.name)}
-                  title="Delete Skill">
-                  ×
-                </button>
-              </td>
-            </tr>
+            <SkillRow key={skill.name} skill={skill} index={index} selected={selectedNames.has(skill.name)}
+              onEdit={onEdit} onRemove={onRemove} onToggleDisabled={onToggleDisabled}
+              onRemoveLearningPathLink={onRemoveLearningPathLink} onToggleSelect={onToggleSelect} />
           ))}
         </tbody>
       </table>

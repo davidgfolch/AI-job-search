@@ -4,23 +4,24 @@ import type { Skill } from './useLearnList';
 interface UseBulkSkillActionsProps {
   learnList: Skill[];
   selectedNames: Set<string>;
-  removeSkill: (name: string) => void;
-  updateSkill: (name: string, updates: Partial<Skill>) => void;
+  removeSkills: (names: string[]) => void;
+  updateSkills: (names: string[], updates: Partial<Skill>) => void;
   confirm: (message: string, onConfirm: () => void) => void;
   clearSelection: () => void;
 }
 
-export const useBulkSkillActions = ({ learnList, selectedNames, removeSkill, updateSkill, confirm, clearSelection }: UseBulkSkillActionsProps) => {
+export const useBulkSkillActions = ({ learnList, selectedNames, removeSkills, updateSkills, confirm, clearSelection }: UseBulkSkillActionsProps) => {
   const selectedSkills = useMemo(() => learnList.filter(skill => selectedNames.has(skill.name)), [learnList, selectedNames]);
+  const names = useMemo(() => selectedSkills.map(skill => skill.name), [selectedSkills]);
 
   const applyToSelected = (updates: Partial<Skill>) => {
-    selectedSkills.forEach(skill => updateSkill(skill.name, updates));
+    updateSkills(names, updates);
     clearSelection();
   };
 
   const deleteSelected = () => {
     confirm(`Delete ${selectedSkills.length} selected skill(s) from the database?`, () => {
-      selectedSkills.forEach(skill => removeSkill(skill.name));
+      removeSkills(names);
       clearSelection();
     });
   };

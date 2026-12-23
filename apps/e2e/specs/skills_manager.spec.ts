@@ -129,4 +129,24 @@ test.describe('Skills Manager E2E', () => {
         const request = await deleteRequest;
         expect(request.url()).toContain('/api/skills/Python');
     });
+
+    test('should delete selected skills in one bulk request without reloading', async ({ page }) => {
+        await page.goto(`${BASE_URL}/skills-manager`);
+        const getRequests: string[] = [];
+        const writeRequests: string[] = [];
+        page.on('request', (req) => {
+            if (/\/api\/skills/.test(req.url())) {
+                (req.method() === 'GET' ? getRequests : writeRequests).push(`${req.method()} ${req.url()}`);
+            }
+        });
+        await page.getByLabel('Select React').check();
+        await page.getByLabel('Select Python').check();
+        const bulkRequest = page.waitForRequest(req => req.url().includes('/api/skills/bulk/delete'));
+        await page.getByRole('button', { name: 'Delete selected' }).click();
+        await page.getByRole('button', { name: 'Confirm' }).click();
+        const request = await bulkRequest;
+        expect(request.postDataJSON()).toEqual({ names: ['React', 'Python'] });
+        expect(writeRequests).toHaveLength(1);
+        expect(getRequests).toHaveLength(1);
+    });
 });

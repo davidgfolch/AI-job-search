@@ -81,6 +81,12 @@ class SkillsService:
             return False
         return self.repository.delete_skill(existing['name'])
 
+    def bulk_update_skills(self, names: List[str], update_data: Dict[str, Any]) -> int:
+        return self.repository.update_skills_by_names(names, update_data)
+
+    def bulk_delete_skills(self, names: List[str]) -> int:
+        return self.repository.delete_skills_by_names(names)
+
     def bulk_create_skills(self, skills: List[Skill]) -> int:
         count = 0
         for skill in skills:

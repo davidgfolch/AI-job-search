@@ -69,3 +69,17 @@ def test_delete_skill_not_found(mock_delete, client):
     mock_delete.return_value = False
     response = client.delete("/api/skills/Unknown")
     assert response.status_code == 404
+
+@patch('services.skills_service.SkillsService.bulk_update_skills', return_value=2)
+def test_bulk_update_skills(mock_bulk_update, client):
+    response = client.post("/api/skills/bulk", json={"names": ["React", "Node"], "updates": {"verified": False}})
+    assert response.status_code == 200
+    assert response.json() == {"updated": 2}
+    mock_bulk_update.assert_called_once_with(["React", "Node"], {"verified": False})
+
+@patch('services.skills_service.SkillsService.bulk_delete_skills', return_value=2)
+def test_bulk_delete_skills(mock_bulk_delete, client):
+    response = client.post("/api/skills/bulk/delete", json={"names": ["React", "Node"]})
+    assert response.status_code == 200
+    assert response.json() == {"deleted": 2}
+    mock_bulk_delete.assert_called_once_with(["React", "Node"])

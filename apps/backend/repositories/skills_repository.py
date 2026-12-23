@@ -13,6 +13,7 @@ SKILL_COLUMNS = "name, description, learning_path, disabled, ai_enriched, catego
 CATEGORIES_QUERY = "SELECT category FROM job_skills WHERE category IS NOT NULL AND category <> '' ORDER BY category"
 FIND_SKILL_QUERY = f"SELECT {SKILL_COLUMNS} FROM job_skills WHERE LOWER(name) = LOWER(%s)"
 FILTER_COLUMNS = ("verified", "ai_enriched", "enrich_requested", "disabled")
+SCALAR_SKILL_FIELDS = ('description', 'disabled', 'ai_enriched', 'enrich_requested', 'enrich_error', 'category', 'verified')
 
 def _parse_learning_path(raw, skill: str, source: str) -> List[dict]:
     if raw:
@@ -113,8 +114,7 @@ class SkillsRepository:
         return skill.name
 
     def update_skill(self, name: str, update_data: Dict[str, Any]) -> Optional[str]:
-        scalar_fields = ('description', 'disabled', 'ai_enriched', 'enrich_requested', 'enrich_error', 'category', 'verified')
-        updates = {field: update_data[field] for field in scalar_fields if field in update_data}
+        updates = {field: update_data[field] for field in SCALAR_SKILL_FIELDS if field in update_data}
         if 'learning_path' in update_data:
             updates['learning_path'] = serialize_learning_path(update_data['learning_path'])
         if not updates:
@@ -132,3 +132,22 @@ class SkillsRepository:
         with self.get_db() as db:
             affected = db.executeAndCommit("DELETE FROM job_skills WHERE LOWER(name) = LOWER(%s)", [name])
             return affected > 0
+
+    def update_skills_by_names(self, names: List[str], update_data: Dict[str, Any]) -> int:
+        updates = {field: update_data[field] for field in SCALAR_SKILL_FIELDS if field in update_data}
+        if 'learning_path' in update_data:
+            updates['learning_path'] = serialize_learning_path(update_data['learning_path'])
+        if not names or not updates:
+            return 0
+        set_clauses = [f"{field} = %s" for field in updates]
+        placeholders = ', '.join(['%s'] * len(names))
+        query = f"UPDATE job_skills SET {', '.join(set_clauses)} WHERE name IN ({placeholders})"
+        with self.get_db() as db:
+            return db.executeAndCommit(query, [*updates.values(), *names])
+
+    def delete_skills_by_names(self, names: List[str]) -> int:
+        if not names:
+            return 0
+        placeholders = ', '.join(['%s'] * len(names))
+        with self.get_db() as db:
+            return db.executeAndCommit(f"DELETE FROM job_skills WHERE name IN ({placeholders})", names)

@@ -3,7 +3,6 @@ import pytest
 
 from services.skills_service import SkillsService
 from models.skill import Skill, SkillsListResponse
-
 @patch('services.skills_service.SkillsRepository')
 def test_list_skills(mock_repo_class):
     mock_repo = MagicMock()
@@ -19,7 +18,6 @@ def test_list_skills(mock_repo_class):
     assert len(result.items) == 1
     assert result.items[0].name == 'Python'
     mock_repo.list_skills.assert_called_once()
-
 @patch('services.skills_service.SkillsRepository')
 def test_create_skill(mock_repo_class):
     mock_repo = MagicMock()
@@ -36,8 +34,6 @@ def test_create_skill(mock_repo_class):
     mock_repo.find_by_name_case_insensitive.assert_any_call("python")
     mock_repo.find_by_name_case_insensitive.assert_any_call("Python")
     mock_repo.create_skill.assert_called_once_with(skill)
-
-
 @patch('services.skills_service.SkillsRepository')
 def test_create_skill_rejects_placeholder(mock_repo_class):
     mock_repo = MagicMock()
@@ -48,7 +44,6 @@ def test_create_skill_rejects_placeholder(mock_repo_class):
         service.create_skill(Skill(name="etc"))
     mock_repo.create_skill.assert_not_called()
 
-
 @patch('services.skills_service.SkillsRepository')
 def test_bulk_create_skills_skips_placeholder(mock_repo_class):
     mock_repo = MagicMock()
@@ -58,8 +53,6 @@ def test_bulk_create_skills_skips_placeholder(mock_repo_class):
     assert service.bulk_create_skills([Skill(name="etc"), Skill(name="Python")]) == 1
     mock_repo.create_skill.assert_called_once()
     assert mock_repo.create_skill.call_args.args[0].name == "Python"
-
-
 @patch('services.skills_service.SkillsRepository')
 def test_update_skill(mock_repo_class):
     mock_repo = MagicMock()
@@ -72,7 +65,6 @@ def test_update_skill(mock_repo_class):
     # Exact match wins on the first (raw) call; no normalization fallback needed
     mock_repo.find_by_name_case_insensitive.assert_called_once_with("python")
     mock_repo.update_skill.assert_called_once_with("Python", {"description": "Updated"})
-
 @patch('services.skills_service.SkillsRepository')
 def test_delete_skill(mock_repo_class):
     mock_repo = MagicMock()
@@ -85,8 +77,6 @@ def test_delete_skill(mock_repo_class):
     # Exact match wins on the first (raw) call; no normalization fallback needed
     mock_repo.find_by_name_case_insensitive.assert_called_once_with("python")
     mock_repo.delete_skill.assert_called_once_with("Python")
-
-
 @patch('services.skills_service.SkillsRepository')
 def test_find_by_name_exact_match_before_normalize(mock_repo_class):
     """Exact stored name (e.g., with accents) is found before lossy normalization fallback."""
@@ -100,7 +90,6 @@ def test_find_by_name_exact_match_before_normalize(mock_repo_class):
     assert stored_name == 'Herramientas de ingeniería inversa'
     mock_repo.find_by_name_case_insensitive.assert_called_once_with("Herramientas de ingeniería inversa")
 
-
 @patch('services.skills_service.SkillsRepository')
 def test_delete_skill_accented_name(mock_repo_class):
     """Delete succeeds via raw exact match without touching the normalization fallback."""
@@ -113,8 +102,6 @@ def test_delete_skill_accented_name(mock_repo_class):
     assert result is True
     mock_repo.find_by_name_case_insensitive.assert_called_once_with("Herramientas de ingeniería inversa")
     mock_repo.delete_skill.assert_called_once_with("Herramientas de ingeniería inversa")
-
-
 @patch('services.skills_service.SkillsRepository')
 def test_update_skill_accented_name(mock_repo_class):
     """Update succeeds via raw exact match without touching the normalization fallback."""
@@ -127,8 +114,6 @@ def test_update_skill_accented_name(mock_repo_class):
     assert result == "Herramientas de ingeniería inversa"
     mock_repo.find_by_name_case_insensitive.assert_called_once_with("Herramientas de ingeniería inversa")
     mock_repo.update_skill.assert_called_once_with("Herramientas de ingeniería inversa", {"disabled": True})
-
-
 @patch('services.skills_service.SkillsRepository')
 def test_bulk_create_skills(mock_repo_class):
     mock_repo = MagicMock()
@@ -142,8 +127,6 @@ def test_bulk_create_skills(mock_repo_class):
     result = service.bulk_create_skills(skills)
     assert result == 2
     assert mock_repo.create_skill.call_count == 2
-
-
 @patch('services.skills_service.SkillsRepository')
 def test_bulk_create_skills_logs_failures(mock_repo_class, log_records):
     mock_repo = MagicMock()
@@ -158,6 +141,18 @@ def test_bulk_create_skills_logs_failures(mock_repo_class, log_records):
     assert records[0]["skill"] == "Python"
     assert records[0]["error"] == "DB error"
 
+@pytest.mark.parametrize("method,repo_method,args", [
+    ("bulk_update_skills", "update_skills_by_names", (["React", "Node"], {"verified": False})),
+    ("bulk_delete_skills", "delete_skills_by_names", (["React", "Node"],)),
+])
+@patch('services.skills_service.SkillsRepository')
+def test_bulk_skills_delegate_once(mock_repo_class, method, repo_method, args):
+    mock_repo = MagicMock()
+    mock_repo_class.return_value = mock_repo
+    getattr(mock_repo, repo_method).return_value = 2
+    assert getattr(SkillsService(), method)(*args) == 2
+    getattr(mock_repo, repo_method).assert_called_once_with(*args)
+
 @patch('services.skills_service.generate_category_review', return_value='Framework, AI')
 @patch('services.skills_service.SkillsRepository')
 def test_review_category_updates_skill(mock_repo_class, mock_generate):
@@ -170,14 +165,12 @@ def test_review_category_updates_skill(mock_repo_class, mock_generate):
     assert service.review_category('ragas') == 'Framework, AI'
     mock_repo.update_skill.assert_called_once_with('Ragas', {'category': 'Framework, AI'})
 
-
 @patch('services.skills_service.SkillsRepository')
 def test_review_category_unknown_skill(mock_repo_class):
     mock_repo = MagicMock()
     mock_repo_class.return_value = mock_repo
     mock_repo.find_by_name_case_insensitive.return_value = None
     assert SkillsService().review_category('unknown') is None
-
 
 @patch('services.skills_service.SkillsRepository')
 def test_normalize_skill_name(mock_repo_class):

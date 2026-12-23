@@ -1,9 +1,17 @@
 from typing import List, Optional
 from fastapi import APIRouter, HTTPException, Query, Depends
+from pydantic import BaseModel
 from models.skill import Skill, SkillCreate, SkillUpdate, SkillsListResponse
 from services.skills_service import SkillsService
 
 router = APIRouter()
+
+class BulkSkillUpdate(BaseModel):
+    names: List[str]
+    updates: SkillUpdate
+
+class BulkSkillDelete(BaseModel):
+    names: List[str]
 
 def get_service():
     return SkillsService()
@@ -34,6 +42,14 @@ def list_skills(
 @router.post("", response_model=int)
 def bulk_create_skills(skills: List[Skill]):
     return service.bulk_create_skills(skills)
+
+@router.post("/bulk", response_model=dict)
+def bulk_update_skills(payload: BulkSkillUpdate):
+    return {"updated": service.bulk_update_skills(payload.names, payload.updates.model_dump(exclude_unset=True))}
+
+@router.post("/bulk/delete", response_model=dict)
+def bulk_delete_skills(payload: BulkSkillDelete):
+    return {"deleted": service.bulk_delete_skills(payload.names)}
 
 @router.get("/{name:path}", response_model=Skill)
 def get_skill(name: str):

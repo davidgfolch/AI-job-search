@@ -5,9 +5,11 @@ import * as useLearnListHook from '../skillsManager/hooks/useLearnList';
 import { 
     initialSkills, 
     setupLearnListMock, 
-    mockRemoveSkill, 
+    mockRemoveSkill,
+    mockRemoveSkills,
     mockSaveSkill,
     mockUpdateSkill,
+    mockUpdateSkills,
     MockEditSkillModal 
 } from './SkillsManager.test.utils';
 import type { ComponentProps } from 'react';
@@ -103,30 +105,29 @@ describe('SkillsManager', () => {
         expect(mockUpdateSkill).toHaveBeenCalledWith('React', { disabled: true });
       });
 
-      it('deletes selected skills after confirmation', () => {
+      it('deletes selected skills in one bulk call after confirmation', () => {
         render(<SkillsManager />);
         fireEvent.click(screen.getByLabelText('Select React'));
         fireEvent.click(screen.getByLabelText('Select Node.js'));
         fireEvent.click(screen.getByRole('button', { name: 'Delete selected' }));
-        expect(mockRemoveSkill).not.toHaveBeenCalled();
+        expect(mockRemoveSkills).not.toHaveBeenCalled();
         fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
-        expect(mockRemoveSkill).toHaveBeenCalledWith('React');
-        expect(mockRemoveSkill).toHaveBeenCalledWith('Node.js');
-        expect(mockRemoveSkill).toHaveBeenCalledTimes(2);
+        expect(mockRemoveSkills).toHaveBeenCalledTimes(1);
+        expect(mockRemoveSkills).toHaveBeenCalledWith(['React', 'Node.js']);
       });
 
-      it('sets verified=0 for selected skills', () => {
+      it('sets verified=0 for selected skills in one bulk call', () => {
         render(<SkillsManager />);
         fireEvent.click(screen.getByLabelText('Select React'));
         fireEvent.click(screen.getByRole('button', { name: 'Set verified=0' }));
-        expect(mockUpdateSkill).toHaveBeenCalledWith('React', { verified: false });
+        expect(mockUpdateSkills).toHaveBeenCalledWith(['React'], { verified: false });
       });
 
-      it('resets category for selected skills', () => {
+      it('resets category for selected skills in one bulk call', () => {
         render(<SkillsManager />);
         fireEvent.click(screen.getByLabelText('Select React'));
         fireEvent.click(screen.getByRole('button', { name: 'Reset category' }));
-        expect(mockUpdateSkill).toHaveBeenCalledWith('React', { category: '' });
+        expect(mockUpdateSkills).toHaveBeenCalledWith(['React'], { category: '' });
       });
   });
 

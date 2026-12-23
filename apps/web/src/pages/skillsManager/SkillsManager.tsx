@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { useLearnList, type Skill } from './hooks/useLearnList';
 import { useSkillSelection } from './hooks/useSkillSelection';
 import { useBulkSkillActions } from './hooks/useBulkSkillActions';
@@ -30,7 +30,7 @@ const SkillsManager = () => {
     category: category || undefined,
   }), [filterValues, category]);
 
-  const { learnList, removeSkill, saveSkill, updateSkill, isLoading, error, fetchNextPage, hasNextPage, isFetchingNextPage, total } = useLearnList(filters, { autoLoadMore });
+  const { learnList, removeSkill, removeSkills, saveSkill, updateSkill, updateSkills, isLoading, error, fetchNextPage, hasNextPage, isFetchingNextPage, total } = useLearnList(filters, { autoLoadMore });
   const filteredList = useMemo(() => {
     const query = nameFilter.trim().toLowerCase();
     return learnList.filter(skill => (!query || skill.name.toLowerCase().includes(query))
@@ -41,7 +41,9 @@ const SkillsManager = () => {
   const [viewMode, setViewMode] = useState<'table' | 'markdown'>('table');
   const confirmationModal = useConfirmationModal();
   const selection = useSkillSelection();
-  const bulk = useBulkSkillActions({ learnList, selectedNames: selection.selectedNames, removeSkill, updateSkill, confirm: confirmationModal.confirm, clearSelection: selection.clearSelection });
+  const { confirm } = confirmationModal;
+  const { selectedNames, toggleSelect, toggleSelectAll, clearSelection } = selection;
+  const bulk = useBulkSkillActions({ learnList, selectedNames, removeSkills, updateSkills, confirm, clearSelection });
 
   const handleMetadataToggle = (key: 'verified' | 'ai_enriched' | 'enrich_requested' | 'disabled') => {
     setFilterValues((prev: SkillMetadataFilterValues) => {
@@ -51,19 +53,21 @@ const SkillsManager = () => {
     });
   };
 
-  const handleRemove = (skill: string) => {
-    confirmationModal.confirm(`Delete "${skill}" from the database?`, () => { removeSkill(skill); });
-  };
+  const handleRemove = useCallback((skill: string) => {
+    confirm(`Delete "${skill}" from the database?`, () => { removeSkill(skill); });
+  }, [confirm, removeSkill]);
 
-  const handleToggleDisabled = (skill: Skill) => {
+  const handleToggleDisabled = useCallback((skill: Skill) => {
     updateSkill(skill.name, { disabled: !skill.disabled });
-  };
+  }, [updateSkill]);
 
-  const handleRemoveLearningPathLink = (skillName: string, linkIndex: number) => {
+  const handleRemoveLearningPathLink = useCallback((skillName: string, linkIndex: number) => {
     const skill = learnList.find(s => s.name === skillName);
     if (!skill) return;
     updateSkill(skillName, { learningPath: skill.learningPath.filter((_, i) => i !== linkIndex) });
-  };
+  }, [learnList, updateSkill]);
+
+  const handleToggleSelectAll = useCallback((checked: boolean) => toggleSelectAll(filteredList.map(s => s.name), checked), [filteredList, toggleSelectAll]);
 
   const saveEdit = (skill: Skill) => { saveSkill(skill); setEditingSkill(null); };
   const handleAddSkill = () => { setEditingSkill({ name: '', description: '', learningPath: [] }); };
@@ -122,9 +126,9 @@ const SkillsManager = () => {
             isLoadingMore={isFetchingNextPage}
             total={total}
             autoLoadMore={autoLoadMore}
-            selectedNames={selection.selectedNames}
-            onToggleSelect={selection.toggleSelect}
-            onToggleSelectAll={(checked) => selection.toggleSelectAll(filteredList.map(s => s.name), checked)}
+            selectedNames={selectedNames}
+            onToggleSelect={toggleSelect}
+            onToggleSelectAll={handleToggleSelectAll}
           />
         ) : (
           <div className="markdown-view">

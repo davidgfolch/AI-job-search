@@ -130,6 +130,21 @@ export const skillsApi = {
     await apiClient.delete(`/skills/${encodeURIComponent(name)}`);
   },
 
+  bulkUpdateSkills: async (names: string[], updates: Partial<Skill>): Promise<{ updated: number }> => {
+    const payload: Record<string, unknown> = { ...updates };
+    if (updates.learningPath) {
+      payload.learning_path = updates.learningPath;
+      delete payload.learningPath;
+    }
+    const response = await apiClient.post<{ updated: number }>('/skills/bulk', { names, updates: payload });
+    return response.data;
+  },
+
+  bulkDeleteSkills: async (names: string[]): Promise<{ deleted: number }> => {
+    const response = await apiClient.post<{ deleted: number }>('/skills/bulk/delete', { names });
+    return response.data;
+  },
+
   reviewSkillCategory: async (name: string): Promise<string> => {
     const response = await apiClient.post<string>(`/skills/${encodeURIComponent(name)}/review-category`);
     return response.data;
