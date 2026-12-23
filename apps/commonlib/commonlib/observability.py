@@ -16,7 +16,7 @@ records stay queryable:
 
 Console output goes to stdout, and every record is mirrored to a JSONL file under
 `COMMONLIB_LOG_DIR` named after the app. Configuration environment variables, all shared with
-`commonlib.log_writer`; the `AI_ENRICH_*` names predate the modules that share this
+`commonlib.log.log_writer`; the `AI_ENRICH_*` names predate the modules that share this
 library and are read as deprecated aliases.
 
 | Variable | Default | Meaning |
@@ -69,8 +69,8 @@ import structlog
 from commonlib.console_render import CONSOLE_MESSAGE, color_enabled  # noqa: F401 - re-exported: apps/scrapper/scrapper/main.py and the observability tests import them from here
 from commonlib.console_render import render_console, set_console_mode, split_console_text
 from commonlib.environmentUtil import getEnv
-from commonlib.log_context import job_log_context, keyword_log_context  # noqa: F401 - re-exported: call sites take the entry point as this module
-from commonlib.log_writer import get_log_dir, make_jsonl_writer
+from commonlib.log.log_context import job_log_context, keyword_log_context  # noqa: F401 - re-exported: call sites take the entry point as this module
+from commonlib.log.log_writer import get_log_dir, make_jsonl_writer
 from commonlib.remote_log_writer import remote_log_processor
 
 DEFAULT_LOG_LEVEL = 20

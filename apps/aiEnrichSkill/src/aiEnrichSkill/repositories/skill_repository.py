@@ -1,10 +1,10 @@
 from typing import List, Sequence
 
-from commonlib.ai_helpers import MAX_AI_ENRICH_ERROR_LEN
+from commonlib.ai.ai_helpers import MAX_AI_ENRICH_ERROR_LEN
 from commonlib.repositories.skill_repository import DESCRIPTION_AND_PATH_UPDATE, DESCRIPTION_UPDATE, get_skill_context
-from commonlib.skill_category import MAX_CATEGORY_LABELS, normalize_categories
-from commonlib.skill_learning_path import LearningPathLink, serialize_learning_path
-from commonlib.skill_names import replace_skill_token
+from commonlib.skill.skill_category import MAX_CATEGORY_LABELS, normalize_categories
+from commonlib.skill.skill_learning_path import LearningPathLink, serialize_learning_path
+from commonlib.skill.skill_names import replace_skill_token
 from commonlib.sql.mysqlUtil import MysqlUtil
 
 PENDING_ENRICHMENT_QUERY = (

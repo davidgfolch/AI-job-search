@@ -1,11 +1,11 @@
-from commonlib.cloud_llm import chat, get_module_model, is_cloud
+from commonlib.cloud.cloud_llm import chat, get_module_model, is_cloud
 from commonlib.envFileUtil import getEnvFile
 from commonlib.environmentUtil import getEnv
 from commonlib.llm_profile import text_model
 from commonlib.observability import get_logger
-from commonlib.ollama_client import query_ollama, resolve_ollama_url
-from commonlib.ollama_config import OLLAMA_HOST_BASE_URL
-from commonlib.skill_category_review import build_category_review_messages, parse_category_review
+from commonlib.ollama.ollama_client import query_ollama, resolve_ollama_url
+from commonlib.ollama.ollama_config import OLLAMA_HOST_BASE_URL
+from commonlib.skill.skill_category_review import build_category_review_messages, parse_category_review
 
 logger = get_logger("backend.services.skill_category_review_service")
 

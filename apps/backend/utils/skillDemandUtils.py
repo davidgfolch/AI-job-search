@@ -1,7 +1,7 @@
 from typing import Any
 
-from commonlib.skill_category import normalize_categories, normalize_category
-from commonlib.skill_names import split_skill_names
+from commonlib.skill.skill_category import normalize_categories, normalize_category
+from commonlib.skill.skill_names import split_skill_names
 
 
 def _split_skills(value: Any) -> list[str]:

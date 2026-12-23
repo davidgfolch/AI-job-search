@@ -1,17 +1,17 @@
 import threading
 import time
 
-from commonlib.ai_helpers import NO_DESCRIPTION_REASON
+from commonlib.ai.ai_helpers import NO_DESCRIPTION_REASON
 from commonlib.observability import get_logger
-from commonlib.ollama_activity import is_busy
-from commonlib.ollama_parallel import get_ollama_max_parallel
-from commonlib.skill_learning_path import LearningPathLink
+from commonlib.ollama.ollama_activity import is_busy
+from commonlib.ollama.ollama_parallel import get_ollama_max_parallel
+from commonlib.skill.skill_learning_path import LearningPathLink
 from commonlib.services.metrics_collector import MetricsCollector
 from commonlib.services.skill_enricher_service import BackendUnavailable, process_skill_enrichment
 
 from ..config import get_backend, get_ollama_model, get_ollama_base_url, get_timeout, get_enrich_limit, get_learning_paths_enabled, is_cloud_backend, get_reprocess_categories
 from ..repositories.skill_repository import SkillRepository
-from commonlib.ollama_client import ping_ollama, query_ollama
+from commonlib.ollama.ollama_client import ping_ollama, query_ollama
 from ..domain.mappers import build_skill_prompt_messages
 from ..domain.parsers import parse_skill_enrichment_result
 from .cloud_enrichment import _enrich_cloud
@@ -70,37 +70,14 @@ def _handle_failed_skill(repository: SkillRepository, name: str, reason: str, ol
     logger.error("skill.enrich_error", operation="enrich-skill", skill=name, reason=reason)
 
 
-def _enrich_ollama(repository: SkillRepository, ollama_base_url=None, fetch_names_fn=None, phase: str = "requested") -> int:
-    """Enrich skills using Ollama.
-
-    phase="requested": enrich_requested=1 (highest priority)
-    phase="auto_pending": verified=1, ai_enriched=0, not enrich_requested (lowest priority)
-    """
-    if fetch_names_fn is None:
-        fetch_names_fn = repository.fetch_requested_skill_names
-    # For auto-pending phase, skip if requested work exists (was already handled)
-    if phase == "auto_pending" and repository.has_requested_enrichment():
-        logger.info("skill.enrich_preempted", operation="enrich-skill", phase=phase, reason="priority_request")
-        return 0
-    if _ai_enrich_busy():
-        logger.info("skill.enrich_preempted", operation="enrich-skill", phase=phase, reason="aiEnrich_active")
-        return 0
-
-    if repository.has_pending_enrichment() and not _backend_is_up(ollama_base_url):
-        # Deferred, never marked: the pending skills are retried when Ollama is back.
-        logger.error("ai.unreachable", operation="enrich-skill", backend="ollama", base_url=ollama_base_url or get_ollama_base_url())
-        collector.record_backend_unreachable("aiEnrichSkill")
-        return 0
-
-    categories = None
-    repo_lock = threading.Lock()
+def _make_timed_generate(repository, ollama_base_url, phase, repo_lock):
+    categories = {"value": None}
 
     def load_categories():
-        nonlocal categories
-        if categories is None:
+        if categories["value"] is None:
             with repo_lock:
-                categories = ", ".join(repository.fetch_categories())
-        return categories
+                categories["value"] = ", ".join(repository.fetch_categories())
+        return categories["value"]
 
     def timed_generate(name, context):
         if _ai_enrich_busy():
@@ -125,6 +102,34 @@ def _enrich_ollama(repository: SkillRepository, ollama_base_url=None, fetch_name
             with repo_lock:
                 _handle_failed_skill(repository, name, NO_DESCRIPTION_REASON, ollama_base_url)
         return result
+
+    return timed_generate
+
+
+def _enrich_ollama(repository: SkillRepository, ollama_base_url=None, fetch_names_fn=None, phase: str = "requested") -> int:
+    """Enrich skills using Ollama.
+
+    phase="requested": enrich_requested=1 (highest priority)
+    phase="auto_pending": verified=1, ai_enriched=0, not enrich_requested (lowest priority)
+    """
+    if fetch_names_fn is None:
+        fetch_names_fn = repository.fetch_requested_skill_names
+    # For auto-pending phase, skip if requested work exists (was already handled)
+    if phase == "auto_pending" and repository.has_requested_enrichment():
+        logger.info("skill.enrich_preempted", operation="enrich-skill", phase=phase, reason="priority_request")
+        return 0
+    if _ai_enrich_busy():
+        logger.info("skill.enrich_preempted", operation="enrich-skill", phase=phase, reason="aiEnrich_active")
+        return 0
+
+    if repository.has_pending_enrichment() and not _backend_is_up(ollama_base_url):
+        # Deferred, never marked: the pending skills are retried when Ollama is back.
+        logger.error("ai.unreachable", operation="enrich-skill", backend="ollama", base_url=ollama_base_url or get_ollama_base_url())
+        collector.record_backend_unreachable("aiEnrichSkill")
+        return 0
+
+    repo_lock = threading.Lock()
+    timed_generate = _make_timed_generate(repository, ollama_base_url, phase, repo_lock)
     logger.info("skill.enrich_cycle_started", operation="enrich-skill", phase=phase, limit=get_enrich_limit())
     return process_skill_enrichment(
         repository,

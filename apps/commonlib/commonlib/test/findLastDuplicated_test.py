@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import MagicMock
-from commonlib.company_normalizer import UNSPECIFIED_COMPANY
+from commonlib.company.company_normalizer import UNSPECIFIED_COMPANY
 from commonlib.findLastDuplicated import find_last_duplicated
 
 def test_find_last_duplicated_found():

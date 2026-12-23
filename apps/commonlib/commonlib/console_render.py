@@ -19,7 +19,7 @@ implementation.
 
 The raw text never reaches the file. `split_console_text` runs before the JSONL writer,
 stores the ANSI-stripped text as `message` and hands the untouched text to the renderer
-under the private `RAW_CONSOLE_KEY`, which `commonlib.log_writer` drops. With
+under the private `RAW_CONSOLE_KEY`, which `commonlib.log.log_writer` drops. With
 `COMMONLIB_LOG_COLOR=False` the console text is stripped as well.
 
 `end=""` reproduces a `print(..., end="")` progress prefix, so a line the old console
@@ -29,7 +29,7 @@ record with a newline, which keeps one record per line there.
 
 The mode is resolved per record instead of when structlog is configured, so an
 entrypoint can select it after a shared module already logged:
-`commonlib.sql.query_executor` and `commonlib.ollama_client` build their loggers at
+`commonlib.sql.query_executor` and `commonlib.ollama.ollama_client` build their loggers at
 import time, before the entrypoint runs.
 
 `CONSOLE_RECORD` renders `timestamp [level] thread_id [app.module] event message=... fields...`:

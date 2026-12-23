@@ -1,7 +1,7 @@
 from typing import List, Optional, Dict, Any
 import re
 from commonlib.observability import get_logger
-from commonlib.skill_names import clean_skill_name, is_valid_skill_name
+from commonlib.skill.skill_names import clean_skill_name, is_valid_skill_name
 from repositories.skills_repository import SkillsRepository
 from models.skill import Skill, SkillsListResponse, SKILL_PAGE_SIZE
 from services.skill_category_review_service import generate_category_review

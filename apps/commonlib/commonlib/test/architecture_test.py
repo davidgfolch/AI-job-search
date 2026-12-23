@@ -1,8 +1,9 @@
 
 import pytest
 from commonlib.test.architecture.architecture_util import get_project_root
-from commonlib.test.architecture.architecture_metrics import getLongFiles
+from commonlib.test.architecture.architecture_metrics import getLongFiles, getLongMethods
 from commonlib.test.architecture.architecture_layers import check_layer
+from commonlib.test.architecture.architecture_layout import get_repeated_prefix_files
 from commonlib.test.architecture.architecture_layer_rules import LAYER_RULES, discover_layer_keys
 from commonlib.test.architecture.architecture_structure import get_files_without_sibling_test, get_test_location_violations
 from commonlib.test.architecture.architecture_naming import get_test_naming_violations
@@ -30,6 +31,33 @@ def test_files_exceed_200_lines():
         message += "\n".join(format_line(f) for f in files)
         message += f"\n{YELLOW}Split each file so it stays under 200 lines.{RESET}"
         pytest.fail(message)
+
+def test_methods_exceed_60_lines():
+    if violations := getLongMethods():
+        violations.sort(key=lambda x: x[3], reverse=True)
+        details = "\n".join(f"{RED}{path}:{lineno}: {name} ({length} lines){RESET}" for path, name, lineno, length in violations)
+        pytest.fail(f"\n{YELLOW}Found methods longer than 60 lines:{RESET}\n{details}\n{YELLOW}Split each method so it stays at 60 lines or fewer.{RESET}")
+
+
+def test_no_repeated_prefix_files_in_module_root():
+    if violations := get_repeated_prefix_files():
+        details = "\n".join(f"{YELLOW}{path}{RESET}: {RED}{reason}{RESET}" for path, reason in violations)
+        pytest.fail(f"\n{YELLOW}Found module-root files that share a name prefix:{RESET}\n{details}")
+
+
+def test_repeated_prefix_check_rejects_root_cluster(tmp_path):
+    package = tmp_path / "apps" / "sample" / "src" / "sample"
+    package.mkdir(parents=True)
+    (package / "alpha_one.py").write_text("", encoding="utf-8")
+    (package / "alpha_two.py").write_text("", encoding="utf-8")
+    (package / "beta.py").write_text("", encoding="utf-8")
+    violations = get_repeated_prefix_files(tmp_path)
+    assert [path for path, _ in violations] == [
+        "apps/sample/src/sample/alpha_one.py",
+        "apps/sample/src/sample/alpha_two.py",
+    ]
+    assert "move it to apps/sample/src/sample/alpha/alpha_one.py" in violations[0][1]
+
 
 def test_env_keys_use_module_prefixes():
     violations = get_env_key_violations()

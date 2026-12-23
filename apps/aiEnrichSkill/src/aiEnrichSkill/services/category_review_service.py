@@ -2,12 +2,12 @@ import time
 from contextlib import nullcontext
 from typing import Optional
 
-from commonlib.cloud_llm import chat, is_cloud
+from commonlib.cloud.cloud_llm import chat, is_cloud
 from commonlib.observability import get_logger
-from commonlib.ollama_activity import LOW_PRIORITY, request_slot
-from commonlib.ollama_client import query_ollama
+from commonlib.ollama.ollama_activity import LOW_PRIORITY, request_slot
+from commonlib.ollama.ollama_client import query_ollama
 from commonlib.services.metrics_collector import MetricsCollector
-from commonlib.skill_category_review import build_category_review_messages, parse_category_review
+from commonlib.skill.skill_category_review import build_category_review_messages, parse_category_review
 
 from ..config import get_backend, get_category_review_batch, get_ollama_base_url, get_ollama_model, get_provider_model, get_timeout
 from ..repositories.skill_repository import SkillRepository
@@ -40,8 +40,8 @@ def generate_category_review_cloud(name: str, current: str, description: str, co
 
 
 def generate_category_review_huggingface(name: str, current: str, description: str, context: str, vocabulary: str, should_stop_fn=None) -> str:
-    from ..llm_client import get_pipeline
-    from ..llm_utils import process_batch
+    from ..llm.llm_client import get_pipeline
+    from ..llm.llm_utils import process_batch
     outputs = []
     messages = build_category_review_messages(name, current, description, context, vocabulary)
 

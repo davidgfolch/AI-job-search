@@ -3,7 +3,7 @@ import inspect
 import pytest
 from unittest.mock import patch
 
-from commonlib.ai_helpers import idleWait as real_idle_wait
+from commonlib.ai.ai_helpers import idleWait as real_idle_wait
 from ..main import run
 from .main_fixtures import loop  # noqa: F401 - the fixture registers by being imported here
 

@@ -4,7 +4,7 @@ from urllib.parse import urlsplit
 
 from commonlib.envFileUtil import getEnvInt
 from commonlib.observability import get_logger
-from commonlib.ollama_probe import _is_lan_url, get_last_ollama_server, resolve_ollama_url
+from commonlib.ollama.ollama_probe import _is_lan_url, get_last_ollama_server, resolve_ollama_url
 
 logger = get_logger("backend.services.dashboard_probe")
 

@@ -1,7 +1,7 @@
 import time
 
 from commonlib.observability import get_logger
-from commonlib.ollama_activity import busy_seconds
+from commonlib.ollama.ollama_activity import busy_seconds
 
 from ..config import get_learning_path_max_failures, get_learning_path_retry_seconds, get_learning_paths_enabled
 
@@ -11,7 +11,7 @@ logger = get_logger("aiEnrichSkill.idle_scheduler")
 class LearningPathScheduler:
     """Decides when the low-priority learning-path backfill may touch the model.
 
-    Model exclusivity is enforced by `commonlib.ollama_activity.request_slot`; this class
+    Model exclusivity is enforced by `commonlib.ollama.ollama_activity.request_slot`; this class
     keeps the failure breaker and logs the idle/backfill transitions once each, so the
     worker is visible in the logs without one line per idle cycle. After a cooldown the
     breaker half-opens for one trial, so a temporary failure cannot silence the worker

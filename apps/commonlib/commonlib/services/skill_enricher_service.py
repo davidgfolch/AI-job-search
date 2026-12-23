@@ -47,39 +47,10 @@ def process_skill_enrichment(
     stop_watch = StopWatch()
     for i, name in enumerate(names):
         stop_watch.start()
-        context = ""
         try:
-            context = repository.fetch_skill_context(name)
-        except Exception:
-            pass # context fetching fail shouldn't stop flow
-        logger.debug("skill.enriching", index=i + 1, total=len(names), name=name, input_length=len(context) + len(name))
-        log_batch_inference_start(logger, batch_size=1, batch_type="skills", current=i + 1, total=len(names))
-        try:
-            result = generate_description_fn(name, context)
-            normalized = _normalize_generation_result(result)
-            if normalized is None:
-                logger.warning("skill.invalid_result", name=name, result_type=type(result).__name__)
-                continue
-            description, category, learning_path = normalized
-            if description and "Error" not in description:
-                result_log = {
-                    "description": description[:100] + "..." if len(description) > 100 else description,
-                    "category": category,
-                    "learning_path": len(learning_path)
-                }
-                fields = ["description", "category"] + (["learning_path"] if learning_path else [])
-                logger.debug("skill.enriched", name=name, result=result_log)
-                logger.debug("skill.persisting", name=name, fields=fields)
-                repository.save_skill_result(name, description, category, learning_path)
-                count += 1
-            else:
-                logger.warning("skill.description_failed", name=name)
+            count += _enrich_skill_once(repository, generate_description_fn, name, i, len(names))
         except BackendUnavailable:
-            # The server went away mid-batch: stop here and leave the rest pending.
-            logger.error("skill.enrich_aborted", name=name, reason="backend_unavailable", remaining=len(names) - i - 1)
             break
-        except Exception:
-            logger.exception("skill.enrich_failed", name=name)
         stop_watch.end()
         logger.debug("skill.iteration_completed", index=i + 1, total=len(names))
         if i + 1 < len(names) and repository.has_requested_enrichment():
@@ -90,6 +61,43 @@ def process_skill_enrichment(
             break
     logger.info("skill.enrich_completed", updated=count, count=len(names))
     return count
+
+
+def _enrich_skill_once(repository, generate_description_fn, name, index, total) -> int:
+    context = ""
+    try:
+        context = repository.fetch_skill_context(name)
+    except Exception:
+        pass # context fetching fail shouldn't stop flow
+    logger.debug("skill.enriching", index=index + 1, total=total, name=name, input_length=len(context) + len(name))
+    log_batch_inference_start(logger, batch_size=1, batch_type="skills", current=index + 1, total=total)
+    try:
+        result = generate_description_fn(name, context)
+        normalized = _normalize_generation_result(result)
+        if normalized is None:
+            logger.warning("skill.invalid_result", name=name, result_type=type(result).__name__)
+            return 0
+        description, category, learning_path = normalized
+        if not (description and "Error" not in description):
+            logger.warning("skill.description_failed", name=name)
+            return 0
+        result_log = {
+            "description": description[:100] + "..." if len(description) > 100 else description,
+            "category": category,
+            "learning_path": len(learning_path)
+        }
+        fields = ["description", "category"] + (["learning_path"] if learning_path else [])
+        logger.debug("skill.enriched", name=name, result=result_log)
+        logger.debug("skill.persisting", name=name, fields=fields)
+        repository.save_skill_result(name, description, category, learning_path)
+        return 1
+    except BackendUnavailable:
+        # The server went away mid-batch: stop here and leave the rest pending.
+        logger.error("skill.enrich_aborted", name=name, reason="backend_unavailable", remaining=total - index - 1)
+        raise
+    except Exception:
+        logger.exception("skill.enrich_failed", name=name)
+        return 0
 
 
 def _persist_generation(repository, name, result, lock) -> bool:

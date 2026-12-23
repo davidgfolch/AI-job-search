@@ -9,8 +9,8 @@ from concurrent.futures import ThreadPoolExecutor
 from commonlib.sql.mysqlUtil import MysqlUtil
 from commonlib.repositories.aiEnrichRepository import AiEnrichRepository
 from commonlib.observability import get_logger
-from commonlib.ollama_parallel import get_ollama_max_parallel
-from commonlib.ollama_priority import priority_activity
+from commonlib.ollama.ollama_parallel import get_ollama_max_parallel
+from commonlib.ollama.ollama_priority import priority_activity
 from .aiEnrich_config import get_job_enabled, get_backend
 from .ollama_backend import _check_backend_available
 from .dataExtractor import begin_batch, collector, _process_job_safe

@@ -1,7 +1,7 @@
 from typing import Callable
 
 from commonlib.observability import get_logger
-from commonlib.company_normalizer import is_unspecified_company
+from commonlib.company.company_normalizer import is_unspecified_company
 from .aiEnrich_config import get_max_validation_retries
 from .extraction_contract import query_company
 

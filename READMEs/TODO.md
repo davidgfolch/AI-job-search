@@ -26,7 +26,7 @@ ollama launch claude --config
 
 ## apps/aiEnrich
 
-- aiEnrich* common implementation abstractions to commonlib: done (shared `strip_code_fence` in `commonlib/json_helpers`, aiEnrich now uses the shared Ollama probe cache via `commonlib.ollama_probe`)
+- aiEnrich* common implementation abstractions to commonlib: done (shared `strip_code_fence` in `commonlib/json_helpers`, aiEnrich now uses the shared Ollama probe cache via `commonlib.ollama.ollama_probe`)
 
 ## apps/backend
 

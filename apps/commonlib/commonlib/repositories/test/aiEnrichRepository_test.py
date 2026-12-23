@@ -1,7 +1,7 @@
 import pytest
 
-from commonlib.company_normalizer import UNSPECIFIED_COMPANY
-from commonlib.ai_helpers import RETRY_ERROR_PREFIX, TOO_LONG_CONTEXT_REASON
+from commonlib.company.company_normalizer import UNSPECIFIED_COMPANY
+from commonlib.ai.ai_helpers import RETRY_ERROR_PREFIX, TOO_LONG_CONTEXT_REASON
 from commonlib.repositories.test.aiEnrichRepository_fixtures import mockRepo
 
 

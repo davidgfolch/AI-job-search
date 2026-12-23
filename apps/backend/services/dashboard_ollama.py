@@ -2,8 +2,8 @@ import urllib.request
 
 from commonlib.envFileUtil import getEnvFile
 from commonlib.observability import get_logger
-from commonlib.ollama_config import OLLAMA_DOCKER_BASE_URL, OLLAMA_HOST_BASE_URL, OLLAMA_HOST_FROM_DOCKER_BASE_URL
-from commonlib.ollama_server_registry import _discover_ollama_lan_urls, _host_ip, _is_lan_url, get_last_ollama_server, is_server_disabled
+from commonlib.ollama.ollama_config import OLLAMA_DOCKER_BASE_URL, OLLAMA_HOST_BASE_URL, OLLAMA_HOST_FROM_DOCKER_BASE_URL
+from commonlib.ollama.ollama_server_registry import _discover_ollama_lan_urls, _host_ip, _is_lan_url, get_last_ollama_server, is_server_disabled
 from repositories.dashboard_ollama_repository import DashboardOllamaRepository
 
 logger = get_logger("backend.services.dashboard_ollama")

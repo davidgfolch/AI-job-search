@@ -4,7 +4,7 @@ from datetime import datetime
 
 from prometheus_client import CollectorRegistry, Gauge, generate_latest
 
-from commonlib.log_writer import resolve_read_path
+from commonlib.log.log_writer import resolve_read_path
 
 LOG_SOURCES = {
     "aiEnrich": "/logs/aienrich/aiEnrich.jsonl",

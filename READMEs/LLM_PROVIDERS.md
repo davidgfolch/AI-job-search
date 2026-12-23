@@ -1,6 +1,6 @@
 # LLM providers
 
-The three AI workers (`aienrich`, `aienrichskill`, `aiFormFiller`) share one OpenAI-compatible client in [`commonlib/cloud_llm.py`](../apps/commonlib/commonlib/cloud_llm.py). Local engines stay the default; cloud providers are opt-in and can be switched live in **Settings → LLM Providers** (changes apply on the next worker cycle).
+The three AI workers (`aienrich`, `aienrichskill`, `aiFormFiller`) share one OpenAI-compatible client in [`commonlib/cloud_llm.py`](../apps/commonlib/commonlib/cloud/cloud_llm.py). Local engines stay the default; cloud providers are opt-in and can be switched live in **Settings → LLM Providers** (changes apply on the next worker cycle).
 
 Put every key in `.env.secrets` (template: [`scripts/.env.secrets.example`](../scripts/.env.secrets.example)), never in `.env`. Settings can also write them directly. Free-tier quotas and model availability change frequently — use the official links below as the source of truth.
 
@@ -24,7 +24,7 @@ Local values are `ollama` (aiEnrich/aiEnrichSkill), `huggingface` (aiEnrichSkill
 
 ## Request pacing
 
-[`commonlib/cloud_rate_limit.py`](../apps/commonlib/commonlib/cloud_rate_limit.py) keeps the published free-tier request ceilings in `MAX_REQUESTS_PER_MINUTE` and `MAX_REQUESTS_PER_DAY` (20/50 OpenRouter free, 10/20 Gemini Flash-Lite, 3/100 Groq gpt-oss-20b, 5/100 Cerebras trial, 10/100 HuggingFace Inference). Groq's 3/min keeps each ~2K-token skill request under its 8K tokens/min cap. `chat()` waits for the per-minute budget, tries the fallback model on HTTP 429 before blocking the provider, stops issuing requests after the daily cap, and backs off for `Retry-After` (or 60 seconds). aiEnrichSkill keeps rate-limited skills pending instead of marking them enriched. Tune the constants there when a provider changes its limits.
+[`commonlib/cloud_rate_limit.py`](../apps/commonlib/commonlib/cloud/cloud_rate_limit.py) keeps the published free-tier request ceilings in `MAX_REQUESTS_PER_MINUTE` and `MAX_REQUESTS_PER_DAY` (20/50 OpenRouter free, 10/20 Gemini Flash-Lite, 3/100 Groq gpt-oss-20b, 5/100 Cerebras trial, 10/100 HuggingFace Inference). Groq's 3/min keeps each ~2K-token skill request under its 8K tokens/min cap. `chat()` waits for the per-minute budget, tries the fallback model on HTTP 429 before blocking the provider, stops issuing requests after the daily cap, and backs off for `Retry-After` (or 60 seconds). aiEnrichSkill keeps rate-limited skills pending instead of marking them enriched. Tune the constants there when a provider changes its limits.
 
 ## Model selection
 

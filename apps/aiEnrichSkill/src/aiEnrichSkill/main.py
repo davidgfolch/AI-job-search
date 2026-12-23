@@ -5,13 +5,13 @@ from importlib.metadata import version as _v
 warnings.filterwarnings("ignore", category=SyntaxWarning, module="pysbd")
 
 from commonlib.observability import configure_logging, get_logger
-from commonlib.ai_helpers import logIdleWait, idleWait
+from commonlib.ai.ai_helpers import logIdleWait, idleWait
 from commonlib.terminalColor import cyan
 from commonlib.sql.mysqlUtil import MysqlUtil
 from commonlib.sql.connection_manager import wait_for_db
 from commonlib.services.metrics_collector import MetricsCollector
-from commonlib.ollama_client import resolve_ollama_url
-from commonlib.ollama_discovery import maybe_persist_discovered_url
+from commonlib.ollama.ollama_client import resolve_ollama_url
+from commonlib.ollama.ollama_discovery import maybe_persist_discovered_url
 from .config import get_enabled, get_backend, get_ollama_base_url, get_max_ollama_failures, get_category_review_enabled
 from .learning_config import get_dedup_enabled
 from .repositories.skill_repository import SkillRepository

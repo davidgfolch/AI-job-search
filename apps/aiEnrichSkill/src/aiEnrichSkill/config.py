@@ -1,8 +1,8 @@
-from commonlib.cloud_llm import get_module_model, is_cloud
+from commonlib.cloud.cloud_llm import get_module_model, is_cloud
 from commonlib.environmentUtil import getEnv, getEnvBool
 from commonlib.envFileUtil import getEnvFile
 from commonlib.llm_profile import hf_model, text_model
-from commonlib.ollama_config import OLLAMA_HOST_BASE_URL
+from commonlib.ollama.ollama_config import OLLAMA_HOST_BASE_URL
 
 from .hardware import detect_batch_size
 

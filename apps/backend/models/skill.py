@@ -1,6 +1,6 @@
 from typing import Optional, List
 from pydantic import BaseModel, field_validator
-from commonlib.skill_learning_path import LEARNING_PATH_SOURCES, SOURCE_UNKNOWN
+from commonlib.skill.skill_learning_path import LEARNING_PATH_SOURCES, SOURCE_UNKNOWN
 
 SKILL_PAGE_SIZE = 20
 

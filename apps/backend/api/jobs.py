@@ -72,6 +72,17 @@ def create_job(job_create: JobCreate, service: JobsService = Depends(get_service
     return job
 
 
+BOOLEAN_FILTER_FIELDS = (
+    "flagged", "like", "ignored", "seen", "applied", "discarded", "closed",
+    "interview_rh", "interview", "interview_tech", "interview_technical_test",
+    "interview_technical_test_done", "ai_enriched", "easy_apply", "duplicated",
+)
+
+
+def _collect_boolean_filters(values: dict) -> dict:
+    return {key: values[key] for key in BOOLEAN_FILTER_FIELDS if values.get(key) is not None}
+
+
 @router.get("", response_model=JobListResponse)
 def list_jobs(
     page: int = Query(1, ge=1),
@@ -103,27 +114,7 @@ def list_jobs(
     modality: Optional[List[str]] = Query(None),
     service: JobsService = Depends(get_service),
 ):
-    boolean_filters = {
-        key: value
-        for key, value in [
-            ("flagged", flagged),
-            ("like", like),
-            ("ignored", ignored),
-            ("seen", seen),
-            ("applied", applied),
-            ("discarded", discarded),
-            ("closed", closed),
-            ("interview_rh", interview_rh),
-            ("interview", interview),
-            ("interview_tech", interview_tech),
-            ("interview_technical_test", interview_technical_test),
-            ("interview_technical_test_done", interview_technical_test_done),
-            ("ai_enriched", ai_enriched),
-            ("easy_apply", easy_apply),
-            ("duplicated", duplicated),
-        ]
-        if value is not None
-    }
+    boolean_filters = _collect_boolean_filters(locals())
     return service.list_jobs(
         page=page,
         size=size,

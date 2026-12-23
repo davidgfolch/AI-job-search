@@ -1,6 +1,6 @@
 from typing import List, Sequence
-from commonlib.skill_context import build_skill_context
-from commonlib.skill_learning_path import LearningPathLink, serialize_learning_path
+from commonlib.skill.skill_context import build_skill_context
+from commonlib.skill.skill_learning_path import LearningPathLink, serialize_learning_path
 from commonlib.sql.mysqlUtil import MysqlUtil
 
 DESCRIPTION_UPDATE = "UPDATE job_skills SET description = %s, category = %s, ai_enriched = 1, enrich_requested = 0, enrich_error = NULL WHERE LOWER(name) = LOWER(%s)"
@@ -16,7 +16,7 @@ SKILL_CONTEXT_QUERY = (
 
 
 def get_skill_context(mysql: MysqlUtil, skill_name: str) -> str:
-    """Repository query for job context; parsing stays in `commonlib.skill_context`."""
+    """Repository query for job context; parsing stays in `commonlib.skill.skill_context`."""
     search_term = f"%{skill_name}%"
     rows = mysql.fetchAll(SKILL_CONTEXT_QUERY, (search_term, search_term))
     return build_skill_context(rows, skill_name)

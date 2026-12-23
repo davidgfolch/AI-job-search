@@ -2,12 +2,12 @@ from commonlib.sql.mysqlUtil import MysqlUtil
 from commonlib.sql.filter_config_selector import FilterConfigSelector
 from commonlib.sqlUtil import emptyToNone, maxLen, updateFieldsQuery
 
-from commonlib.ai_helpers import MAX_AI_ENRICH_ERROR_LEN, RETRY_ERROR_PREFIX, TOO_LONG_CONTEXT_REASON
-from commonlib.company_normalizer import UNSPECIFIED_COMPANY
+from commonlib.ai.ai_helpers import MAX_AI_ENRICH_ERROR_LEN, RETRY_ERROR_PREFIX, TOO_LONG_CONTEXT_REASON
+from commonlib.company.company_normalizer import UNSPECIFIED_COMPANY
 from commonlib.findLastDuplicated import find_last_duplicated
 from commonlib.modality_extractor import modalities_to_db
 from commonlib.observability import get_logger
-from commonlib.skill_names import is_auto_registerable_skill_name, split_skill_names
+from commonlib.skill.skill_names import is_auto_registerable_skill_name, split_skill_names
 
 logger = get_logger("commonlib.repositories.aiEnrichRepository")
 REGISTER_INFERRED_SKILL_QUERY = "INSERT IGNORE INTO job_skills (name, ai_enriched, verified) VALUES (%s, 0, 0)"

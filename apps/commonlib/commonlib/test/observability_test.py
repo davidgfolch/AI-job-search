@@ -146,7 +146,7 @@ class TestJsonlRecords:
 class TestStampCallerModule:
     def test_shared_helper_frame_is_skipped(self, fake_app):
         """The app frame wins over the shared helper the record was logged through."""
-        result = fake_app.emit({"module": "commonlib.ai_helpers", "event": "jobs.skipped"})
+        result = fake_app.emit({"module": "commonlib.ai.ai_helpers", "event": "jobs.skipped"})
         assert result["module"] == "fake_app"
 
     def test_bound_name_is_kept_without_an_app_frame(self, log_dir):
@@ -164,4 +164,4 @@ class TestStampCallerModule:
     def test_entry_script_does_not_win(self, fake_app):
         """`__main__` above an app frame must not become the module."""
         assert observability.STACK_STOP_MODULES == frozenset({"__main__"})
-        assert fake_app.emit({"module": "commonlib.ai_helpers"})["module"] != "__main__"
+        assert fake_app.emit({"module": "commonlib.ai.ai_helpers"})["module"] != "__main__"

@@ -2,8 +2,8 @@ import json
 from typing import List, Optional, Dict, Any
 from commonlib.observability import get_logger
 from commonlib.repositories.skill_repository import get_skill_context
-from commonlib.skill_category import normalize_categories
-from commonlib.skill_learning_path import learning_path_as_dicts, serialize_learning_path
+from commonlib.skill.skill_category import normalize_categories
+from commonlib.skill.skill_learning_path import learning_path_as_dicts, serialize_learning_path
 from commonlib.sql.mysqlUtil import MysqlUtil, getConnection
 from models.skill import Skill, SKILL_PAGE_SIZE
 

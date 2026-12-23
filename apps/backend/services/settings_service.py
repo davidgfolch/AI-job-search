@@ -1,13 +1,13 @@
 import time
 
-from commonlib.cloud_llm import get_base_url, is_cloud, list_models
+from commonlib.cloud.cloud_llm import get_base_url, is_cloud, list_models
 from commonlib.envFileUtil import getEnvFile
 from commonlib.environmentUtil import getEnv, getEnvAll, setEnv
 from commonlib.llm_profile import text_model
 from commonlib.observability import get_logger
-from commonlib.ollama_config import OLLAMA_DOCKER_BASE_URL, OLLAMA_HOST_BASE_URL, OLLAMA_HOST_FROM_DOCKER_BASE_URL, get_configured_ollama_url
-from commonlib.ollama_discovery import discovery_status as ollama_discovery_status, list_available_ollama_urls
-from commonlib.ollama_server_registry import disabled_server_entries
+from commonlib.ollama.ollama_config import OLLAMA_DOCKER_BASE_URL, OLLAMA_HOST_BASE_URL, OLLAMA_HOST_FROM_DOCKER_BASE_URL, get_configured_ollama_url
+from commonlib.ollama.ollama_discovery import discovery_status as ollama_discovery_status, list_available_ollama_urls
+from commonlib.ollama.ollama_server_registry import disabled_server_entries
 from repositories.scrapper_state_repository import ScrapperStateRepository
 
 logger = get_logger("backend.services.settings_service")

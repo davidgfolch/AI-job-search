@@ -1,6 +1,6 @@
 from openai import OpenAI
 
-from commonlib.cloud_llm import get_base_url
+from commonlib.cloud.cloud_llm import get_base_url
 
 from .base import AIProvider, AnswerResult
 

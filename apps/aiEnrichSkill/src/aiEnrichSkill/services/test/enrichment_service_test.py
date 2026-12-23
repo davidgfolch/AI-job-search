@@ -1,7 +1,7 @@
 import pytest
 from unittest.mock import patch, MagicMock
 
-from commonlib.ai_helpers import NO_DESCRIPTION_REASON
+from commonlib.ai.ai_helpers import NO_DESCRIPTION_REASON
 from commonlib.services.skill_enricher_service import BackendUnavailable
 from ..enrichment_service import _enrich_ollama, enrich_skills, enrich_auto_pending, generate_skill_description_ollama
 from .enrichment_service_fixtures import assert_failure_metric, make_ollama_mocks, run_enrich_ollama

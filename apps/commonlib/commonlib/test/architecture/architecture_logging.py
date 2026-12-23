@@ -15,7 +15,7 @@ PRINT_ALLOWLIST = {
     # spinners, interactive browser prompts. Every other print() must become a
     # structured event via commonlib.observability (see READMEs/README_DEVELOPMENT.md).
     "apps/aiEnrichSkill/src/aiEnrichSkill/services/hf_enrichment.py",
-    "apps/commonlib/commonlib/ai_helpers.py",
+    "apps/commonlib/commonlib/ai/ai_helpers.py",
     "apps/commonlib/commonlib/decorator/retry.py",
     "apps/commonlib/commonlib/sqlUtil.py",
     "apps/commonlib/commonlib/stopWatch.py",

@@ -1,8 +1,8 @@
 import time
 
-from commonlib.ai_helpers import NO_DESCRIPTION_REASON
-from commonlib.cloud_llm import chat, ping
-from commonlib.cloud_rate_limit import is_provider_blocked
+from commonlib.ai.ai_helpers import NO_DESCRIPTION_REASON
+from commonlib.cloud.cloud_llm import chat, ping
+from commonlib.cloud.cloud_rate_limit import is_provider_blocked
 from commonlib.observability import get_logger
 from commonlib.services.metrics_collector import MetricsCollector
 from commonlib.services.skill_enricher_service import BackendUnavailable, process_skill_enrichment

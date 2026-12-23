@@ -2,12 +2,12 @@ import time
 from contextlib import nullcontext
 from typing import Optional
 
-from commonlib.cloud_llm import chat, is_cloud
+from commonlib.cloud.cloud_llm import chat, is_cloud
 from commonlib.observability import get_logger
-from commonlib.ollama_activity import LOW_PRIORITY, request_slot
-from commonlib.ollama_client import query_ollama
+from commonlib.ollama.ollama_activity import LOW_PRIORITY, request_slot
+from commonlib.ollama.ollama_client import query_ollama
 from commonlib.services.metrics_collector import MetricsCollector
-from commonlib.skill_duplicates import build_duplicate_messages, parse_duplicate_pairs
+from commonlib.skill.skill_duplicates import build_duplicate_messages, parse_duplicate_pairs
 
 from ..config import get_backend, get_ollama_base_url, get_ollama_model, get_provider_model, get_timeout
 from ..learning_config import get_dedup_batch
@@ -52,8 +52,8 @@ def _cloud_pairs(names: list[str], pending: list[str]) -> str:
 
 
 def _hf_pairs(names: list[str], pending: list[str], should_stop_fn=None) -> str:
-    from ..llm_client import get_pipeline
-    from ..llm_utils import process_batch
+    from ..llm.llm_client import get_pipeline
+    from ..llm.llm_utils import process_batch
     outputs = []
     messages = build_duplicate_messages(names, pending)
 

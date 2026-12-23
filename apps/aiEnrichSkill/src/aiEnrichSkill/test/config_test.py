@@ -2,7 +2,7 @@ import os
 import pytest
 from unittest.mock import patch
 
-from commonlib.test.ollama_constants import OLLAMA_TEST_URL
+from commonlib.ollama.test.ollama_constants import OLLAMA_TEST_URL
 
 from ..config import (
     get_enabled,

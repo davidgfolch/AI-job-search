@@ -82,7 +82,7 @@ videos are dropped. Missing tiers can be filled from DuckDuckGo results (the sea
 verifies, no links are stored, and existing user-curated links are never overwritten.
 
 Learning paths are stored on `job_skills.learning_path` with each link's source (model, search, manual or legacy); older plain-string values are still read.
-The column is in [scripts/mysql/ddl.sql](../../scripts/mysql/ddl.sql) and the stored shape in [commonlib/skill_learning_path.py](../commonlib/commonlib/skill_learning_path.py).
+The column is in [scripts/mysql/ddl.sql](../../scripts/mysql/ddl.sql) and the stored shape in [commonlib/skill_learning_path.py](../commonlib/commonlib/skill/skill_learning_path.py).
 
 - `AI_ENRICHSKILL_LEARNING_PATHS` — Enable the whole feature (default: `True`). `False` removes the prompt section and disables the idle backfill.
 - `AI_ENRICHSKILL_LEARNING_PATH_MAX` — Links requested/persisted per skill (default: `3`)
