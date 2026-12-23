@@ -1,5 +1,6 @@
 from typing import List, Optional
 from fastapi import APIRouter, HTTPException, Query, Depends
+from commonlib.observability import get_logger
 from models.job import (
     Job,
     JobUpdate,
@@ -11,6 +12,7 @@ from services.watcher_matcher import get_watcher_matcher
 from pydantic import BaseModel
 from api.jobs_applied import router as jobs_applied_router
 
+logger = get_logger("backend.api.jobs")
 router = APIRouter()
 router.include_router(jobs_applied_router)
 
@@ -63,8 +65,10 @@ def create_job(job_create: JobCreate, service: JobsService = Depends(get_service
     job_data = job_create.model_dump(exclude_unset=True)
     job = service.create_job(job_data)
     if not job:
+        logger.error("job.create_failed")
         raise HTTPException(status_code=500, detail="Failed to create job")
     notify_watcher([job["id"]], "job_created", {"job_id": job["id"]})
+    logger.info("job.created", job_id=job["id"])
     return job
 
 
@@ -152,8 +156,10 @@ def update_job(
     update_data = job_update.model_dump(exclude_unset=True)
     job = service.update_job(job_id, update_data)
     if not job:
+        logger.warning("job.update_not_found", job_id=job_id)
         raise HTTPException(status_code=404, detail="Job not found")
     notify_watcher([job_id], "job_updated", {"job_id": job_id})
+    logger.info("job.updated", job_id=job_id, fields=sorted(update_data.keys()))
     return job
 
 
@@ -171,6 +177,7 @@ def bulk_update_jobs(
     ids = bulk_update.ids or []
     if ids:
         notify_watcher(ids, "jobs_bulk_updated", {"job_ids": ids})
+    logger.info("job.bulk_updated", updated=count, select_all=bulk_update.select_all, ids_count=len(ids), fields=sorted(update_data.keys()))
     return {"updated": count}
 
 
@@ -186,4 +193,5 @@ def bulk_delete_jobs(
     ids = bulk_delete.ids or []
     if ids:
         notify_watcher(ids, "jobs_deleted", {"job_ids": ids})
+    logger.info("job.bulk_deleted", deleted=count, select_all=bulk_delete.select_all, ids_count=len(ids))
     return {"deleted": count}
