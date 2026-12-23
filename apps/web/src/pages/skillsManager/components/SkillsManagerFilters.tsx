@@ -11,11 +11,35 @@ interface SkillsManagerFiltersProps {
   autoLoadMore: boolean;
   onAutoLoadMoreChange: (value: boolean) => void;
   isFetchingNextPage: boolean;
+  nameFilter: string;
+  onNameFilterChange: (value: string) => void;
+  longNamesOnly: boolean;
+  onLongNamesOnlyToggle: () => void;
 }
 
-export const SkillsManagerFilters = ({ filterValues, onToggleMetadata, category, onCategoryChange, autoLoadMore, onAutoLoadMoreChange, isFetchingNextPage }: SkillsManagerFiltersProps) => (
+export const SkillsManagerFilters = ({ filterValues, onToggleMetadata, category, onCategoryChange, autoLoadMore, onAutoLoadMoreChange, isFetchingNextPage, nameFilter, onNameFilterChange, longNamesOnly, onLongNamesOnlyToggle }: SkillsManagerFiltersProps) => (
   <>
     <div className="filters-section">
+      <div className="filter-group">
+        <label htmlFor="name-filter">Search by name</label>
+        <input
+          id="name-filter"
+          type="search"
+          value={nameFilter}
+          onChange={(e) => onNameFilterChange(e.target.value)}
+          placeholder="Filter by name..."
+          className="filter-input"
+        />
+      </div>
+      <button
+        type="button"
+        className={`btn-secondary${longNamesOnly ? ' active' : ''}`}
+        onClick={onLongNamesOnlyToggle}
+        aria-pressed={longNamesOnly}
+        title="Show names with more than 3 words"
+      >
+        Names &gt; 3 words
+      </button>
       <div className="filter-group">
         <SkillMetadataToggles values={filterValues} onToggle={onToggleMetadata} />
       </div>

@@ -43,6 +43,24 @@ describe('SkillsManager', () => {
         }
     });
 
+    it('filters skills by name', () => {
+        render(<SkillsManager />);
+        fireEvent.change(screen.getByLabelText('Search by name'), { target: { value: 'type' } });
+        expect(screen.getByText('TypeScript')).toBeInTheDocument();
+        expect(screen.queryByText('React')).not.toBeInTheDocument();
+    });
+
+    it('shows only names with more than 3 words when the button is active', () => {
+        setupLearnListMock(useLearnListHook, [
+            { name: 'React', description: '', learningPath: [] },
+            { name: 'Machine Learning With Python', description: '', learningPath: [] },
+        ]);
+        render(<SkillsManager />);
+        fireEvent.click(screen.getByRole('button', { name: 'Names > 3 words' }));
+        expect(screen.getByText('Machine Learning With Python')).toBeInTheDocument();
+        expect(screen.queryByText('React')).not.toBeInTheDocument();
+    });
+
     it('toggles between table and markdown view', () => {
         render(<SkillsManager />);
         const toggleButton = screen.getByText('View MD');
@@ -83,6 +101,32 @@ describe('SkillsManager', () => {
         render(<SkillsManager />);
         fireEvent.click(screen.getAllByTitle('Disable Skill')[0]);
         expect(mockUpdateSkill).toHaveBeenCalledWith('React', { disabled: true });
+      });
+
+      it('deletes selected skills after confirmation', () => {
+        render(<SkillsManager />);
+        fireEvent.click(screen.getByLabelText('Select React'));
+        fireEvent.click(screen.getByLabelText('Select Node.js'));
+        fireEvent.click(screen.getByRole('button', { name: 'Delete selected' }));
+        expect(mockRemoveSkill).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+        expect(mockRemoveSkill).toHaveBeenCalledWith('React');
+        expect(mockRemoveSkill).toHaveBeenCalledWith('Node.js');
+        expect(mockRemoveSkill).toHaveBeenCalledTimes(2);
+      });
+
+      it('sets verified=0 for selected skills', () => {
+        render(<SkillsManager />);
+        fireEvent.click(screen.getByLabelText('Select React'));
+        fireEvent.click(screen.getByRole('button', { name: 'Set verified=0' }));
+        expect(mockUpdateSkill).toHaveBeenCalledWith('React', { verified: false });
+      });
+
+      it('resets category for selected skills', () => {
+        render(<SkillsManager />);
+        fireEvent.click(screen.getByLabelText('Select React'));
+        fireEvent.click(screen.getByRole('button', { name: 'Reset category' }));
+        expect(mockUpdateSkill).toHaveBeenCalledWith('React', { category: '' });
       });
   });
 

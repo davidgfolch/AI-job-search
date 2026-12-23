@@ -1,8 +1,11 @@
 import { useState, useMemo } from 'react';
 import { useLearnList, type Skill } from './hooks/useLearnList';
+import { useSkillSelection } from './hooks/useSkillSelection';
+import { useBulkSkillActions } from './hooks/useBulkSkillActions';
 import { SkillsTable } from './components/SkillsTable';
 import { EditSkillModal } from './components/EditSkillModal';
 import { SkillsManagerFilters } from './components/SkillsManagerFilters';
+import { SkillsBulkActions } from './components/SkillsBulkActions';
 import type { SkillMetadataFilterValues } from './utils/skillMetadata';
 import { generateSkillsMarkdown, normalizeName } from './utils/skillUtils';
 import { downloadFile } from '../common/utils/fileUtils';
@@ -13,13 +16,10 @@ import { useConfirmationModal } from '../common/hooks/useConfirmationModal';
 import './SkillsManager.css';
 
 const SkillsManager = () => {
-  const [filterValues, setFilterValues] = useState<SkillMetadataFilterValues>({
-    verified: 'all',
-    ai_enriched: 'all',
-    enrich_requested: 'all',
-    disabled: 'all',
-  });
+  const [filterValues, setFilterValues] = useState<SkillMetadataFilterValues>({ verified: 'all', ai_enriched: 'all', enrich_requested: 'all', disabled: 'all' });
   const [category, setCategory] = useState<string>('');
+  const [nameFilter, setNameFilter] = useState<string>('');
+  const [longNamesOnly, setLongNamesOnly] = useState(false);
   const [autoLoadMore, setAutoLoadMore] = useState(true);
 
   const filters = useMemo(() => ({
@@ -30,13 +30,18 @@ const SkillsManager = () => {
     category: category || undefined,
   }), [filterValues, category]);
 
-  const { learnList, removeSkill, saveSkill, updateSkill, isLoading, error, fetchNextPage, hasNextPage, isFetchingNextPage, total } = useLearnList(
-    filters,
-    { autoLoadMore }
-  );
+  const { learnList, removeSkill, saveSkill, updateSkill, isLoading, error, fetchNextPage, hasNextPage, isFetchingNextPage, total } = useLearnList(filters, { autoLoadMore });
+  const filteredList = useMemo(() => {
+    const query = nameFilter.trim().toLowerCase();
+    return learnList.filter(skill => (!query || skill.name.toLowerCase().includes(query))
+      && (!longNamesOnly || skill.name.trim().split(/\s+/).filter(Boolean).length > 3));
+  }, [learnList, nameFilter, longNamesOnly]);
+
   const [editingSkill, setEditingSkill] = useState<Skill | null>(null);
   const [viewMode, setViewMode] = useState<'table' | 'markdown'>('table');
   const confirmationModal = useConfirmationModal();
+  const selection = useSkillSelection();
+  const bulk = useBulkSkillActions({ learnList, selectedNames: selection.selectedNames, removeSkill, updateSkill, confirm: confirmationModal.confirm, clearSelection: selection.clearSelection });
 
   const handleMetadataToggle = (key: 'verified' | 'ai_enriched' | 'enrich_requested' | 'disabled') => {
     setFilterValues((prev: SkillMetadataFilterValues) => {
@@ -47,9 +52,7 @@ const SkillsManager = () => {
   };
 
   const handleRemove = (skill: string) => {
-    confirmationModal.confirm(`Delete "${skill}" from the database?`, () => {
-      removeSkill(skill);
-    });
+    confirmationModal.confirm(`Delete "${skill}" from the database?`, () => { removeSkill(skill); });
   };
 
   const handleToggleDisabled = (skill: Skill) => {
@@ -59,41 +62,19 @@ const SkillsManager = () => {
   const handleRemoveLearningPathLink = (skillName: string, linkIndex: number) => {
     const skill = learnList.find(s => s.name === skillName);
     if (!skill) return;
-    const newLearningPath = skill.learningPath.filter((_, i) => i !== linkIndex);
-    updateSkill(skillName, { learningPath: newLearningPath });
+    updateSkill(skillName, { learningPath: skill.learningPath.filter((_, i) => i !== linkIndex) });
   };
 
-  const saveEdit = (skill: Skill) => {
-      saveSkill(skill);
-      setEditingSkill(null);
-  };
+  const saveEdit = (skill: Skill) => { saveSkill(skill); setEditingSkill(null); };
+  const handleAddSkill = () => { setEditingSkill({ name: '', description: '', learningPath: [] }); };
 
-  const handleAddSkill = () => {
-      setEditingSkill({
-          name: '',
-          description: '',
-          learningPath: [],
-      });
-  };
-
-  const editingIndex = editingSkill?.name
-      ? learnList.findIndex(s => normalizeName(s.name) === normalizeName(editingSkill.name))
-      : -1;
+  const editingIndex = editingSkill?.name ? filteredList.findIndex(s => normalizeName(s.name) === normalizeName(editingSkill.name)) : -1;
   const hasPrevious = editingIndex > 0;
-  const hasNext = editingIndex !== -1 && editingIndex < learnList.length - 1;
+  const hasNext = editingIndex !== -1 && editingIndex < filteredList.length - 1;
+  const handlePrevious = () => { if (hasPrevious) setEditingSkill(filteredList[editingIndex - 1]); };
+  const handleNext = () => { if (hasNext) setEditingSkill(filteredList[editingIndex + 1]); };
 
-  const handlePrevious = () => {
-      if (hasPrevious) setEditingSkill(learnList[editingIndex - 1]);
-  };
-
-  const handleNext = () => {
-      if (hasNext) setEditingSkill(learnList[editingIndex + 1]);
-  };
-
-  const handleExport = () => {
-    const markdown = generateSkillsMarkdown(learnList);
-    downloadFile(markdown, 'my-skills.md', 'text/markdown');
-  };
+  const handleExport = () => { downloadFile(generateSkillsMarkdown(learnList), 'my-skills.md', 'text/markdown'); };
 
   return (
     <>
@@ -107,41 +88,31 @@ const SkillsManager = () => {
           autoLoadMore={autoLoadMore}
           onAutoLoadMoreChange={setAutoLoadMore}
           isFetchingNextPage={isFetchingNextPage}
+          nameFilter={nameFilter}
+          onNameFilterChange={setNameFilter}
+          longNamesOnly={longNamesOnly}
+          onLongNamesOnlyToggle={() => setLongNamesOnly(prev => !prev)}
         />
 
         <div className="actions-group">
-          <button
-            className="btn-secondary"
-            onClick={handleExport}
-            disabled={!learnList.length}
-            title="Export to Markdown"
-          >
-              Export
-          </button>
-          <button
-              className="btn-secondary"
-              onClick={() => setViewMode(prev => prev === 'table' ? 'markdown' : 'table')}
-              disabled={!learnList.length}
-              title={viewMode === 'table' ? "Show Markdown" : "Show Table"}
-          >
-              {viewMode === 'table' ? 'View MD' : 'View Table'}
-          </button>
-          <button className="btn-primary" onClick={handleAddSkill}>
-              + Add Skill
-          </button>
+          <button className="btn-secondary" onClick={handleExport} disabled={!learnList.length} title="Export to Markdown">Export</button>
+          <button className="btn-secondary" onClick={() => setViewMode(prev => prev === 'table' ? 'markdown' : 'table')} disabled={!learnList.length} title={viewMode === 'table' ? "Show Markdown" : "Show Table"}>{viewMode === 'table' ? 'View MD' : 'View Table'}</button>
+          <button className="btn-primary" onClick={handleAddSkill}>+ Add Skill</button>
         </div>
+
+        <SkillsBulkActions selectedCount={bulk.selectedSkills.length} onDelete={bulk.deleteSelected} onUnverify={bulk.unverifySelected} onResetCategory={bulk.resetCategorySelected} onClear={selection.clearSelection} />
 
       {error && <div className="error-message" style={{ color: 'red', margin: '10px 0' }}>{error}</div>}
       {isLoading && <div className="loading-indicator">Loading skills...</div>}
 
-      {!isLoading && learnList.length === 0 ? (
+      {!isLoading && filteredList.length === 0 ? (
         <div className="empty-state">
-          <p>No skills in your learn list yet.</p>
+          <p>{learnList.length === 0 ? 'No skills in your learn list yet.' : 'No skills match the current filters.'}</p>
         </div>
       ) : (
         viewMode === 'table' ? (
           <SkillsTable
-            skills={learnList}
+            skills={filteredList}
             onEdit={setEditingSkill}
             onRemove={handleRemove}
             onToggleDisabled={handleToggleDisabled}
@@ -151,10 +122,13 @@ const SkillsManager = () => {
             isLoadingMore={isFetchingNextPage}
             total={total}
             autoLoadMore={autoLoadMore}
+            selectedNames={selection.selectedNames}
+            onToggleSelect={selection.toggleSelect}
+            onToggleSelectAll={(checked) => selection.toggleSelectAll(filteredList.map(s => s.name), checked)}
           />
         ) : (
           <div className="markdown-view">
-            <ReactMarkdownCustom>{generateSkillsMarkdown(learnList)}</ReactMarkdownCustom>
+            <ReactMarkdownCustom>{generateSkillsMarkdown(filteredList)}</ReactMarkdownCustom>
           </div>
         )
       )}
@@ -163,7 +137,7 @@ const SkillsManager = () => {
         <EditSkillModal
           skill={editingSkill}
           onSave={saveEdit}
-          onUpdate={(skill) => updateSkill(skill.name, skill)} // Used for autofill updates
+          onUpdate={(skill) => updateSkill(skill.name, skill)}
           onClose={() => setEditingSkill(null)}
           onNext={handleNext}
           onPrevious={handlePrevious}
@@ -172,12 +146,7 @@ const SkillsManager = () => {
         />
       )}
 
-      <ConfirmModal
-        isOpen={confirmationModal.isOpen}
-        message={confirmationModal.message}
-        onConfirm={confirmationModal.handleConfirm}
-        onCancel={confirmationModal.close}
-      />
+      <ConfirmModal isOpen={confirmationModal.isOpen} message={confirmationModal.message} onConfirm={confirmationModal.handleConfirm} onCancel={confirmationModal.close} />
     </div>
     </>
   );

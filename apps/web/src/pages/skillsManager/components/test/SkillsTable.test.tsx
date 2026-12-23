@@ -62,4 +62,37 @@ describe('SkillsTable', () => {
         render(<SkillsTable skills={skills} onEdit={vi.fn()} onRemove={vi.fn()} onToggleDisabled={vi.fn()} onRemoveLearningPathLink={vi.fn()} />);
         expect(screen.getByTitle('Enable Skill')).toBeInTheDocument();
     });
+
+    it('shows the full skill name without truncation class', () => {
+        const longName = 'Machine Learning With Python And TensorFlow';
+        const skills = [{ name: longName, description: '', learningPath: [] }];
+        render(<SkillsTable skills={skills} onEdit={vi.fn()} onRemove={vi.fn()} onToggleDisabled={vi.fn()} onRemoveLearningPathLink={vi.fn()} />);
+        const nameEl = screen.getByText(longName);
+        expect(nameEl).not.toHaveClass('text-no-wrap');
+    });
+
+    it('selects a row and selects all visible rows', () => {
+        const skills = [
+            { name: 'React', description: '', learningPath: [] },
+            { name: 'Vue', description: '', learningPath: [] },
+        ];
+        const onToggleSelect = vi.fn();
+        const onToggleSelectAll = vi.fn();
+        render(<SkillsTable skills={skills} onEdit={vi.fn()} onRemove={vi.fn()} onToggleDisabled={vi.fn()} onRemoveLearningPathLink={vi.fn()} onToggleSelect={onToggleSelect} onToggleSelectAll={onToggleSelectAll} />);
+        fireEvent.click(screen.getByLabelText('Select React'));
+        expect(onToggleSelect).toHaveBeenCalledWith('React');
+        fireEvent.click(screen.getByLabelText('Select all skills'));
+        expect(onToggleSelectAll).toHaveBeenCalledWith(true);
+    });
+
+    it('reflects selected rows in checkboxes', () => {
+        const skills = [
+            { name: 'React', description: '', learningPath: [] },
+            { name: 'Vue', description: '', learningPath: [] },
+        ];
+        render(<SkillsTable skills={skills} onEdit={vi.fn()} onRemove={vi.fn()} onToggleDisabled={vi.fn()} onRemoveLearningPathLink={vi.fn()} selectedNames={new Set(['React'])} />);
+        expect(screen.getByLabelText('Select React')).toBeChecked();
+        expect(screen.getByLabelText('Select Vue')).not.toBeChecked();
+        expect(screen.getByLabelText('Select all skills')).not.toBeChecked();
+    });
 });

@@ -16,6 +16,9 @@ interface SkillsTableProps {
   isLoadingMore?: boolean;
   total?: number;
   autoLoadMore?: boolean;
+  selectedNames?: Set<string>;
+  onToggleSelect?: (skillName: string) => void;
+  onToggleSelectAll?: (checked: boolean) => void;
 }
 
 const SkillDescriptionCell = ({ description }: { description: string }) => {
@@ -32,9 +35,11 @@ const SkillDescriptionCell = ({ description }: { description: string }) => {
   );
 };
 
-export const SkillsTable = ({ skills, onEdit, onRemove, onToggleDisabled, onRemoveLearningPathLink, onLoadMore, hasMore, isLoadingMore, total, autoLoadMore }: SkillsTableProps) => {
+export const SkillsTable = ({ skills, onEdit, onRemove, onToggleDisabled, onRemoveLearningPathLink, onLoadMore, hasMore, isLoadingMore, total, autoLoadMore, selectedNames = new Set(), onToggleSelect, onToggleSelectAll }: SkillsTableProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
+  const allSelected = skills.length > 0 && skills.every(skill => selectedNames.has(skill.name));
+  const someSelected = skills.some(skill => selectedNames.has(skill.name));
 
   // Always call useAutoLoadMore in the same order (hook rule) —
   // it will be a no-op when autoLoadMore is true because hasMore and onLoadMore
@@ -53,6 +58,15 @@ export const SkillsTable = ({ skills, onEdit, onRemove, onToggleDisabled, onRemo
       <table className="skills-table">
         <thead>
           <tr>
+            <th className="col-select">
+              <input
+                type="checkbox"
+                aria-label="Select all skills"
+                checked={allSelected}
+                ref={(el) => { if (el) el.indeterminate = someSelected && !allSelected; }}
+                onChange={(e) => onToggleSelectAll?.(e.target.checked)}
+              />
+            </th>
             <th className="col-skill">Skill</th>
             <th className="col-desc">Description</th>
             <th className="col-links">Learning Path</th>
@@ -63,9 +77,17 @@ export const SkillsTable = ({ skills, onEdit, onRemove, onToggleDisabled, onRemo
           {skills.map((skill, index) => (
             <tr
               key={skill.name}
-              className={`skill-row ${skill.disabled ? 'disabled' : ''}`}>
+              className={`skill-row ${skill.disabled ? 'disabled' : ''}${selectedNames.has(skill.name) ? ' selected' : ''}`}>
+              <td className="select-cell">
+                <input
+                  type="checkbox"
+                  aria-label={`Select ${skill.name}`}
+                  checked={selectedNames.has(skill.name)}
+                  onChange={() => onToggleSelect?.(skill.name)}
+                />
+              </td>
               <td>
-                <span className="skill-name text-no-wrap">{skill.name}</span>
+                <span className="skill-name">{skill.name}</span>
                 {skill.category && (
                   <div style={{ fontSize: '0.8em', color: '#888', marginTop: '2px' }}>
                     {skill.category}
