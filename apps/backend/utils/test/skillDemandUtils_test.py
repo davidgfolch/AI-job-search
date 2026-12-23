@@ -59,6 +59,12 @@ def test_aggregate_skill_demand_ignores_nan_values():
     assert result["items"] == []
 
 
+def test_aggregate_skill_demand_splits_parenthesized_skills():
+    rows = [{"_src": "job", "id": 1, "required_technologies": "Make (Integromat), C# (.NET), Java (v.11- 21+)", "optional_technologies": ""}]
+    result = aggregate_skill_demand(rows, [], mode="required")
+    assert {item["name"] for item in result["items"]} == {"Make", "Integromat", "C#", ".NET", "Java"}
+
+
 def test_aggregate_skill_demand_ignores_other_and_uncategorized():
     catalog = [{"name": "Python", "category": "Other, Uncategorized"}]
     rows = [{"_src": "job", "id": 1, "required_technologies": "Python"}]

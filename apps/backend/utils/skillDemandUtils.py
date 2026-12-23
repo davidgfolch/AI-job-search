@@ -1,12 +1,13 @@
 from typing import Any
 
 from commonlib.skill_category import normalize_categories, normalize_category
+from commonlib.skill_names import split_skill_names
 
 
 def _split_skills(value: Any) -> list[str]:
     if not isinstance(value, str):
         return []
-    return [part.strip() for part in value.split(",") if part and part.strip()]
+    return split_skill_names(value)
 
 
 def _category_names(raw: Any) -> list[str]:

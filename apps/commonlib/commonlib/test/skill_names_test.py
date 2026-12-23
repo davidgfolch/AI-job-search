@@ -37,6 +37,23 @@ def test_split_skill_names_splits_composites_and_keeps_mnemonics(raw, expected):
     assert split_skill_names(raw) == expected
 
 
+@pytest.mark.parametrize("raw, expected", [
+    ("Make (Integromat)", ["Make", "Integromat"]),
+    ("Make (Integromat", ["Make", "Integromat"]),
+    ("C# (.NET)", ["C#", ".NET"]),
+    ("Retrieval-Augmented Generation (RAG)", ["Retrieval-Augmented Generation", "RAG"]),
+    ("Java (v.11- 21+)", ["Java"]),
+    ("Fortran (90+)", ["Fortran"]),
+    ("Python (Django)", ["Python", "Django"]),
+    ("Domain-Driven Design (DDD)", ["Domain-Driven Design", "DDD"]),
+    ("DDD (Domain-Driven Design)", ["DDD", "Domain-Driven Design"]),
+    (["AWS (S3, EC2)", "Docker"], ["AWS", "S3", "EC2", "Docker"]),
+    ("Siemens Opcenter APS (Preactor, DELMIA Ortems, Asprova)", ["Siemens Opcenter APS", "Preactor", "DELMIA Ortems", "Asprova"]),
+])
+def test_split_skill_names_extracts_parenthesized_skills(raw, expected):
+    assert split_skill_names(raw) == expected
+
+
 @pytest.mark.parametrize("value", [
     "etc", "etc.", "etc...) ", "N/A", "n.a.", "none", "null", "unknown", "other", "...", "and more", "Version 8 or later", "version 8 or later", "v2+",
 ])
@@ -57,3 +74,4 @@ def test_replace_skill_token_replaces_only_exact_tokens():
     assert replace_skill_token("Apache Camel, Kafka", "Camel", "Camel") is None
     assert replace_skill_token(None, "Camel", "Apache Camel") is None
     assert replace_skill_token("Kafka, S3, S3", "S3", "Amazon S3") == "Kafka, Amazon S3"
+    assert replace_skill_token("Make (Integromat), Docker", "Make (Integromat)", "Make") == "Make, Docker"
