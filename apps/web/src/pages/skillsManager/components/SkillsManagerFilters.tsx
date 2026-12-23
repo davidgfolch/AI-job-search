@@ -29,7 +29,8 @@ export const SkillsManagerFilters = ({ filterValues, onToggleMetadata, category,
           type="search"
           value={nameFilter}
           onChange={(e) => onNameFilterChange(e.target.value)}
-          placeholder="Filter by name..."
+          placeholder="react | vue, angular"
+          title="Match any term separated by | or ,"
           className="filter-input"
         />
       </div>

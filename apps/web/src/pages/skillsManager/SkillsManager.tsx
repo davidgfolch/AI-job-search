@@ -32,8 +32,8 @@ const SkillsManager = () => {
 
   const { learnList, removeSkill, removeSkills, saveSkill, updateSkill, updateSkills, isLoading, error, fetchNextPage, hasNextPage, isFetchingNextPage, total } = useLearnList(filters, { autoLoadMore });
   const filteredList = useMemo(() => {
-    const query = nameFilter.trim().toLowerCase();
-    return learnList.filter(skill => (!query || skill.name.toLowerCase().includes(query))
+    const terms = nameFilter.toLowerCase().split(/[|,]/).map(t => t.trim()).filter(Boolean);
+    return learnList.filter(skill => (!terms.length || terms.some(t => skill.name.toLowerCase().includes(t)))
       && (!longNamesOnly || skill.name.trim().split(/\s+/).filter(Boolean).length > 3));
   }, [learnList, nameFilter, longNamesOnly]);
 

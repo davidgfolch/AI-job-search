@@ -52,6 +52,14 @@ describe('SkillsManager', () => {
         expect(screen.queryByText('React')).not.toBeInTheDocument();
     });
 
+    it('filters skills by any of multiple terms', () => {
+        render(<SkillsManager />);
+        fireEvent.change(screen.getByLabelText('Search by name'), { target: { value: 'react | type' } });
+        expect(screen.getByText('React')).toBeInTheDocument();
+        expect(screen.getByText('TypeScript')).toBeInTheDocument();
+        expect(screen.queryByText('Node.js')).not.toBeInTheDocument();
+    });
+
     it('shows only names with more than 3 words when the button is active', () => {
         setupLearnListMock(useLearnListHook, [
             { name: 'React', description: '', learningPath: [] },
