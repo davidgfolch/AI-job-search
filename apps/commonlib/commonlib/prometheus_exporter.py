@@ -4,13 +4,16 @@ from datetime import datetime
 
 from prometheus_client import CollectorRegistry, Gauge, generate_latest
 
-from commonlib.log_writer import resolve_read_path
+from commonlib.log.log_writer import resolve_read_path
 
 LOG_SOURCES = {
     "aiEnrich": "/logs/aienrich/aiEnrich.jsonl",
     "aiEnrichSkill": "/logs/aienrichskill/aiEnrichSkill.jsonl",
 }
 MAX_LOG_ENTRIES = 50
+MAX_LOG_LINES = 1000
+SERVER_EVENTS = {"ollama.dispatch", "ollama.response"}
+RESULT_EVENTS = {"job.result", "skill.result"}
 
 
 def build_prometheus_metrics(snapshot: dict) -> bytes:
@@ -69,12 +72,26 @@ def build_prometheus_metrics(snapshot: dict) -> bytes:
     return generate_latest(registry)
 
 
+def _result_server(entry: dict, servers_by_thread: dict[str, str]) -> str | None:
+    server = entry.get("server") or entry.get("base_url")
+    if not server:
+        tid = entry.get("thread_id")
+        server = servers_by_thread.get(str(tid)) if tid is not None else None
+    return str(server).rstrip("/") if server else None
+
+
 def build_log_metrics() -> bytes:
     registry = CollectorRegistry()
     gauge = Gauge(
         "ai_enrich_job_duration_seconds",
         "Per-job enrichment duration in seconds, sourced from JSONL log files",
         ["module", "job_id"],
+        registry=registry,
+    )
+    server_gauge = Gauge(
+        "ai_enrich_server_duration_seconds",
+        "Per-result enrichment duration in seconds by active Ollama server, sourced from JSONL log files",
+        ["module", "server", "item"],
         registry=registry,
     )
 
@@ -84,22 +101,40 @@ def build_log_metrics() -> bytes:
             continue
         try:
             with open(path) as f:
-                lines = deque(f, MAX_LOG_ENTRIES * 2)
+                lines = deque(f, MAX_LOG_LINES)
         except OSError:
             continue
-        count = 0
-        for line in reversed(lines):
-            if count >= MAX_LOG_ENTRIES:
-                break
+        servers_by_thread: dict[str, str] = {}
+        results = deque(maxlen=MAX_LOG_ENTRIES)
+        for line in lines:
             try:
                 entry = json.loads(line)
                 if not isinstance(entry, dict):
                     continue
-                if entry.get("event") != "job.result" or "duration" not in entry or entry.get("job_id") is None:
+                event = entry.get("event")
+                tid = entry.get("thread_id")
+                if event in SERVER_EVENTS:
+                    url = str(entry.get("base_url") or "").rstrip("/")
+                    if url and tid is not None:
+                        servers_by_thread[str(tid)] = url
                     continue
-                gauge.labels(module=module, job_id=str(entry["job_id"])).set(float(entry["duration"]))
-                count += 1
+                if event not in RESULT_EVENTS or entry.get("duration") is None:
+                    continue
+                item = entry.get("job_id") if event == "job.result" else entry.get("skill")
+                if item is None:
+                    continue
+                results.append((event, entry, _result_server(entry, servers_by_thread)))
             except (json.JSONDecodeError, ValueError, TypeError, KeyError, AttributeError):
+                continue
+        for event, entry, server in results:
+            try:
+                duration = float(entry["duration"])
+                if event == "job.result" and entry.get("job_id") is not None:
+                    gauge.labels(module=module, job_id=str(entry["job_id"])).set(duration)
+                if server:
+                    item = entry.get("job_id") if event == "job.result" else entry.get("skill")
+                    server_gauge.labels(module=module, server=server, item=str(item)).set(duration)
+            except (ValueError, TypeError, KeyError, AttributeError):
                 continue
 
     return generate_latest(registry)

@@ -266,11 +266,11 @@ This is what makes the per-job duration gauge work: `job.result` carries the sam
 | Never log secrets, env values, SQL bind values, CV text, or model prompts/answers | log lengths, ids, names, counts, durations instead |
 | Never log whole documents or large blobs | pass ids and counts as fields |
 
-Records carry `event`, `module` (the calling app module), `logger` (the app name), `level`, and an ISO `timestamp`, plus whatever fields the call site passes.
+Records carry `event`, `module` (the calling app module), `logger` (the app name), `level`, `thread_id` (the emitting thread), and an ISO `timestamp`, plus whatever fields the call site passes.
 
-**Batch progress and idle countdowns are records, not prints.** `commonlib.ai_helpers.footer()` ends a batch: it logs `ai.batch_completed` with the `n/m` counters and fields, and puts the human progress line in `console=`, so the counters stay queryable and `docker-compose logs` still reads as a progress line. The line is printed once per job, so it is suited to a batch of thousands, not a per-item loop; a per-item loop belongs to `printJob()`.
+**Batch progress and idle countdowns are records, not prints.** `commonlib.ai.ai_helpers.footer()` ends a batch: it logs `ai.batch_completed` with the `n/m` counters and fields, and puts the human progress line in `console=`, so the counters stay queryable and `docker-compose logs` still reads as a progress line. The line is printed once per job, so it is suited to a batch of thousands, not a per-item loop; a per-item loop belongs to `printJob()`.
 
-`commonlib.ai_helpers.logIdleWait(text, duration, event, **fields)` is the same idea for the wait between cycles: one rendered record carrying the human sentence as `message=` (with `wait_seconds` and the caller's `reason`), then a `WakeableTimer` so a shutdown signal cuts the sleep short. It only logs in a container (`isDocker()`); on an interactive terminal it keeps the in-place countdown, because a person is watching it. `ai_helpers.idleWait(text, duration)` is the same wait without a record, for a cycle whose event was already logged (aiEnrichSkill's service logs `jobs.skipped` itself). Prompts a person acts on, tables, and banners stay `print`.
+`commonlib.ai.ai_helpers.logIdleWait(text, duration, event, **fields)` is the same idea for the wait between cycles: one rendered record carrying the human sentence as `message=` (with `wait_seconds` and the caller's `reason`), then a `WakeableTimer` so a shutdown signal cuts the sleep short. It only logs in a container (`isDocker()`); on an interactive terminal it keeps the in-place countdown, because a person is watching it. `ai_helpers.idleWait(text, duration)` is the same wait without a record, for a cycle whose event was already logged (aiEnrichSkill's service logs `jobs.skipped` itself). Prompts a person acts on, tables, and banners stay `print`.
 
 ### Two console modes
 
@@ -286,7 +286,7 @@ logger.info("linkedin.job.processed", job_id=job_id, insert_id=id,
 | `CONSOLE_RECORD` (default) | the `console=` text if present, otherwise the rendered record | every record |
 | `CONSOLE_MESSAGE` | the `console=` text only, with no timestamp, level, or event name | every record |
 
-In `CONSOLE_RECORD` a rendered record reads `timestamp [app] [level] event message=... fields...`: the `[app]` tag sits right after the timestamp so a container line names the app before anything else, `message=...` is the first named field, right after the prefix, because the sentence is what a person reads first; the remaining fields follow in sorted order. The positions come from the columns, so they hold wherever the call placed `message`. A record without `message` renders exactly as before.
+In `CONSOLE_RECORD` a rendered record reads `timestamp [level] thread_id [app.module] event message=... fields...`: the thread id is a plain prefix after the level so parallel workers can be told apart at a glance, the level is padded to 5 characters (the width of `error`) and longer names are shortened (`warning` becomes `warn`), the bracket names the app and module, `message=...` is the first named field, right after the prefix, because the sentence is what a person reads first; the remaining fields follow in sorted order. The positions come from the columns, so they hold wherever the call placed `message`. A record without `message` renders exactly as before.
 
 `CONSOLE_MESSAGE` is how an app keeps a quiet, old-style console: a record without `console=` is written to the JSONL and never reaches stdout, which also mutes the chatter of the shared `commonlib` modules the app imports. The scrapper is the reference implementation (`apps/scrapper/README.md`).
 
@@ -295,7 +295,7 @@ In `CONSOLE_RECORD` a rendered record reads `timestamp [app] [level] event messa
 | `console=` | The text to print. Anything non-string is coerced; the raw text (colors included) never reaches the file, only the ANSI-stripped `message` |
 | `end=` | Terminator for the console text, `"\n"` by default. `end=""` rebuilds a `print(..., end='')` progress prefix. It is ignored in `CONSOLE_RECORD` mode, which always ends the rendered record with a newline, and it never reaches the file |
 
-The mode is resolved per record instead of when structlog is configured, so an entrypoint can select it after a shared module already logged (`commonlib.sql.query_executor` and `commonlib.ollama_client` build their loggers at import time). An entrypoint selects it with `configure_logging("<app>", console=CONSOLE_MESSAGE)`.
+The mode is resolved per record instead of when structlog is configured, so an entrypoint can select it after a shared module already logged (`commonlib.sql.query_executor` and `commonlib.ollama.ollama_client` build their loggers at import time). An entrypoint selects it with `configure_logging("<app>", console=CONSOLE_MESSAGE)`.
 
 Two rules follow from the split:
 

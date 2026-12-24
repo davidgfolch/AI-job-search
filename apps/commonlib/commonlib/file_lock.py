@@ -1,4 +1,4 @@
-"""Cross-platform advisory file locking, used by `commonlib.ollama_activity`.
+"""Cross-platform advisory file locking, used by `commonlib.ollama.ollama_activity`.
 
 Split out of `ollama_activity` so the POSIX/Windows primitives can be tested on their
 own: the slot logic there only needs "lock a file descriptor without blocking, or say no".

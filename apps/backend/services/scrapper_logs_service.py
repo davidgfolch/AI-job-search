@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 from typing import Optional
 
-from commonlib.log_writer import append_jsonl, public_record, rotate_if_needed
+from commonlib.log.log_writer import append_jsonl, public_record, rotate_if_needed
 
 DEFAULT_LOG_DIR = Path(__file__).resolve().parents[3] / "apps" / "scrapper" / "data" / "logs"
 LOG_FILE_NAME = "scrapper.jsonl"

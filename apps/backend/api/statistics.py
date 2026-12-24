@@ -58,3 +58,16 @@ def get_filter_config_stats(
     end_date: Optional[str] = None,
 ):
     return service.get_filter_configuration_stats(start_date=start_date, end_date=end_date)
+
+
+@router.get("/skills")
+def get_skill_demand_stats(
+    start_date: Optional[str] = None,
+    end_date: Optional[str] = None,
+    include_old_jobs: bool = True,
+    mode: str = "required",
+    category: str = "All",
+    limit: int = 50,
+):
+    return service.get_skill_demand_stats(start_date=start_date, end_date=end_date, include_old_jobs=include_old_jobs,
+                                          mode=mode, category=category, limit=limit)

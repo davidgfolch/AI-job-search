@@ -120,3 +120,55 @@ def test_get_filter_configuration_stats_with_range_drops_config_days_old(service
     assert call_kwargs.get("days_old") is None
     assert call_kwargs.get("start_date") == "2023-10-01"
     assert call_kwargs.get("end_date") == "2023-12-31"
+
+
+def _skills_service(rows, archived=None, catalog=None):
+    repo = MagicMock()
+    repo.get_skill_demand_rows.return_value = rows
+    archived_svc = MagicMock()
+    archived_svc.get_skill_demand_rows.return_value = archived or []
+    skills_repo = MagicMock()
+    skills_repo.list_skills.return_value = {'items': [type('S', (), s)() for s in (catalog or [])]}
+    return StatisticsService(repo=repo, filter_repo=MagicMock(), jobs_repo=MagicMock(), skills_repo=skills_repo, archived_service=archived_svc), repo, archived_svc
+
+
+def test_get_skill_demand_stats_aggregates_required_and_category():
+    svc, _, _ = _skills_service(
+        rows=[{'id': 1, 'required_technologies': 'Python, SQL', 'optional_technologies': 'Docker'},
+              {'id': 2, 'required_technologies': 'python, React', 'optional_technologies': ''},
+              {'id': 3, 'required_technologies': 'SQL', 'optional_technologies': 'Python'}],
+        catalog=[{'name': 'Python', 'category': 'Backend'}, {'name': 'SQL', 'category': 'Data'}, {'name': 'React', 'category': 'Frontend'}, {'name': 'Docker', 'category': 'DevOps'}])
+    result = svc.get_skill_demand_stats(include_old_jobs=False, mode='required', category='All', limit=50)
+    assert result['items'][0] == {'name': 'Python', 'count': 2, 'category': 'Backend'}
+    assert {i['name'] for i in result['items']} == {'Python', 'SQL', 'React'}
+    assert 'All' in result['categories'] and 'Backend' in result['categories']
+
+
+def test_get_skill_demand_stats_mode_optional_and_all_and_limit():
+    rows = [{'id': 1, 'required_technologies': 'Python', 'optional_technologies': 'Docker'},
+            {'id': 2, 'required_technologies': 'SQL', 'optional_technologies': 'Python'}]
+    svc, _, _ = _skills_service(rows=rows, catalog=[{'name': 'Python', 'category': 'Backend'}, {'name': 'SQL', 'category': 'Data'}, {'name': 'Docker', 'category': 'DevOps'}])
+    optional = svc.get_skill_demand_stats(include_old_jobs=False, mode='optional', category='All', limit=50)
+    assert {i['name'] for i in optional['items']} == {'Docker', 'Python'}
+    both = svc.get_skill_demand_stats(include_old_jobs=False, mode='all', category='All', limit=1)
+    assert len(both['items']) == 1 and both['items'][0]['name'] == 'Python' and both['items'][0]['count'] == 2
+
+
+def test_get_skill_demand_stats_category_filter_and_include_old_jobs():
+    svc, repo, archived = _skills_service(
+        rows=[{'id': 1, 'required_technologies': 'Python', 'optional_technologies': ''}],
+        archived=[{'id': 2, 'required_technologies': 'Python, React', 'optional_technologies': ''}],
+        catalog=[{'name': 'Python', 'category': 'Backend'}, {'name': 'React', 'category': 'Frontend'}])
+    result = svc.get_skill_demand_stats(include_old_jobs=True, mode='required', category='Frontend', limit=50)
+    assert result['items'] == [{'name': 'React', 'count': 1, 'category': 'Frontend'}]
+    archived.get_skill_demand_rows.assert_called_once()
+    repo.get_skill_demand_rows.assert_called_once()
+
+
+def test_get_skill_demand_stats_excludes_old_jobs_when_flag_false():
+    svc, _, archived = _skills_service(rows=[{'id': 1, 'required_technologies': 'Python', 'optional_technologies': ''}],
+                                       archived=[{'id': 2, 'required_technologies': 'Python', 'optional_technologies': ''}],
+                                       catalog=[{'name': 'Python', 'category': 'Backend'}])
+    result = svc.get_skill_demand_stats(include_old_jobs=False, mode='required', category='All', limit=50)
+    assert result['items'][0]['count'] == 1
+    archived.get_skill_demand_rows.assert_not_called()

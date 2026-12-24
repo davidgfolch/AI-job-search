@@ -1,8 +1,8 @@
 import json
 from typing import Any, Callable
 
-from commonlib.ai_helpers import MAX_HYBRID_INFO_LEN, VALID_MODALITIES
-from commonlib.company_normalizer import UNSPECIFIED_COMPANY
+from commonlib.ai.ai_helpers import MAX_HYBRID_INFO_LEN, VALID_MODALITIES
+from commonlib.company.company_normalizer import UNSPECIFIED_COMPANY
 from commonlib.json_helpers import strip_code_fence
 from commonlib.modality_extractor import normalize_modalities
 

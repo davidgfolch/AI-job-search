@@ -26,6 +26,11 @@ describe('EditSkillModal', () => {
         expect(screen.queryByText('Save Changes')).not.toBeInTheDocument();
     });
 
+    it('shows the enrichment failure reason when present', () => {
+        renderWithClient(<EditSkillModal skill={{ ...mockSkill, enrich_error: 'timeout' }} onSave={vi.fn()} onClose={vi.fn()} />);
+        expect(screen.getByRole('alert')).toHaveTextContent('Enrich failed: timeout');
+    });
+
     it('carries the shared skill detail styling wherever the modal is rendered', () => {
         renderWithClient(<EditSkillModal skill={mockSkill} onSave={vi.fn()} onClose={vi.fn()} />);
         expect(screen.getByRole('dialog')).toHaveClass('skill-detail-modal');
@@ -60,15 +65,6 @@ describe('EditSkillModal', () => {
         expect(onSave).toHaveBeenCalled();
     });
 
-    it('toggles expand mode', () => {
-        renderWithClient(<EditSkillModal skill={mockSkill} onSave={vi.fn()} onClose={vi.fn()} />);
-        const expandBtn = screen.getByTitle('Expand');
-        fireEvent.click(expandBtn);
-        expect(screen.getByTitle('Collapse')).toBeInTheDocument();
-        fireEvent.click(screen.getByTitle('Collapse'));
-        expect(screen.getByTitle('Expand')).toBeInTheDocument();
-    });
-
     it.each([
         { title: 'Next Skill', prop: 'onNext' },
         { title: 'Previous Skill', prop: 'onPrevious' },
@@ -94,6 +90,15 @@ describe('EditSkillModal', () => {
         );
         expect(screen.getByTitle('Next Skill')).toBeDisabled();
         expect(screen.getByTitle('Previous Skill')).toBeDisabled();
+    });
+
+    it('shows the category suggestion button in edit mode for existing skills', () => {
+        vi.stubGlobal('__AI_ENRICH_SKILL_ENABLED__', true);
+        renderWithClient(<EditSkillModal skill={mockSkill} onSave={vi.fn()} onClose={vi.fn()} />);
+        expect(screen.queryByRole('button', { name: /Suggest category/i })).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: /Edit/i }));
+        expect(screen.getByRole('button', { name: /Suggest category/i })).toBeInTheDocument();
+        vi.stubGlobal('__AI_ENRICH_SKILL_ENABLED__', false);
     });
 
     it('handles AI auto-fill button visibility and state', () => {

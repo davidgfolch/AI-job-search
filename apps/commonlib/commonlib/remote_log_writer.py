@@ -23,7 +23,7 @@ from urllib.parse import urlparse
 
 from commonlib.direct_http import session as direct_session
 from commonlib.environmentUtil import getEnv
-from commonlib.log_writer import public_record
+from commonlib.log.log_writer import public_record
 
 BATCH_SIZE_ENV = "COMMONLIB_LOG_BATCH_SIZE"
 FLUSH_SECONDS_ENV = "COMMONLIB_LOG_FLUSH_SECONDS"

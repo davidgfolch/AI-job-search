@@ -4,6 +4,12 @@ import services.dashboard_service as dashboard_service
 from .conftest import SNAPSHOT, _iso, infrastructure
 
 
+@pytest.fixture(autouse=True)
+def mock_ollama_observability():
+    with patch("services.dashboard_service.get_ollama_observability", return_value={"servers": [], "modules": []}) as mock_obs:
+        yield mock_obs
+
+
 def _setup(mock_repo, mock_collector, mock_infra, infra=None, errors=None):
     mock_infra.return_value = infra or infrastructure()
     mock_repo.read_recent_errors.return_value = errors or []
@@ -65,16 +71,20 @@ def test_get_services_status_exposes_all_infrastructure(mock_repo, mock_collecto
 @patch("services.dashboard_service.get_infrastructure_status")
 @patch("services.dashboard_service.MetricsCollector")
 @patch("services.dashboard_service._repo")
-def test_get_services_status_ollama_reachable(mock_repo, mock_collector, mock_infra):
+def test_get_services_status_ollama_reachable(mock_repo, mock_collector, mock_infra, mock_ollama_observability):
     _setup(mock_repo, mock_collector, mock_infra, infrastructure(
         reachable=True, serverUrl="http://192.168.1.45:11434", serverIp="192.168.1.45", isLan=True
     ))
+    obs = {"servers": [{"url": "http://192.168.1.45:11434", "reachable": True}], "modules": [{"name": "aienrich"}]}
+    mock_ollama_observability.return_value = obs
 
     result = dashboard_service.get_services_status()
 
     assert result["ollama"]["reachable"] is True
     assert result["ollama"]["serverIp"] == "192.168.1.45"
     assert result["ollama"]["isLan"] is True
+    assert result["ollama"]["servers"] == obs["servers"]
+    assert result["ollama"]["modules"] == obs["modules"]
 
 
 @patch("services.dashboard_service.get_infrastructure_status")

@@ -180,3 +180,4 @@ class TestCachedDiscover:
         with cache.scan_lock("mysql"):
             with patch.object(cache, "read_entry", side_effect=[None, entry]):
                 assert cache.cached_discover("mysql", verify=MagicMock(return_value=True), scan=MagicMock()) == "10.0.0.1"
+

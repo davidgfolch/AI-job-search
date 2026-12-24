@@ -19,8 +19,11 @@ COMMONLIB_MODULE_OVERRIDES = {
     "AI_ENRICH_MAX_NEW_TOKENS", "AI_ENRICHSKILL_MAX_NEW_TOKENS",
     "AI_ENRICH_NUM_CTX", "AI_ENRICHSKILL_NUM_CTX", "AI_ENRICHSKILL_REPEAT_PENALTY",
 }
-# Module-owned keys a second module reads for reporting; the rule keeps them module-owned.
-SHARED_KEY_EXCEPTIONS = {"AI_ENRICH_LLM_BACKEND"}
+# Module-owned keys a second module reads to reuse the module's LLM settings; the rule keeps them module-owned.
+SHARED_KEY_EXCEPTIONS = {
+    "AI_ENRICH_LLM_BACKEND", "AI_ENRICHSKILL_BACKEND", "AI_ENRICHSKILL_OLLAMA_BASE_URL",
+    "AI_ENRICHSKILL_OLLAMA_MODEL", "AI_ENRICHSKILL_TIMEOUT", "SCRAPPER_JOBS_SEARCH",
+}
 ENV_FILE_KEY = re.compile(r"^\s*#?\s*([A-Za-z_][A-Za-z0-9_]*)\s*=")
 ENV_NAME = re.compile(r"^[A-Z][A-Z0-9_]*$")
 ENV_CALLS = {"getEnv", "getEnvFile", "getEnvInt", "getEnvBool", "getEnvList", "setEnv", "getenv"}

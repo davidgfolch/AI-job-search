@@ -71,6 +71,15 @@ def get_modality_condition(modality_values: List[str], alias: str = "") -> str:
     return f"({' OR '.join(conditions)})"
 
 
+def _append_status_conditions(where: List[str], status: str, positive: bool) -> None:
+    for s in status.split(","):
+        field = s.strip()
+        if field == "duplicated":
+            where.append("duplicated_id IS NOT NULL" if positive else "duplicated_id IS NULL")
+        else:
+            where.append(f"`{field}` = {1 if positive else 0}")
+
+
 def build_jobs_where_clause(
     search: Optional[str],
     status: Optional[str],
@@ -91,19 +100,9 @@ def build_jobs_where_clause(
         where.append(get_search_conditions("%s"))
         params.extend([f"%{search}%", f"%{search}%"])
     if status:
-        for s in status.split(","):
-            field = s.strip()
-            if field == "duplicated":
-                where.append("duplicated_id IS NOT NULL")
-            else:
-                where.append(f"`{field}` = 1")
+        _append_status_conditions(where, status, positive=True)
     if not_status:
-        for s in not_status.split(","):
-            field = s.strip()
-            if field == "duplicated":
-                where.append("duplicated_id IS NULL")
-            else:
-                where.append(f"`{field}` = 0")
+        _append_status_conditions(where, not_status, positive=False)
     if days_old:
         where.append(get_days_old_condition("%s"))
         params.append(days_old)

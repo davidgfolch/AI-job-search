@@ -81,6 +81,8 @@ def _numbers_not_in_offer(value: str, offer: str) -> list[str]:
 
 def _ungrounded_reasons(value: str, offer: str) -> list[str]:
     reasons = [f"{side}_not_in_offer" for side, words in _arrangement_sides() if _mentions(value, words) and not _mentions(offer, words)]
+    if not any(_mentions(value, words) for _, words in _arrangement_sides()):
+        reasons.append("no_arrangement_signal")
     if _numbers_not_in_offer(value, offer):
         reasons.append("numbers_not_in_offer")
     if any(side is None for side in _day_count_sides(value)):

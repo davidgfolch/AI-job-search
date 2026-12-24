@@ -199,7 +199,7 @@ Before marking any task as complete, always verify:
 docker-compose up -d  # MySQL, MongoDB, Backend, Web, aicvmatcher, aiformfiller, cron, Prometheus, Grafana
 
 # Ollama is opt-in (`--profile ollama`): the Ollama-backed modules auto-detect a
-# host-installed server via the fallback chain in commonlib/ollama_config.py, so
+# host-installed server via the fallback chain in commonlib/ollama/ollama_config.py, so
 # add the profile only when you want Ollama itself containerized.
 docker-compose --profile aienrich up -d aienrich
 docker-compose --profile ollama --profile aienrich up -d

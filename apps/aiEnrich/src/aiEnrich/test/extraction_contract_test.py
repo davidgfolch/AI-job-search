@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from commonlib.ollama_client import OllamaResponse
+from commonlib.ollama.ollama_client import OllamaResponse
 from ..extraction_contract import (
     COMPANY_SCHEMA, EXTRACTION_PROMPT, EXTRACTION_SCHEMA, ExtractionValidationError, MAX_COMPANY_LEN, MAX_HYBRID_INFO_LEN, parse_company_result, parse_extraction_result, query_and_parse, query_company,
 )

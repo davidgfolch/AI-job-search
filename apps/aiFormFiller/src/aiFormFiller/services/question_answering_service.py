@@ -1,4 +1,4 @@
-from commonlib.cloud_llm import get_api_key as get_cloud_api_key, is_cloud
+from commonlib.cloud.cloud_llm import get_api_key as get_cloud_api_key, is_cloud
 
 from ..models.base import AIProvider, AnswerResult
 from ..models.cloud_provider import CloudProvider

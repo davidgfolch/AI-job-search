@@ -2,7 +2,7 @@ import json
 from collections import deque
 from datetime import datetime
 
-from commonlib.log_writer import resolve_read_path
+from commonlib.log.log_writer import resolve_read_path
 from commonlib.observability import get_logger
 
 logger = get_logger("backend.repositories.dashboard_repository")

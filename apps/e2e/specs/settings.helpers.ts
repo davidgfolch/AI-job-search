@@ -25,6 +25,15 @@ export async function setupSettingsMocks(page: Page) {
     await setupAppBootstrapMocks(page);
     await setupTimezoneMock(page);
     await setupModalityMock(page);
+    await page.route(/.*\/api\/settings\/ollama-discovery.*/, async (route) => {
+        await route.fulfill({ contentType: 'application/json', json: { modules: [
+            { module: 'aienrich', label: 'aiEnrich', envKey: 'AI_ENRICH_OLLAMA_BASE_URL', configured: '', auto: true, candidates: ['http://host.docker.internal:11434'], resolvedUrl: 'http://host.docker.internal:11434', serverIp: null, isLan: false, reachable: true, discoveryEnabled: true, lastKnownUrl: 'http://host.docker.internal:11434', options: ['auto', 'http://host.docker.internal:11434', 'http://localhost:11434'], resolvedModel: 'ollama/qwen2.5:3b' },
+            { module: 'aienrichskill', label: 'aiEnrichSkill', envKey: 'AI_ENRICHSKILL_OLLAMA_BASE_URL', configured: '', auto: true, candidates: ['http://host.docker.internal:11434'], resolvedUrl: 'http://host.docker.internal:11434', serverIp: null, isLan: false, reachable: true, discoveryEnabled: true, lastKnownUrl: 'http://host.docker.internal:11434', options: ['auto', 'http://host.docker.internal:11434', 'http://localhost:11434'], resolvedModel: 'ollama/qwen2.5:3b' },
+        ] } });
+    });
+    await page.route(/.*\/api\/settings\/mysql-discovery.*/, async (route) => {
+        await route.fulfill({ contentType: 'application/json', json: { envKey: 'COMMONLIB_DB_HOST', configured: '', auto: true, candidates: [], resolvedHost: null, reachable: false, options: ['auto'], persisted: false, persistedValue: null } });
+    });
     await page.route(/.*\/api\/settings\/env-bulk.*/, async (route) => {
         await route.fulfill({ contentType: 'application/json', json: route.request().postDataJSON().updates });
     });

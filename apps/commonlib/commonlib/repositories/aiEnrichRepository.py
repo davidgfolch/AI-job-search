@@ -2,13 +2,15 @@ from commonlib.sql.mysqlUtil import MysqlUtil
 from commonlib.sql.filter_config_selector import FilterConfigSelector
 from commonlib.sqlUtil import emptyToNone, maxLen, updateFieldsQuery
 
-from commonlib.ai_helpers import MAX_AI_ENRICH_ERROR_LEN, RETRY_ERROR_PREFIX, TOO_LONG_CONTEXT_REASON
-from commonlib.company_normalizer import UNSPECIFIED_COMPANY
+from commonlib.ai.ai_helpers import MAX_AI_ENRICH_ERROR_LEN, RETRY_ERROR_PREFIX, TOO_LONG_CONTEXT_REASON
+from commonlib.company.company_normalizer import UNSPECIFIED_COMPANY
 from commonlib.findLastDuplicated import find_last_duplicated
 from commonlib.modality_extractor import modalities_to_db
 from commonlib.observability import get_logger
+from commonlib.skill.skill_names import is_auto_registerable_skill_name, split_skill_names
 
 logger = get_logger("commonlib.repositories.aiEnrichRepository")
+REGISTER_INFERRED_SKILL_QUERY = "INSERT IGNORE INTO job_skills (name, ai_enriched, verified) VALUES (%s, 0, 0)"
 
 class AiEnrichRepository:
     PENDING_ENRICHMENT_QUERY = """SELECT id 
@@ -89,14 +91,14 @@ class AiEnrichRepository:
         return self.mysql.fetchOne(query, id)
 
     def update_enrichment(self, id: int, salary, required_tech, optional_tech, modality, hybrid_info):
-        """Save enrichment: salary/hybrid_info are assigned directly so grounding can clear stale bad values;
-        technologies/modality keep COALESCE because they are merged or may be unavailable."""
+        """Save enrichment: salary/modality/hybrid_info are assigned directly so grounding can clear stale bad values;
+        technologies keep COALESCE because they are merged or may be unavailable."""
         query = """
             UPDATE jobs SET
                 salary=%s,
                 required_technologies=COALESCE(%s, required_technologies),
                 optional_technologies=COALESCE(%s, optional_technologies),
-                modality=COALESCE(%s, modality),
+                modality=%s,
                 hybrid_info=%s,
                 ai_enriched=1,
                 ai_enrich_error=NULL
@@ -110,6 +112,16 @@ class AiEnrichRepository:
                          id)),
                         (200, 1000, 1000, 32, 500, None))
         self.mysql.updateFromAI(query, params)
+
+    def register_inferred_skills(self, technologies) -> int:
+        """Insert inferred technologies into `job_skills` as unverified rows when they do not exist yet."""
+        added = 0
+        for name in split_skill_names(technologies):
+            if not is_auto_registerable_skill_name(name):
+                continue
+            if self.mysql.executeAndCommit(REGISTER_INFERRED_SKILL_QUERY, (name,)) > 0:
+                added += 1
+        return added
 
     def update_enrichment_error(self, id: int, error_msg: str, is_enrichment: bool):
         error_msg = error_msg[:MAX_AI_ENRICH_ERROR_LEN]

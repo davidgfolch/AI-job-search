@@ -3,7 +3,7 @@ import urllib.parse
 from markdownify import MarkdownConverter
 
 from .utils import debug
-from commonlib.ai_helpers import get_max_ai_input_chars, is_context_too_long
+from commonlib.ai.ai_helpers import get_max_ai_input_chars, is_context_too_long
 from commonlib.environmentUtil import getEnv
 from commonlib.dateUtil import getDatetimeNowStr
 from commonlib.observability import get_logger

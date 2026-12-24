@@ -1,4 +1,4 @@
-from commonlib.company_normalizer import UNSPECIFIED_COMPANY
+from commonlib.company.company_normalizer import UNSPECIFIED_COMPANY
 from commonlib.observability import get_logger
 from ...core.utils import debug
 

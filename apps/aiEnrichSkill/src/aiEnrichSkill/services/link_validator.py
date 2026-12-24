@@ -2,7 +2,7 @@ from typing import Callable, List, Sequence
 from urllib.parse import urlparse
 
 from commonlib.observability import get_logger
-from commonlib.skill_learning_path import SOURCE_DUCKDUCKGO, SOURCE_LLM, LearningPathLink
+from commonlib.skill.skill_learning_path import SOURCE_DUCKDUCKGO, SOURCE_LLM, LearningPathLink
 
 from ..config import get_learning_domains, get_learning_path_max, get_learning_path_search_enabled, get_learning_path_search_results, get_learning_path_timeout, get_learning_paths_enabled
 from ..domain.url_relevance import DOC_TIER, TIER_ORDER, TUTORIAL_TIER, VIDEO_TIER, is_generic_url, is_search_page, is_video_page, is_video_watch_url, looks_like_docs, url_tier

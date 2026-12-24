@@ -118,3 +118,13 @@ class StatisticsRepository:
             return pd.read_sql(query, cnx, params=params)
         finally:
             cnx.close()
+
+    def get_skill_demand_rows(self, start_date: str = None, end_date: str = None) -> list[dict]:
+        query = "SELECT id, required_technologies, optional_technologies FROM jobs"
+        query, params = self._apply_date_filter(query, start_date, end_date)
+        cnx = getConnection()
+        try:
+            df = pd.read_sql(query, cnx, params=params)
+        finally:
+            cnx.close()
+        return df.where(pd.notnull(df), None).to_dict(orient='records')

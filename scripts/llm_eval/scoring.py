@@ -4,18 +4,18 @@ Every comparison reuses a normalizer the project already ships instead of
 defining a second dialect of the same rule:
 
 * modalities go through ``commonlib.modality_extractor.normalize_modalities``;
-* companies through ``commonlib.company_normalizer.normalize_company_name``;
-* salaries compare as figures via ``aiEnrich.salary_candidates.amounts``, so
+* companies through ``commonlib.company.company_normalizer.normalize_company_name``;
+* salaries compare as figures via ``aiEnrich.salary.salary_candidates.amounts``, so
   ``42.000 €`` and ``35 K`` are judged on the number, not on the spelling.
 
 The deterministic baseline is scored from the same functions the workers apply
 before any model runs, which is what makes "does the model add anything?"
 answerable instead of rhetorical.
 """
-from commonlib.company_normalizer import normalize_company_name
+from commonlib.company.company_normalizer import normalize_company_name
 from commonlib.modality_extractor import extract_modalities, normalize_modalities
 
-from aiEnrich.salary_candidates import amounts, find_salary_candidates
+from aiEnrich.salary.salary_candidates import amounts, find_salary_candidates
 
 SCORED_FIELDS = ("required_technologies", "optional_technologies", "salary", "modality", "hybrid_info", "company")
 TECH_FIELDS = ("required_technologies", "optional_technologies")

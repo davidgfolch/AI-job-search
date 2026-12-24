@@ -164,6 +164,19 @@ def test_enrich_learning_paths_processes_each_pending_name(_context, mock_genera
     assert repository.save_learning_path.call_count == expected_calls
 
 
+@patch("aiEnrichSkill.services.learning_path_service.validate_learning_paths")
+@patch("aiEnrichSkill.services.learning_path_service.generate_learning_path_huggingface", return_value=[])
+@patch("aiEnrichSkill.services.learning_path_service.fetch_skill_context_safe", return_value="")
+def test_enrich_learning_paths_huggingface_yields_when_preempted_by_priority(_context, mock_generate, mock_validate, repository):
+    repository.has_pending_enrichment.side_effect = [False, True]
+    scheduler = LearningPathScheduler()
+    with patch("aiEnrichSkill.services.learning_path_service.get_backend", return_value="huggingface"):
+        assert enrich_learning_paths(repository, scheduler=scheduler) == 0
+    assert mock_generate.call_args.kwargs["should_stop_fn"] == repository.has_pending_enrichment
+    mock_validate.assert_not_called()
+    assert scheduler.should_skip("Python") is False
+
+
 @patch("aiEnrichSkill.services.learning_path_service.collector")
 @patch("aiEnrichSkill.services.learning_path_service.validate_learning_paths", side_effect=[[], ["https://docs.python.org/"]])
 @patch("aiEnrichSkill.services.learning_path_service.generate_learning_path_ollama", return_value=["https://docs.python.org/"])

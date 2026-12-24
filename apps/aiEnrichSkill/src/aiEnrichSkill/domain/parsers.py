@@ -1,5 +1,5 @@
 from typing import List, Optional, Tuple
-from commonlib.skill_learning_path import parse_learning_path_urls, parse_skill_llm_output
+from commonlib.skill.skill_learning_path import parse_learning_path_urls, parse_skill_llm_output
 
 
 def parse_skill_enrichment_result(llm_output: str) -> Tuple[Optional[str], Optional[str], List[str]]:

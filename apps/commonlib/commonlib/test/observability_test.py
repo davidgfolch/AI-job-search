@@ -2,11 +2,14 @@ import json
 import os
 import subprocess
 import sys
+import threading
 
 import pytest
 
 from commonlib import observability
+from commonlib.console_render import CONSOLE_RECORD
 from commonlib.observability import configure_logging, get_app_name, get_logger, log_file_path
+from commonlib.terminalColor import stripAnsi
 from commonlib.test.observability_fixtures import APP_NAME_ENV, _events, _read, fake_app, log_dir  # noqa: F401 - the fixtures register by being imported here
 
 
@@ -119,11 +122,31 @@ class TestJsonlRecords:
         get_logger("obj_test.case").info("test.event", payload=object())
         assert json.loads(_read(log_file_path("obj_test")))["event"] == "test.event"
 
+    def test_records_carry_the_emitting_thread_id(self, log_dir):
+        configure_logging("thread_test")
+        logger = get_logger("thread_test.case")
+        logger.info("test.main")
+        worker_ids = []
+        worker = threading.Thread(target=lambda: (worker_ids.append(threading.get_ident()), logger.info("test.worker")))
+        worker.start()
+        worker.join()
+        entries = _events(log_file_path("thread_test"))
+        assert entries[0]["thread_id"] == threading.get_ident()
+        assert entries[1]["thread_id"] == worker_ids[0]
+        assert entries[0]["thread_id"] != entries[1]["thread_id"]
+
+    def test_console_level_is_at_most_error_width(self, log_dir, capsys):
+        configure_logging("level_fmt", console=CONSOLE_RECORD)
+        get_logger("level_fmt.case").warning("test.warn")
+        get_logger("level_fmt.case").error("test.error")
+        out = stripAnsi(capsys.readouterr().out)
+        assert "[warn ]" in out and "[error]" in out and "warning" not in out
+
 
 class TestStampCallerModule:
     def test_shared_helper_frame_is_skipped(self, fake_app):
         """The app frame wins over the shared helper the record was logged through."""
-        result = fake_app.emit({"module": "commonlib.ai_helpers", "event": "jobs.skipped"})
+        result = fake_app.emit({"module": "commonlib.ai.ai_helpers", "event": "jobs.skipped"})
         assert result["module"] == "fake_app"
 
     def test_bound_name_is_kept_without_an_app_frame(self, log_dir):
@@ -141,4 +164,4 @@ class TestStampCallerModule:
     def test_entry_script_does_not_win(self, fake_app):
         """`__main__` above an app frame must not become the module."""
         assert observability.STACK_STOP_MODULES == frozenset({"__main__"})
-        assert fake_app.emit({"module": "commonlib.ai_helpers"})["module"] != "__main__"
+        assert fake_app.emit({"module": "commonlib.ai.ai_helpers"})["module"] != "__main__"

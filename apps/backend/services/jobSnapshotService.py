@@ -28,6 +28,8 @@ class JobSnapshotService:
             interview_tech=bool(job_data.get("interview_tech")),
             interview_technical_test=bool(job_data.get("interview_technical_test")),
             web_page=job_data.get("web_page"),
+            required_technologies=job_data.get("required_technologies"),
+            optional_technologies=job_data.get("optional_technologies"),
         )
 
     def snapshot_before_delete(self, job_data: dict) -> int:

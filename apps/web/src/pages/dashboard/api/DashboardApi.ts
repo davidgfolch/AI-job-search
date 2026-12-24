@@ -39,12 +39,45 @@ export interface ServiceHealth {
     url: string;
 }
 
+export interface OllamaModuleServerUsage {
+    url: string;
+    requests: number;
+    active: boolean;
+    lastUsedAt: string | null;
+}
+
+export interface OllamaModuleUsage {
+    name: string;
+    label: string;
+    backend: string;
+    usesOllama: boolean;
+    configuredUrl: string | null;
+    activeServers: string[];
+    lastServer: string | null;
+    lastUsedAt: string | null;
+    servers: OllamaModuleServerUsage[];
+}
+
+export interface OllamaServerInfo {
+    url: string;
+    ip: string | null;
+    isLan: boolean;
+    reachable: boolean;
+    disabled: boolean;
+    busy: boolean;
+    activeModules: string[];
+    usedBy: string[];
+    lastUsedAt: string | null;
+}
+
 export interface OllamaStatus {
     reachable: boolean;
     serverUrl: string | null;
     serverIp: string | null;
     isLan: boolean;
     recentErrors: OllamaError[];
+    servers?: OllamaServerInfo[];
+    modules?: OllamaModuleUsage[];
 }
 
 export interface InfrastructureService {

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { Skill } from './useLearnList';
 import { skillsApi, type LearningPathLink } from "../api/SkillsManagerApi";
+import { getSkillMetadataValues, type SkillMetadataKey, type SkillMetadataValues } from '../utils/skillMetadata';
 
 interface UseEditSkillFormProps {
   skill: Skill;
@@ -15,8 +16,10 @@ export const useEditSkillForm = ({ skill, onSave, onUpdate }: UseEditSkillFormPr
   const [category, setCategory] = useState(skill.category || '');
   const [description, setDescription] = useState(skill.description || '');
   const [learningPath, setLearningPath] = useState<LearningPathLink[]>(skill.learningPath || []);
+  const [metadata, setMetadata] = useState<SkillMetadataValues>(getSkillMetadataValues(skill));
   const [newLinkInput, setNewLinkInput] = useState('');
   const [isPolling, setIsPolling] = useState(false);
+  const [isReviewingCategory, setIsReviewingCategory] = useState(false);
   
   const isNewSkill = !skill.name;
   const [syncedSkill, setSyncedSkill] = useState(skill);
@@ -26,8 +29,13 @@ export const useEditSkillForm = ({ skill, onSave, onUpdate }: UseEditSkillFormPr
     setCategory(skill.category || '');
     setDescription(skill.description || '');
     setLearningPath(skill.learningPath || []);
+    setMetadata(getSkillMetadataValues(skill));
     setNewLinkInput('');
   }
+
+  const toggleMetadata = (key: SkillMetadataKey) => {
+    setMetadata(prev => ({ ...prev, [key]: !prev[key] }));
+  };
 
   const handleSave = useCallback(() => {
     if (!name.trim()) {
@@ -39,10 +47,12 @@ export const useEditSkillForm = ({ skill, onSave, onUpdate }: UseEditSkillFormPr
       category,
       description,
       learningPath,
-      disabled: skill.disabled,
-      ai_enriched: skill.ai_enriched
+      disabled: metadata.disabled,
+      ai_enriched: metadata.ai_enriched,
+      enrich_requested: metadata.enrich_requested,
+      verified: metadata.verified,
     });
-  }, [name, category, description, learningPath, skill, onSave]);
+  }, [name, category, description, learningPath, metadata, onSave]);
 
   useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
@@ -83,6 +93,7 @@ export const useEditSkillForm = ({ skill, onSave, onUpdate }: UseEditSkillFormPr
           if (latest.learningPath && latest.learningPath.length > 0) {
               setLearningPath(latest.learningPath);
           }
+          setMetadata(getSkillMetadataValues(latest));
           setIsPolling(false);
           await queryClient.invalidateQueries({ queryKey: ['skills'] });
         }
@@ -96,13 +107,32 @@ export const useEditSkillForm = ({ skill, onSave, onUpdate }: UseEditSkillFormPr
   const handleAutoFill = async () => {
     if (!name.trim()) return;
     setIsPolling(true);
+    setMetadata(prev => ({ ...prev, ai_enriched: false, enrich_requested: true }));
     await onUpdate?.({ 
         ...skill, 
         name,
         description: '', 
         learningPath,
-        ai_enriched: false 
+        ai_enriched: false,
+        enrich_requested: true,
+        enrich_error: null
     });
+  };
+
+  const handleReviewCategory = async () => {
+    if (!name.trim()) return;
+    setIsReviewingCategory(true);
+    try {
+      const reviewed = await skillsApi.reviewSkillCategory(name);
+      if (reviewed) {
+        setCategory(reviewed);
+        await queryClient.invalidateQueries({ queryKey: ['skills'] });
+      }
+    } catch (e) {
+      console.error("Category review error:", e);
+    } finally {
+      setIsReviewingCategory(false);
+    }
   };
 
   const handleReload = async () => {
@@ -114,6 +144,7 @@ export const useEditSkillForm = ({ skill, onSave, onUpdate }: UseEditSkillFormPr
              setDescription(latest.description || '');
              setCategory(latest.category || '');
              setLearningPath(latest.learningPath || []);
+             setMetadata(getSkillMetadataValues(latest));
          }
      } catch (e) {
          console.error("Failed to refresh individual skill", e);
@@ -132,15 +163,19 @@ export const useEditSkillForm = ({ skill, onSave, onUpdate }: UseEditSkillFormPr
     description,
     setDescription,
     learningPath,
+    metadata,
+    toggleMetadata,
     newLinkInput,
     setNewLinkInput,
     isPolling,
+    isReviewingCategory,
     isNewSkill,
     handleAddLink,
     handleRemoveLink,
     handleClearAllLinks,
     handleSave,
     handleAutoFill,
+    handleReviewCategory,
     handleReload,
     handleLinkInputKeyDown
   };

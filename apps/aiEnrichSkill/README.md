@@ -45,7 +45,12 @@ Set these in your `.env` or `.env.secrets`:
 ### General
 - `AI_ENRICHSKILL_ENABLED` — Enable/disable (default: `True`)
 - `AI_ENRICHSKILL_BACKEND` — Backend: `ollama` or `huggingface` (default: `ollama`)
-- `AI_ENRICHSKILL_CATEGORIES` — Comma-separated skill categories (required)
+- `AI_ENRICHSKILL_CATEGORIES` — Optional comma-separated seed categories; used only when `job_skills` has no categories yet. The worker prompts with the live, normalized vocabulary from `job_skills` and may mint a new label when none fits (no fixed taxonomy in code)
+- `AI_ENRICHSKILL_DEDUP` — Check unverified skill names for duplicates/aliases with the model and merge them (default `True`)
+- `AI_ENRICHSKILL_DEDUP_BATCH` — Unverified skills per duplicate pass (default `50`)
+- `AI_ENRICHSKILL_REPROCESS_CATEGORIES` — Also pick up skills that already have a description, so a queued refresh regenerates their category (default: `False`)
+- `AI_ENRICHSKILL_REVIEW_CATEGORIES` — Idle backfill that reviews categories of skills with an empty or generic category (default: `True`)
+- `AI_ENRICHSKILL_CATEGORY_REVIEW_BATCH` — Skills per idle category-review pass (default: `1`)
 - `AI_ENRICHSKILL_ENRICH_LIMIT` — Max skills per run (default: `10`)
 - `AI_ENRICHSKILL_TIMEOUT` — Timeout per item in seconds (default: `90`)
 
@@ -65,7 +70,7 @@ Pull the default model before running — the HuggingFace fallback for ISPs that
 - `AI_ENRICHSKILL_HF_TEMPERATURE` — Temperature (default: `0.1`)
 - `AI_ENRICHSKILL_HF_TOP_P` — Top-p (default: `0.9`)
 - `AI_ENRICHSKILL_HF_REPETITION_PENALTY` — Repetition penalty (default: `1.1`)
-- `AI_ENRICHSKILL_BATCH_SIZE` — Batch size for HF (default: `10`)
+- `AI_ENRICHSKILL_BATCH_SIZE` — Skills generated together by the HF backend (default: `auto`; set a number to override). `auto` sizes the batch from the available CPUs, memory and GPU VRAM, including Docker CPU/memory limits: 1–4 on CPU, up to 16 on GPU
 - `AI_ENRICHSKILL_GPU_CLEANUP` — Clear GPU cache after batch (default: `True`)
 - `AI_ENRICHSKILL_INPUT_MAX_LEN` — Max input length (default: `12000`)
 
@@ -77,7 +82,7 @@ videos are dropped. Missing tiers can be filled from DuckDuckGo results (the sea
 verifies, no links are stored, and existing user-curated links are never overwritten.
 
 Learning paths are stored on `job_skills.learning_path` with each link's source (model, search, manual or legacy); older plain-string values are still read.
-The column is in [scripts/mysql/ddl.sql](../../scripts/mysql/ddl.sql) and the stored shape in [commonlib/skill_learning_path.py](../commonlib/commonlib/skill_learning_path.py).
+The column is in [scripts/mysql/ddl.sql](../../scripts/mysql/ddl.sql) and the stored shape in [commonlib/skill_learning_path.py](../commonlib/commonlib/skill/skill_learning_path.py).
 
 - `AI_ENRICHSKILL_LEARNING_PATHS` — Enable the whole feature (default: `True`). `False` removes the prompt section and disables the idle backfill.
 - `AI_ENRICHSKILL_LEARNING_PATH_MAX` — Links requested/persisted per skill (default: `3`)
@@ -93,8 +98,8 @@ The column is in [scripts/mysql/ddl.sql](../../scripts/mysql/ddl.sql) and the st
 
 ## Architecture
 
-There are two enrichment passes: an interactive one triggered by a new skill or *Auto-fill with AI*, which produces description,
-category and links, and a low-priority idle backfill for already-enriched skills with no learning paths. The backfill uses the
+There are two enrichment passes: an interactive one triggered by a new skill, *Auto-fill with AI* or the eye on a job skill badge
+(sets the `enrich_requested` flag), which produces description, category and links, and a low-priority idle backfill for already-enriched skills with no learning paths. Idle cycles also resolve duplicate names. A skill with `enrich_requested = 1` starts before auto-pending skills, interrupts the running batch, runs one skill at a time (newest request first) and makes idle passes yield. The backfill uses the
 selected provider; with Ollama it runs only while the shared model slot is free so real work preempts it. It writes legitimate
 worker output to `job_skills`, so the container needs outbound HTTPS.
 
@@ -102,6 +107,21 @@ In containers the wait between idle cycles is silent and `docker-compose logs` s
 keep the countdown. An unreachable Ollama is waited for instead of exiting (`AI_ENRICHSKILL_MAX_OLLAMA_FAILURES` controls when
 the wait is announced). A skill Ollama answers for but cannot describe within `AI_ENRICHSKILL_TIMEOUT` is marked enriched with
 an empty description; re-queue it with `UPDATE job_skills SET ai_enriched = 0 WHERE name = '<skill>'`.
+
+### Inferred and duplicate skills
+
+`aiEnrich` registers every technology it infers from a job offer in `job_skills` when the row does not exist yet, as an unverified skill (`verified = 0`). Unverified skills are never auto-enriched or auto-marked as `ai_enriched`; they are verified first by the low-priority duplicate pass: all existing skill names and the pending names are offered to the model, which groups names that refer to the same technology. The alias row is merged into the canonical one, and matching tokens in `jobs` and `job_snapshots` are renamed. Reviewed skills are marked `verified = 1`, and only then does the auto-enrichment pass pick them up (`verified = 1` and `ai_enriched = 0`). The UI can still request any skill (`enrich_requested = 1`) when the user clicks the eye on a job skill badge or *Auto-fill with AI*; that request is processed regardless of verification. Name matching is case-insensitive. No skill aliases are hardcoded, so the mechanism works for any job business field.
+
+### Refreshing existing categories
+
+Categories are normalized when read by `/statistics` and when written by the worker, so old spelling variants collapse without a
+reprocess. The idle worker also reviews skills whose category is empty or generic, using the skill description and a bounded job
+context, and stores one to four short labels. In the Skills Manager edit modal, *Suggest category* forces the same review for one
+skill through `POST /api/skills/{name}/review-category`.
+
+To regenerate descriptions, categories and learning paths with the main prompt, enable `AI_ENRICHSKILL_REPROCESS_CATEGORIES=True`
+and re-queue the skills (`UPDATE job_skills SET ai_enriched = 0 WHERE category IS NOT NULL`). This is a write to the live `jobs`
+table and needs explicit approval.
 
 ## Dependencies
 

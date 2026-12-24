@@ -4,7 +4,7 @@ import '@testing-library/jest-dom';
 import { cloneElement, type ReactElement, type ReactNode } from 'react';
 
 type AxisProps = { dataKey?: string };
-type BarProps = { dataKey?: string; name?: string };
+type BarProps = { dataKey?: string; name?: string; onClick?: (entry: unknown) => void };
 type TooltipElementProps = {
     showDateLabel?: boolean;
     active?: boolean;
@@ -28,7 +28,7 @@ vi.mock('recharts', () => ({
     Tooltip: (props: TooltipProps) => { captured.tooltip = props; return null; },
 }));
 
-import { renderFilterConfigChart } from '../statisticsChartRenderers';
+import { renderFilterConfigChart, renderSkillDemandChart } from '../statisticsChartRenderers';
 import type { ChartDataset } from '../chartUtils';
 
 const data = [
@@ -56,5 +56,16 @@ describe('renderFilterConfigChart', () => {
         }));
         expect(screen.getByText('JVM Spring')).toBeInTheDocument();
         expect(screen.getByText('Job Count: 987')).toBeInTheDocument();
+    });
+});
+
+describe('renderSkillDemandChart', () => {
+    it('calls the click handler with the skill name of the clicked bar', () => {
+        const onSkillClick = vi.fn();
+        render(<>{renderSkillDemandChart(data, onSkillClick)}</>);
+        expect(captured.xAxis?.dataKey).toBe('name');
+        expect(captured.bar?.dataKey).toBe('count');
+        captured.bar?.onClick?.({ name: 'JVM Spring', count: 987 });
+        expect(onSkillClick).toHaveBeenCalledWith('JVM Spring');
     });
 });

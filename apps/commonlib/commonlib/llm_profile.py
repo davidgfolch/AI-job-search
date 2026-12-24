@@ -14,7 +14,7 @@ per-machine override authoritative.
 
 Choosing a cloud provider is *not* a profile: that is the existing backend knob
 (`AI_ENRICH_LLM_BACKEND`, `AI_ENRICHSKILL_BACKEND`, ...), and its models come from
-`commonlib.cloud_llm.PROVIDERS`. Keeping the two separate means a laptop and a
+`commonlib.cloud.cloud_llm.PROVIDERS`. Keeping the two separate means a laptop and a
 GPU box can share one `.env` and still pick the model that fits.
 """
 import shutil

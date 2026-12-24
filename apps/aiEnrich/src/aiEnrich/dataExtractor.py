@@ -1,9 +1,10 @@
+import threading
 import time
 from typing import List
 
 from commonlib.stopWatch import StopWatch
 from commonlib.watcher_notify import notify_watcher as notify_backend_watcher
-from commonlib.ai_helpers import (
+from commonlib.ai.ai_helpers import (
     footer,
     mapJob,
     validateResult,
@@ -13,6 +14,7 @@ from commonlib.ai_helpers import (
     is_context_too_long,
 )
 from commonlib.terminalColor import cyan
+from commonlib.skill.skill_names import split_skill_names
 from commonlib.repositories.aiEnrichRepository import AiEnrichRepository
 from commonlib.observability import get_logger, job_log_context
 from commonlib.services.metrics_collector import MetricsCollector
@@ -30,7 +32,7 @@ from .companyExtractor import resolve_unspecified_company
 from .technology_grounding import filter_ungrounded_technologies
 from .hybrid_grounding import filter_ungrounded_hybrid_info
 from .modality_grounding import resolve_modality
-from .salary_grounding import resolve_salary
+from .salary.salary_grounding import resolve_salary
 
 logger = get_logger("aiEnrich.dataExtractor")
 collector = MetricsCollector()
@@ -41,6 +43,12 @@ totalCount = 0
 total = 0
 jobErrors = set[tuple[int, str]]()
 _batch_start = 0.0
+_state_lock = threading.Lock()
+
+
+def _record_job_error(job_id: int, message: str) -> None:
+    with _state_lock:
+        jobErrors.add((job_id, message))
 
 
 def begin_batch() -> None:
@@ -48,6 +56,50 @@ def begin_batch() -> None:
     global _batch_start
     stopWatch.start()
     _batch_start = time.time()
+
+
+def _enrich_job(repo, id, title, company, markdown, scraped_salary, location, process_name, start_time, live_total, idx):
+    backend = get_backend()
+    model = get_provider_model(backend) if backend != "ollama" else get_model()
+    logger.info("job.started", job_id=id, title=title, company=company, input_len=len(markdown), total=live_total, index=idx + 1, backend=backend, model=model, config=repo.config_for_job(id) or "NONE")
+    prompt = build_extraction_prompt(title, markdown)
+    offer_text = f"# {title} \n {markdown}"
+    result, response = None, None
+    if is_context_too_long(prompt):
+        logger.warning("job.context_too_long", job_id=id, title=title, company=company, input_len=len(prompt), limit=get_max_ai_input_chars())
+        if repo.skip_enrichment(id) == 0:
+            logger.error("job.skip_update_failed", job_id=id)
+        return False, True
+    while response is None:
+        if not ping_backend():
+            _wait_for_unavailable_backend(backend)
+            continue
+        result, response = query_and_parse(
+            lambda retry_prompt: _query_job(retry_prompt, backend, model), prompt,
+            max_attempts=get_max_validation_retries() + 1, log=logger,
+        )
+        if response is None and not ping_backend():
+            # The server died between the probe and the request: wait for it, the job stays pending.
+            _wait_for_unavailable_backend(backend)
+        elif response is None:
+            # The backend still answers the probe but produced no reply for this job (typically it does
+            # not finish within AI_ENRICH_TIMEOUT_JOB). Retrying it here re-ran the same request forever
+            # and blocked the whole batch, so the job leaves the pending queue with an error instead.
+            _mark_enrich_error(repo, id, title, company, f"no response from {backend} (timeout {get_timeout_job()}s)", process_name)
+            break
+    success = False
+    if result is not None:
+        result["required_technologies"] = split_skill_names(result.get("required_technologies"))
+        result["optional_technologies"] = split_skill_names(result.get("optional_technologies"))
+        filter_ungrounded_technologies(result, offer_text, log=logger)
+        filter_ungrounded_hybrid_info(result, offer_text, log=logger)
+        resolve_modality(result, title, location, markdown, log=logger)
+        resolve_salary(result, offer_text, scraped_salary, log=logger)
+        _save(repo, id, result)
+        success = True
+        resolve_unspecified_company(repo, id, title, company, markdown, lambda p: _query_company(p, backend, model), log=logger)
+    logger.info("job.result", job_id=id, result=result, duration=round(time.time() - start_time, 3), backend=backend, model=model, done_reason=getattr(response, "done_reason", None))
+    return success, False
 
 
 def _process_job_safe(
@@ -70,71 +122,37 @@ def _process_job_safe(
             if job is None:
                 logger.warning("job.not_found", job_id=id)
                 return
-            title, company = "Unknown", "Unknown"
             title, company, markdown = mapJob(job)
             scraped_salary = job[4] if len(job) > 4 else None
             location = job[5] if len(job) > 5 else None
             try:
-                backend = get_backend()
-                model = get_provider_model(backend) if backend != "ollama" else get_model()
-                logger.info("job.started", job_id=id, title=title, company=company, input_len=len(markdown), total=live_total, index=idx + 1, backend=backend, model=model, config=repo.config_for_job(id) or "NONE")
-                prompt = build_extraction_prompt(title, markdown)
-                result, response = None, None
-                if is_context_too_long(prompt):
-                    logger.warning("job.context_too_long", job_id=id, title=title, company=company, input_len=len(prompt), limit=get_max_ai_input_chars())
-                    if repo.skip_enrichment(id) == 0:
-                        logger.error("job.skip_update_failed", job_id=id)
-                    skipped = True
-                else:
-                    while response is None:
-                        if not ping_backend():
-                            _wait_for_unavailable_backend(backend)
-                            continue
-                        result, response = query_and_parse(
-                            lambda retry_prompt: _query_job(retry_prompt, backend, model), prompt,
-                            max_attempts=get_max_validation_retries() + 1, log=logger,
-                        )
-                        if response is None and not ping_backend():
-                            # The server died between the probe and the request: wait for it, the job stays pending.
-                            _wait_for_unavailable_backend(backend)
-                        elif response is None:
-                            # The backend still answers the probe but produced no reply for this job (typically it does
-                            # not finish within AI_ENRICH_TIMEOUT_JOB). Retrying it here re-ran the same request forever
-                            # and blocked the whole batch, so the job leaves the pending queue with an error instead.
-                            _mark_enrich_error(repo, id, title, company, f"no response from {backend} (timeout {get_timeout_job()}s)", process_name)
-                            break
-                    if result is not None:
-                        filter_ungrounded_technologies(result, markdown, log=logger)
-                        filter_ungrounded_hybrid_info(result, markdown, log=logger)
-                        resolve_modality(result, title, location, markdown, log=logger)
-                        resolve_salary(result, markdown, scraped_salary, log=logger)
-                        _save(repo, id, result)
-                        success = True
-                        resolve_unspecified_company(repo, id, title, company, markdown, lambda p: _query_company(p, backend, model), log=logger)
-                    logger.info(
-                        "job.result", job_id=id, result=result, duration=round(time.time() - start_time, 3), backend=backend,
-                        model=model, done_reason=getattr(response, "done_reason", None),
-                    )
+                success, skipped = _enrich_job(repo, id, title, company, markdown, scraped_salary, location, process_name, start_time, live_total, idx)
             except Exception as ex:
                 _handle_error(repo, id, title, company, ex, process_name)
     except Exception as e:
         logger.error("job.critical_error", job_id=id, error=str(e))
-    totalCount += 1
     duration = time.time() - start_time
-    if skipped:
-        collector.record_job_skipped("aiEnrich")
-    else:
-        collector.record_job("aiEnrich", duration, success)
-    collector.persist_if_due(60)
-    stopWatch.end()
-    footer(live_total, idx, totalCount, jobErrors, time.time() - _batch_start, duration, config=repo.config_for_job(id) or "NONE")
+    with _state_lock:
+        totalCount += 1
+        if skipped:
+            collector.record_job_skipped("aiEnrich")
+        else:
+            collector.record_job("aiEnrich", duration, success)
+        collector.persist_if_due(60)
+        stopWatch.end()
+        footer(live_total, idx, totalCount, jobErrors, time.time() - _batch_start, duration, config=repo.config_for_job(id) or "NONE")
 
 
 def _save(repo: AiEnrichRepository, id, result: dict):
     validateResult(result)
-    repo.update_enrichment(id, result.get("salary", None), result.get("required_technologies", None),
-                           result.get("optional_technologies", None), result.get("modality", None),
-                           result.get("hybrid_info", None))
+    required = split_skill_names(result.get("required_technologies"))
+    optional = split_skill_names(result.get("optional_technologies"))
+    repo.update_enrichment(id, result.get("salary", None), ", ".join(required) or None, ", ".join(optional) or None,
+                           result.get("modality", None), result.get("hybrid_info", None))
+    try:
+        repo.register_inferred_skills(required + optional)
+    except Exception as ex:
+        logger.warning("skill.register_failed", job_id=id, error=str(ex))
     _notify_watcher_backend([id])
 
 
@@ -164,7 +182,7 @@ def _mark_enrich_error(repo: AiEnrichRepository, id, title, company, reason: str
     RETRY_ERROR_PREFIX if it fails again, which keeps a job that can never be enriched from looping.
     """
     logger.error("job.enrich_failed", job_id=id, title=title, company=company, reason=reason, config=repo.config_for_job(id) or "NONE")
-    jobErrors.add((id, f"{title} - {company}: {reason}"))
+    _record_job_error(id, f"{title} - {company}: {reason}")
     _persist_enrich_error(repo, id, reason, process_name)
 
 
@@ -178,5 +196,5 @@ def _persist_enrich_error(repo: AiEnrichRepository, id, error_msg, process_name:
 
 def _handle_error(repo: AiEnrichRepository, id, title, company, ex, process_name):
     logger.exception("job.failed", job_id=id, title=title, company=company, error=str(ex), config=repo.config_for_job(id) or "NONE")
-    jobErrors.add((id, f"{title} - {company}: {ex}"))
+    _record_job_error(id, f"{title} - {company}: {ex}")
     _persist_enrich_error(repo, id, ex, process_name)
