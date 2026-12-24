@@ -389,14 +389,27 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  staging-pr-gate:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'master' && github.event.pull_request.head.ref == 'staging'
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Wait for open staging PRs to go green
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STAGING_PR_GATE_TIMEOUT: '600'
+          STAGING_PR_GATE_INTERVAL: '30'
+        run: bash ./scripts/staging-pr-gate.sh
+
   ci-gate:
-    needs: [changes, test, e2e, frontend-coverage, static-analysis]
+    needs: [changes, test, e2e, frontend-coverage, static-analysis, staging-pr-gate]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Fail on upstream failure
         run: |
-          if [ "${{ needs.changes.result }}" == "failure" ] || [ "${{ needs.test.result }}" == "failure" ] || [ "${{ needs.e2e.result }}" == "failure" ] || [ "${{ needs.frontend-coverage.result }}" == "failure" ] || [ "${{ needs.static-analysis.result }}" == "failure" ]; then
+          if [ "${{ needs.changes.result }}" == "failure" ] || [ "${{ needs.test.result }}" == "failure" ] || [ "${{ needs.e2e.result }}" == "failure" ] || [ "${{ needs.frontend-coverage.result }}" == "failure" ] || [ "${{ needs.static-analysis.result }}" == "failure" ] || [ "${{ needs.staging-pr-gate.result }}" == "failure" ]; then
             echo "One or more CI jobs failed" >&2
             exit 1
           fi
