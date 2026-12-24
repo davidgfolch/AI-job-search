@@ -1,5 +1,5 @@
 import { test, expect } from './coverage.fixtures';
-import { setupPageLogging, setupSystemMocks, setupDefaultJobsRoute } from './viewer.helpers';
+import { setupPageLogging, setupSystemMocks, setupDefaultJobsRoute, setupDuplicatedJobsRoute } from './viewer.helpers';
 import { ViewerPage } from '../pages/ViewerPage';
 
 test.use({ bypassCSP: true, viewport: { width: 2200, height: 900 } });
@@ -48,6 +48,17 @@ test.describe('Viewer list and detail panels', () => {
         await viewer.collapseDetailButton.click();
         await expect(viewer.detailTitle).toBeVisible();
         await expect(viewer.collapseDetailButton).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    test('closes the duplicated job view with Escape', async ({ page }) => {
+        await page.unroute(/.*\/api\/jobs.*/);
+        await setupDuplicatedJobsRoute(page);
+        await viewer.open();
+        await viewer.selectJob(1);
+        await viewer.openDuplicatedButton.click();
+        await expect(viewer.duplicatedPanel).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(viewer.duplicatedPanel).toHaveCount(0);
     });
 
     test('resizes with the keyboard, persists the split and resets it', async ({ page }) => {

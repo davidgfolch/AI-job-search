@@ -127,4 +127,32 @@ test.describe('Settings E2E', () => {
         await page.locator('.scrapper-refresh-btn').click();
         await expect(page.locator('.message')).toContainText('Scrapper state refreshed');
     });
+
+    test('should list discovered Ollama servers and auto-assign different ones per module', async ({ page }) => {
+        const servers = [
+            { url: 'http://192.168.1.20:11434', ip: '192.168.1.20', isLan: true },
+            { url: 'http://127.0.0.1:11434', ip: '127.0.0.1', isLan: false },
+        ];
+        const module = (name: string, envKey: string, suggested: string) => ({
+            module: name, label: name, envKey, configured: '', auto: true, candidates: [] as string[], resolvedUrl: suggested,
+            serverIp: null, isLan: true, reachable: true, discoveryEnabled: true, lastKnownUrl: null,
+            options: ['auto', 'lan-auto', servers[0].url, servers[1].url], resolvedModel: 'ollama/qwen2.5:3b', suggested, available: servers,
+        });
+        await page.route(/.*\/api\/settings\/ollama-discovery.*/, async route => {
+            await route.fulfill({ contentType: 'application/json', json: { modules: [
+                module('aienrich', 'AI_ENRICH_OLLAMA_BASE_URL', servers[0].url),
+                module('aienrichskill', 'AI_ENRICHSKILL_OLLAMA_BASE_URL', servers[1].url),
+            ] } });
+        });
+        await page.goto(`${BASE_URL}/settings`);
+        const enrich = page.locator('#discovery-AI_ENRICH_OLLAMA_BASE_URL');
+        const skill = page.locator('#discovery-AI_ENRICHSKILL_OLLAMA_BASE_URL');
+        await expect(enrich).toHaveValue(servers[0].url);
+        await expect(skill).toHaveValue(servers[1].url);
+        for (const server of servers) await expect(enrich.locator(`option[value="${server.url}"]`)).toHaveCount(1);
+
+        const post = page.waitForRequest(ENV_SINGLE_POST);
+        await enrich.selectOption(servers[1].url);
+        expect((await post).postDataJSON()).toEqual({ key: 'AI_ENRICH_OLLAMA_BASE_URL', value: servers[1].url });
+    });
 });

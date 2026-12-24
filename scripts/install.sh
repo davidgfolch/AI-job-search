@@ -63,8 +63,8 @@ ollama_host_name() {
 ollama_resolve_url() {
     (cd apps/commonlib && COMMONLIB_LOG_LEVEL=50 poetry run python - <<'PY' 2>/dev/null | sed -n 's/^OLLAMA_URL=//p' | tail -n 1
 import os
-from commonlib.ollama_client import resolve_ollama_url
-from commonlib.ollama_config import get_configured_ollama_url
+from commonlib.ollama.ollama_client import resolve_ollama_url
+from commonlib.ollama.ollama_config import get_configured_ollama_url
 print("OLLAMA_URL=" + (resolve_ollama_url(os.environ.get("OLLAMA_HOST") or get_configured_ollama_url()) or ""))
 PY
     ) || true

@@ -78,6 +78,7 @@ Two functions generate Prometheus-formatted metrics:
 
 **`build_log_metrics()`** — Per-job durations from JSONL log files:
 - `ai_enrich_job_duration_seconds{module, job_id}` — Individual job duration in seconds
+- `ai_enrich_server_duration_seconds{module, server, item}` — Individual duration in seconds per active Ollama server (`server` is matched from the `ollama.dispatch` / `ollama.response` records by `thread_id`; `item` is the job id or skill name)
 - Sources: `/logs/aienrich/aiEnrich.jsonl`, `/logs/aienrichskill/aiEnrichSkill.jsonl`
 - Window: Last 50 `job.result` events per module
 
@@ -148,6 +149,8 @@ The provisioned dashboard **AI Enrichment Performance** (`uid: ai-enrichment-per
 | Duration p50 by Module | Bar gauge | Median duration per module |
 | Duration Percentiles | Table | p50/p90/p99/avg per module |
 | **Per-Job Duration (from logs)** | **Time series** | **Individual job durations over time with module color-coding** |
+| **AiEnrich Duration by active server** | **Time series** | **aiEnrich job duration in seconds per active Ollama server** |
+| **AiEnrichSkill Duration by active server** | **Time series** | **aiEnrichSkill skill duration in seconds per active Ollama server** |
 
 ### Accessing the Dashboard
 

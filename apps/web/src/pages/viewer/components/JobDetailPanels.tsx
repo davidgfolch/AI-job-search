@@ -1,4 +1,4 @@
-import type { RefObject } from 'react';
+import { useEffect, type RefObject } from 'react';
 import type { Job } from '../api/ViewerApi';
 import JobDetail from './JobDetail';
 import DuplicateBreadcrumb from './job-detail/DuplicateBreadcrumb';
@@ -27,6 +27,18 @@ export default function JobDetailPanels({
 }: JobDetailPanelsProps) {
     const shownJob = leftJob ?? selectedJob;
     const history = duplicatedJob ? duplicatedHistory ?? [duplicatedJob] : [];
+    useEffect(() => {
+        if (!duplicatedJob) return;
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key !== 'Escape' || event.defaultPrevented) return;
+            if (document.querySelector('.modal-overlay')) return;
+            const target = event.target;
+            if (target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
+            onCloseDuplicated();
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [duplicatedJob, onCloseDuplicated]);
     return (
         <div id="viewer-right" className={`viewer-right ${!selectedJob || mobileHidden ? 'mobile-hidden' : ''}`}
             style={duplicatedJob ? { display: 'flex', gap: '1rem', flexDirection: 'row' } : collapsedPanel === 'right' ? { display: 'none' } : undefined}>
@@ -47,7 +59,7 @@ export default function JobDetailPanels({
                             ) : null} />
                     </div>
                     {duplicatedJob && (
-                        <div style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column', borderLeft: '1px solid var(--border-color)', paddingLeft: '1rem' }}>
+                        <div id="duplicated-panel" style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column', borderLeft: '1px solid var(--border-color)', paddingLeft: '1rem' }}>
                             <JobDetail
                                 key={duplicatedJob.id}
                                 job={duplicatedJob}

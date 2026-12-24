@@ -2,6 +2,7 @@
    modal: the job viewer loads this component without the /skills-manager stylesheet. */
 :where(.skill-detail-modal).modal-content {
   background-color: var(--bg-secondary);
+  height: 90vh;
 }
 
 :where(.skill-detail-modal) .modal-header {
@@ -11,6 +12,7 @@
 
 :where(.skill-detail-modal) .modal-body {
   gap: 1.5rem;
+  overflow-x: hidden;
 }
 
 :where(.skill-detail-modal) .form-group {
@@ -19,9 +21,26 @@
   gap: 0.5rem;
 }
 
+:where(.skill-detail-modal) .modal-body > .form-group,
+:where(.skill-detail-modal) .skill-top-fields {
+  flex-shrink: 0;
+}
+
+:where(.skill-detail-modal) .skill-top-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+:where(.skill-detail-modal) .skill-top-fields > .form-group {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
 :where(.skill-detail-modal) .form-group.flex-grow {
-  flex: 1;
-  min-height: 0;
+  flex: 1 1 0;
+  min-height: 8rem;
 }
 
 :where(.skill-detail-modal) .form-group label {
@@ -64,8 +83,11 @@
 :where(.skill-detail-modal) .description-editor-container {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  grid-template-rows: minmax(0, 1fr);
   gap: 1rem;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
 :where(.skill-detail-modal) .description-preview {
@@ -74,12 +96,18 @@
   padding: 0.5rem;
   background-color: var(--bg-primary);
   overflow-y: auto;
-  height: 100%;
+  height: auto;
+  min-height: 0;
   max-height: none;
 }
 
+:where(.skill-detail-modal) .form-group.flex-grow > .description-preview {
+  flex: 1;
+}
+
 :where(.skill-detail-modal) .form-group.flex-grow .skill-textarea {
-  height: 100%;
+  height: auto;
+  min-height: 0;
   max-height: none;
   resize: none;
 }

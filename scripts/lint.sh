@@ -20,6 +20,7 @@ target="all"
 if [ $# -gt 0 ]; then
     target="$1"
 fi
+shift || true
 
 failed=0
 
@@ -54,7 +55,11 @@ lint_python() {
         return 1
     fi
     echo "Using: $ruff_cmd"
-    $ruff_cmd check apps/ scripts/ --config ruff.toml
+    if [ $# -gt 0 ]; then
+        $ruff_cmd check "$@" --config ruff.toml
+    else
+        $ruff_cmd check apps/ scripts/ --config ruff.toml
+    fi
     local ret=$?
     if [ $ret -ne 0 ]; then
         echo ""
@@ -92,7 +97,7 @@ lint_e2e() {
 }
 
 case "$target" in
-    python) lint_python || failed=1 ;;
+    python) lint_python "$@" || failed=1 ;;
     web) lint_web || failed=1 ;;
     e2e) lint_e2e || failed=1 ;;
     all)

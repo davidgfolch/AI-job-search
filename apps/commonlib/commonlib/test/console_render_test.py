@@ -184,14 +184,17 @@ class TestMessageColumn:
 
 
 class TestColumnOrder:
-    def test_app_tag_precedes_level_event_and_message(self, console, capsys):
+    def test_app_tag_shows_module_and_prefixes_external(self, console, capsys):
         configure_logging("order", console=CONSOLE_RECORD)
         get_logger("order.case").info("jobs.skipped", message="All CV matches calculated.", reason="no_pending_jobs", wait_seconds=10)
         out = stripAnsi(capsys.readouterr().out)
-        assert out.index("[order]") < out.index("[info") < out.index("jobs.skipped") < out.index("message=") < out.index("reason=") < out.index("wait_seconds=")
-
-    def test_app_tag_precedes_level_without_message(self, console, capsys):
-        configure_logging("tagno", console=CONSOLE_RECORD)
-        get_logger("tagno.case").info("job.started", job_id=7)
+        assert out.index("[info") < out.index("[order.case]") < out.index("jobs.skipped") < out.index("message=") < out.index("reason=") < out.index("wait_seconds=")
+        assert "module=" not in out
+        assert "thread_id=" not in out
+        assert out.split("[order.case]")[0].rstrip().split()[-1].isdigit()
+        get_logger("order.case").info("job.started", job_id=7)
         out = stripAnsi(capsys.readouterr().out)
-        assert out.index("[tagno]") < out.index("[info") < out.index("job.started") < out.index("job_id=7")
+        assert out.index("[info") < out.index("[order.case]") < out.index("job.started") < out.index("job_id=7")
+        configure_logging("backend", console=CONSOLE_RECORD)
+        get_logger("middleware.request_logging").info("http.request_completed")
+        assert "[backend.middleware.request_logging]" in stripAnsi(capsys.readouterr().out)

@@ -18,6 +18,8 @@ export class ViewerPage {
     get editTab(): Locator { return this.page.locator('#tab-button-edit'); }
     get createTab(): Locator { return this.page.locator('#tab-button-create'); }
     get detailPanel(): Locator { return this.page.locator('#viewer-right'); }
+    get duplicatedPanel(): Locator { return this.page.locator('#duplicated-panel'); }
+    get openDuplicatedButton(): Locator { return this.page.locator('#open-duplicated-btn'); }
 
     jobRow(id: number): Locator { return this.page.locator(`#job-row-${id}`); }
     locationCell(id: number): Locator { return this.page.locator(`#job-location-${id}`); }

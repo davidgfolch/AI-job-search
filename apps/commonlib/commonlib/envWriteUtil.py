@@ -1,8 +1,11 @@
 import errno
+import re
 import shutil
 import tempfile
 from pathlib import Path
 from dotenv import set_key
+
+_KEY_LINE = re.compile(r'^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_-]*)\s*=')
 
 
 def _set_keys_in_place(path: Path, updates: dict[str, str]):
@@ -26,3 +29,15 @@ def set_keys(path: Path, updates: dict[str, str]):
         if e.errno not in (errno.EBUSY, errno.EPERM):
             raise
         _set_keys_in_place(path, updates)
+
+
+def remove_keys(path: Path, keys: set[str]):
+    """Remove keys from an existing .env, keeping comments and other lines"""
+    if not keys or not path.exists():
+        return
+    lines = path.read_text(encoding='utf-8').splitlines(keepends=True)
+    kept = [line for line in lines if not ((match := _KEY_LINE.match(line)) and match.group(1) in keys)]
+    if len(kept) == len(lines):
+        return
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(''.join(kept))

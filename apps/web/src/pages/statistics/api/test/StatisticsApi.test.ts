@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
     getHistoryStats, getSourcesByDate, getSourcesByHour,
-    getSourcesByWeekday, getFilterConfigStats, getKeywordStats
+    getSourcesByWeekday, getFilterConfigStats, getKeywordStats, getSkillDemandStats
 } from '../StatisticsApi';
 
 const mockApiClient = vi.hoisted(() => ({ get: vi.fn() }));
@@ -47,5 +47,27 @@ describe('StatisticsApi', () => {
         mockApiClient.get.mockResolvedValue({ data: { items, truncated: true } });
         await expect(getKeywordStats(START, END)).resolves.toEqual(items);
         expect(mockApiClient.get).toHaveBeenCalledWith('/statistics/keywords', { params: { start_date: START, end_date: END } });
+    });
+
+    it('getSkillDemandStats sends scope, category and top-N with the date filters', async () => {
+        mockApiClient.get.mockResolvedValue({ data: { items: [], categories: ['All'] } });
+        await getSkillDemandStats(START, END, true, 'all', 'Backend', 25);
+        expect(mockApiClient.get).toHaveBeenCalledWith('/statistics/skills', {
+            params: { start_date: START, end_date: END, include_old_jobs: true, mode: 'all', category: 'Backend', limit: 25 },
+        });
+    });
+
+    it('getSkillDemandStats defaults to all skills, all categories and top 100', async () => {
+        mockApiClient.get.mockResolvedValue({ data: { items: [], categories: ['All'] } });
+        await getSkillDemandStats();
+        expect(mockApiClient.get).toHaveBeenCalledWith('/statistics/skills', {
+            params: { mode: 'all', category: 'All', limit: 100 },
+        });
+    });
+
+    it('getSkillDemandStats tolerates a bare array response', async () => {
+        const items = [{ name: 'Python', count: 4, category: 'Backend' }];
+        mockApiClient.get.mockResolvedValue({ data: items });
+        await expect(getSkillDemandStats()).resolves.toEqual({ items, categories: ['All'] });
     });
 });

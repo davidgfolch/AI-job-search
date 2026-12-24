@@ -7,10 +7,11 @@
  * Neither number alone is meaningful -- a lazily-routed page is invisible to the
  * unit run and barely touched by e2e -- so the floor applies to the union.
  *
- * Union rule: per file, `total` and `covered` are the max of the two reports.
- * Both tools count the same source lines, so max is the standard approximation
- * for a union of covered-line sets (the exact union is not derivable from counts
- * alone, because the two suites may well cover the same line).
+ * Union rule: the web unit report owns the denominator, `covered` is the max of
+ * the two reports (capped at that denominator). Vitest and monocart instrument
+ * the same sources differently -- Vite's dev transform adds helper statements
+ * monocart counts but vitest cannot, so taking max(total) inflated the
+ * denominator by ~10% and made the gate fail while real coverage was >= 90%.
  *
  * Usage: node scripts/coverage/frontend-coverage-gate.mjs [--min 90]
  * Env:   WEB_UNIT_COVERAGE / E2E_COVERAGE / FRONTEND_COVERAGE_OUT override paths.
@@ -96,7 +97,7 @@ for (const key of files) {
   const e2eFile = e2e.get(key);
   const block = {};
   for (const metric of METRICS) {
-    const total = Math.max(webFile?.[metric]?.total ?? 0, e2eFile?.[metric]?.total ?? 0);
+    const total = webFile?.[metric]?.total ?? e2eFile?.[metric]?.total ?? 0;
     if (!total) continue;
     const covered = Math.min(Math.max(webFile?.[metric]?.covered ?? 0, e2eFile?.[metric]?.covered ?? 0), total);
     block[metric] = { total, covered, skipped: 0, pct: Number(((covered / total) * 100).toFixed(2)) };

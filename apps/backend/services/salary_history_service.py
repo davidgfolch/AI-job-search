@@ -1,6 +1,6 @@
 import os
 
-from commonlib.company_normalizer import normalize_company_name
+from commonlib.company.company_normalizer import normalize_company_name
 from commonlib.mongo_config import resolve_mongo_uri
 from commonlib.mongodb_provider import get_mongo_provider
 from commonlib.repositories.salary_history_repository import SalaryHistoryRepository

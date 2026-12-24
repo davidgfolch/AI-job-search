@@ -18,12 +18,12 @@ class JobSnapshotRepository:
                 job_id, platform, original_created_at, snapshot_at, snapshot_reason,
                 title, company, location, salary,
                 applied, discarded, interview, interview_rh, interview_tech, interview_technical_test,
-                web_page
+                web_page, required_technologies, optional_technologies
             ) VALUES (
                 %(job_id)s, %(platform)s, %(original_created_at)s, %(snapshot_at)s, %(snapshot_reason)s,
                 %(title)s, %(company)s, %(location)s, %(salary)s,
                 %(applied)s, %(discarded)s, %(interview)s, %(interview_rh)s, %(interview_tech)s, %(interview_technical_test)s,
-                %(web_page)s
+                %(web_page)s, %(required_technologies)s, %(optional_technologies)s
             )
         """
         params = {
@@ -43,6 +43,8 @@ class JobSnapshotRepository:
             "interview_tech": bool(job_data.get("interview_tech")),
             "interview_technical_test": bool(job_data.get("interview_technical_test")),
             "web_page": job_data.get("web_page"),
+            "required_technologies": job_data.get("required_technologies"),
+            "optional_technologies": job_data.get("optional_technologies"),
         }
         return query, params
 
@@ -63,18 +65,20 @@ class JobSnapshotRepository:
         interview_tech: bool,
         interview_technical_test: bool,
         web_page: Optional[str],
+        required_technologies: Optional[str] = None,
+        optional_technologies: Optional[str] = None,
     ) -> int:
         query = """
             INSERT INTO job_snapshots (
                 job_id, platform, original_created_at, snapshot_at, snapshot_reason,
                 title, company, location, salary,
                 applied, discarded, interview, interview_rh, interview_tech, interview_technical_test,
-                web_page
+                web_page, required_technologies, optional_technologies
             ) VALUES (
                 %(job_id)s, %(platform)s, %(original_created_at)s, %(snapshot_at)s, %(snapshot_reason)s,
                 %(title)s, %(company)s, %(location)s, %(salary)s,
                 %(applied)s, %(discarded)s, %(interview)s, %(interview_rh)s, %(interview_tech)s, %(interview_technical_test)s,
-                %(web_page)s
+                %(web_page)s, %(required_technologies)s, %(optional_technologies)s
             )
         """
         params = {
@@ -94,6 +98,8 @@ class JobSnapshotRepository:
             "interview_tech": interview_tech,
             "interview_technical_test": interview_technical_test,
             "web_page": web_page,
+            "required_technologies": required_technologies,
+            "optional_technologies": optional_technologies,
         }
         return self.mysql.executeAndCommit(query, params)
 

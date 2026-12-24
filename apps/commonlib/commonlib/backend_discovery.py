@@ -14,7 +14,7 @@ from commonlib.environmentUtil import getEnv, getEnvBool
 from commonlib.network.discovery import MAX_WORKERS, SCAN_TIMEOUT, get_local_ip, get_local_subnets, scan_port, subnet_hosts
 from commonlib.network.discovery_cache import cached_discover
 from commonlib.observability import get_logger
-from commonlib.ollama_config import backend_candidate_urls
+from commonlib.ollama.ollama_config import backend_candidate_urls
 
 logger = get_logger("commonlib.backend_discovery")
 

@@ -17,6 +17,7 @@
     "./plugins/docs-sync.js",
     "./plugins/env-keys.js",
     "./plugins/test-enforce.js",
+    "./plugins/lint-enforce.js",
     "@dietrichgebert/ponytail"
   ]
 }

@@ -1,8 +1,10 @@
-from commonlib.cloud_llm import get_module_model, is_cloud
+from commonlib.cloud.cloud_llm import get_module_model, is_cloud
 from commonlib.environmentUtil import getEnv, getEnvBool
 from commonlib.envFileUtil import getEnvFile
 from commonlib.llm_profile import hf_model, text_model
-from commonlib.ollama_config import OLLAMA_HOST_BASE_URL
+from commonlib.ollama.ollama_config import OLLAMA_HOST_BASE_URL
+
+from .hardware import detect_batch_size
 
 
 def get_enabled() -> bool:
@@ -51,7 +53,8 @@ def get_hf_repetition_penalty() -> float:
 
 
 def get_batch_size() -> int:
-    return int(getEnv("AI_ENRICHSKILL_BATCH_SIZE", "10"))
+    raw = getEnv("AI_ENRICHSKILL_BATCH_SIZE", "auto").strip().lower()
+    return detect_batch_size() if raw in ("", "auto") else max(1, int(raw))
 
 
 def get_input_max_len() -> int:
@@ -67,7 +70,11 @@ def get_gpu_cleanup() -> bool:
 
 
 def get_skill_categories() -> str:
-    return getEnv("AI_ENRICHSKILL_CATEGORIES", required=True)
+    return getEnv("AI_ENRICHSKILL_CATEGORIES", "") or ""
+
+
+def get_reprocess_categories() -> bool:
+    return getEnvBool("AI_ENRICHSKILL_REPROCESS_CATEGORIES", False)
 
 
 def get_enrich_limit() -> int:
@@ -80,6 +87,14 @@ def get_max_ollama_failures() -> int:
 
 def get_learning_paths_enabled() -> bool:
     return getEnvBool("AI_ENRICHSKILL_LEARNING_PATHS", True)
+
+
+def get_category_review_enabled() -> bool:
+    return getEnvBool("AI_ENRICHSKILL_REVIEW_CATEGORIES", True)
+
+
+def get_category_review_batch() -> int:
+    return int(getEnv("AI_ENRICHSKILL_CATEGORY_REVIEW_BATCH", "1"))
 
 
 def get_learning_path_max() -> int:
@@ -110,6 +125,7 @@ def get_learning_path_retry_seconds() -> int:
     return int(getEnv("AI_ENRICHSKILL_LEARNING_PATH_RETRY_SECONDS", "900"))
 
 
+#fixme: learning domains must not be harcoded, domains depends on scrapper search keywords and job business categories, so we need to extract them from the job data and use them as a seed for the model to find learning resources
 DEFAULT_LEARNING_DOMAINS = (
     "developer.mozilla.org", "docs.python.org", "python.org", "dev.java", "docs.oracle.com",
     "go.dev", "golang.org", "rust-lang.org", "doc.rust-lang.org", "typescriptlang.org",
@@ -132,8 +148,9 @@ def get_learning_domains() -> tuple[str, ...]:
     return tuple(d.strip().lower().removeprefix("www.") for d in configured.split(",") if d.strip())
 
 
-def get_skill_system_prompt() -> str:
-    categories = get_skill_categories()
+def get_skill_system_prompt(categories: str = "") -> str:
+    """`categories` is the live vocabulary from job_skills; the env list is only the empty-DB seed."""
+    vocabulary = categories or get_skill_categories()
     learning_path = _learning_path_instructions() if get_learning_paths_enabled() else ""
     return f"""You are an expert technical recruiter and software engineer.
 Your task is to provide a structured description for a given technical skill.
@@ -144,7 +161,10 @@ The structure MUST be:
    - Usage Types (library, framework, etc.)
    - Key Modules/Components
    - Integration with co-occurring technologies
-3. **Category**: One or more of [{categories}] (comma separated).
+3. **Category**: a comma-separated list of 1 to 4 short category labels (most important first).
+   Reuse labels from [{vocabulary}] when they fit; you MAY invent a new short, generic label when none fits.
+   A skill can have several types (for example a cloud library is 'Library, Cloud, Tool').
+   Use singular names (Tool, not Tools). Never use 'Other' or 'Uncategorized' — pick a specific label instead.
 {learning_path}Output ONLY the structured text. Do not include any conversational text. Use 'Category: ' prefix for the category line."""
 
 

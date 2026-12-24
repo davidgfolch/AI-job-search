@@ -149,3 +149,22 @@ class SnapshotsRepository:
             return pd.read_sql(query, cnx)
         finally:
             cnx.close()
+
+    def get_skill_demand_rows(self, start_date: str = None, end_date: str = None) -> list[dict]:
+        query = "SELECT id, required_technologies, optional_technologies FROM job_snapshots"
+        conditions = []
+        params = []
+        if start_date:
+            conditions.append("original_created_at >= %s")
+            params.append(start_date)
+        if end_date:
+            conditions.append("original_created_at <= %s")
+            params.append(end_date)
+        if conditions:
+            query += " WHERE " + " AND ".join(conditions)
+        cnx = getConnection()
+        try:
+            df = pd.read_sql(query, cnx, params=params)
+        finally:
+            cnx.close()
+        return df.where(pd.notnull(df), None).to_dict(orient='records')

@@ -68,6 +68,16 @@
     width: 100%;
 }
 
+.draggable-panel {
+    min-width: 0;
+    height: 100%;
+    cursor: grab;
+}
+
+.draggable-panel:active {
+    cursor: grabbing;
+}
+
 .chart-section {
     background: var(--bg-secondary);
     padding: 20px;
@@ -168,4 +178,23 @@
 .keyword-empty {
     color: var(--text-secondary);
     padding: 12px;
+}
+
+.custom-tooltip {
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.custom-tooltip-markdown ul,
+.custom-tooltip-markdown ol {
+    margin: 4px 0;
+    padding-left: 18px;
+}
+
+.custom-tooltip-markdown p {
+    margin: 4px 0;
+}
+
+.custom-tooltip-markdown li {
+    margin: 2px 0;
 }

@@ -1,5 +1,5 @@
 from .sql.mysqlUtil import MysqlUtil
-from .company_normalizer import is_unspecified_company
+from .company.company_normalizer import is_unspecified_company
 
 
 def find_last_duplicated(mysql: MysqlUtil, title: str, company: str, exclude_id: int | None = None) -> int | None:

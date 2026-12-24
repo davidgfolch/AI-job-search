@@ -14,6 +14,8 @@ rem needs it in its own environment. RUFF_BIN overrides the binary used.
 
 set "target=all"
 if not "%~1"=="" set "target=%~1"
+rem Shift so %* contains only optional file arguments after the target
+shift
 
 set "failed=0"
 set "ruff_cmd="
@@ -46,7 +48,12 @@ if not defined ruff_cmd (
     exit /b 1
 )
 echo Using: !ruff_cmd!
-!ruff_cmd! check apps\ scripts\ --config ruff.toml
+rem If extra arguments were given after the target, pass them to ruff
+if not "%~1"=="" (
+    !ruff_cmd! check %* --config ruff.toml
+) else (
+    !ruff_cmd! check apps\ scripts\ --config ruff.toml
+)
 if !errorlevel! neq 0 set "failed=1"
 exit /b !errorlevel!
 

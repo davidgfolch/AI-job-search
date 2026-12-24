@@ -1,5 +1,5 @@
 from unittest.mock import MagicMock, Mock, patch
-from commonlib.company_normalizer import UNSPECIFIED_COMPANY
+from commonlib.company.company_normalizer import UNSPECIFIED_COMPANY
 from scrapper.navigator.tecnoempleoNavigator import CSS_SEL_COMPANY, CSS_JOB_DETAIL_HEADER, CSS_SEL_SEARCH_RESULT_ITEMS_FOUND, CSS_SEL_JOB_DATA_ITEM, CSS_SEL_JOB_DATA_CAPTION, CSS_SEL_JOB_DATA_VALUE, TOAST_REMOVE_SCRIPT
 from selenium.common.exceptions import ElementClickInterceptedException
 from scrapper.navigator.test.tecnoempleoNavigator_fixtures import mock_selenium, navigator  # noqa: F401 - the fixtures register by being imported here

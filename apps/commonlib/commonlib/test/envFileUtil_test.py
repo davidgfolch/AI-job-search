@@ -4,6 +4,8 @@ from unittest.mock import patch
 import pytest
 
 from commonlib.envFileUtil import getEnvFile, getEnvInt, getEnvList, getEnvPairs
+from commonlib.environmentUtil import ENV_PATH, ENV_LOCAL_PATH
+from commonlib.envWriteUtil import remove_keys
 
 
 @pytest.mark.parametrize("file_val, expected", [
@@ -77,3 +79,30 @@ def test_getEnvInt_requires_a_value(raw):
     with patch('commonlib.envFileUtil.dotenv_values', return_value=values), patch.dict(os.environ, {}, clear=True):
         with pytest.raises(ValueError):
             getEnvInt('KEY')
+
+
+from dotenv import dotenv_values
+
+
+def test_env_local_overrides_are_not_duplicates():
+    """Keys in .env.local that mirror .env are redundant overrides.
+    Removes them from .env.local and prints each cleaned key/value so the
+    duplication is visible. Keeps keys whose value genuinely differs from .env.
+    """
+    if not ENV_PATH.is_file() or not ENV_LOCAL_PATH.is_file():
+        return  # nothing to clean if one is missing
+
+    env_vals = dotenv_values(ENV_PATH)
+    local_vals = dotenv_values(ENV_LOCAL_PATH)
+
+    # Keys present in both with the same value are redundant in .env.local
+    dups = [k for k in local_vals if k in env_vals and local_vals[k] == env_vals[k]]
+
+    if dups:
+        removed = set()
+        for k in sorted(dups):
+            print(f"  removed redundant .env.local override: {k}={env_vals[k]}")
+            removed.add(k)
+        remove_keys(ENV_LOCAL_PATH, removed)
+        after = dotenv_values(ENV_LOCAL_PATH)
+        assert not any(k in removed for k in after)

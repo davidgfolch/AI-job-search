@@ -97,7 +97,7 @@ The settings API reads and writes `.env` / `.env.secrets` variables and scrapper
 
 ## Dashboard API
 
-The dashboard reports AI module status and infrastructure health, including Ollama, Prometheus and Grafana; see [`api/dashboard.py`](api/dashboard.py).
+The dashboard reports AI module status and infrastructure health, including Ollama, Prometheus and Grafana; see [`api/dashboard.py`](api/dashboard.py). Its `ollama` block lists the discovered Ollama servers (reachability, disabled, busy, LAN/local) and, per module, which server it is using now or used recently, read from the module JSONL logs (`BACKEND_DASHBOARD_OLLAMA_USAGE_WINDOW_SECONDS`, default `1800`).
 
 Configuration:
 

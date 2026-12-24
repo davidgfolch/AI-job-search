@@ -14,7 +14,7 @@ import argparse
 import json
 from pathlib import Path
 
-from commonlib.cloud_llm import list_models
+from commonlib.cloud.cloud_llm import list_models
 
 from .backends import OLLAMA, backends, resolve_ollama_server, resolve_target, run_case
 from .golden import GoldenSetError, load_cases, tier_counts
@@ -50,7 +50,7 @@ def command_status(args) -> int:
         print("  every sampled offer is labelled")
     except GoldenSetError as ex:
         print(f"  {ex}")
-    print("\nbackends (from commonlib.cloud_llm.PROVIDERS)")
+    print("\nbackends (from commonlib.cloud.cloud_llm.PROVIDERS)")
     print(f"  {', '.join(backends())}")
     backend, model = resolve_target(args.backend, args.model)
     print(f"  configured target: {backend} / {model}")

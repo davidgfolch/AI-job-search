@@ -22,7 +22,7 @@ const mockRects = (button: RectInput, card: RectInput) => {
     });
 };
 
-const showCard = () => fireEvent.mouseEnter(screen.getByLabelText('View skill details'));
+const showCard = () => fireEvent.mouseEnter(screen.getByLabelText('Edit skill'));
 const cardStyle = () => (document.querySelector('.skill-description-card') as HTMLElement).style;
 
 describe('SkillTag description card', () => {
@@ -36,14 +36,14 @@ describe('SkillTag description card', () => {
         vi.restoreAllMocks();
     });
 
-    const renderTag = () => render(<SkillTag skill="Rust" description="A systems language" isInLearnList onToggle={vi.fn()} onViewDetail={vi.fn()} />);
+    const renderTag = () => render(<SkillTag skill="Rust" enrichRequested description="A systems language"onToggle={vi.fn()} onViewDetail={vi.fn()} />);
 
     it('hides the card 300ms after the pointer leaves the trigger', () => {
         vi.useFakeTimers();
         renderTag();
         showCard();
         expect(document.querySelector('.skill-description-card')).toBeInTheDocument();
-        fireEvent.mouseLeave(screen.getByLabelText('View skill details'));
+        fireEvent.mouseLeave(screen.getByLabelText('Edit skill'));
         expect(document.querySelector('.skill-description-card')).toBeInTheDocument();
         act(() => { vi.advanceTimersByTime(300); });
         expect(document.querySelector('.skill-description-card')).toBeNull();
@@ -52,7 +52,7 @@ describe('SkillTag description card', () => {
     it('cancels the pending hide when the pointer comes back before the timer fires', () => {
         vi.useFakeTimers();
         renderTag();
-        const trigger = screen.getByLabelText('View skill details');
+        const trigger = screen.getByLabelText('Edit skill');
         showCard();
         fireEvent.mouseLeave(trigger);
         fireEvent.mouseEnter(trigger);
@@ -64,7 +64,7 @@ describe('SkillTag description card', () => {
         vi.useFakeTimers();
         renderTag();
         showCard();
-        fireEvent.mouseLeave(screen.getByLabelText('View skill details'));
+        fireEvent.mouseLeave(screen.getByLabelText('Edit skill'));
         fireEvent.mouseEnter(document.querySelector('.skill-description-card') as HTMLElement);
         act(() => { vi.advanceTimersByTime(300); });
         expect(document.querySelector('.skill-description-card')).toBeInTheDocument();
@@ -112,20 +112,20 @@ describe('SkillTag description card', () => {
 
     it('does not toggle the skill when the description card is clicked', () => {
         const onToggle = vi.fn();
-        render(<SkillTag skill="Rust" description="A systems language" isInLearnList onToggle={onToggle} onViewDetail={vi.fn()} />);
+        render(<SkillTag skill="Rust" enrichRequested description="A systems language"onToggle={onToggle} onViewDetail={vi.fn()} />);
         showCard();
         fireEvent.click(screen.getByText('A systems language'));
         expect(onToggle).not.toHaveBeenCalled();
     });
 
     it('does not render a card when the skill has no description', () => {
-        render(<SkillTag skill="Rust" isInLearnList onToggle={vi.fn()} onViewDetail={vi.fn()} />);
+        render(<SkillTag skill="Rust" enrichRequested onToggle={vi.fn()} onViewDetail={vi.fn()} />);
         showCard();
         expect(document.querySelector('.skill-description-card')).toBeNull();
     });
 
     it('shows learning path links in the card, even without a description', () => {
-        render(<SkillTag skill="Rust" learningPath={[{ url: 'https://example.com/rust', source: 'llm' }]} isInLearnList onToggle={vi.fn()} onViewDetail={vi.fn()} />);
+        render(<SkillTag skill="Rust" enrichRequested learningPath={[{ url: 'https://example.com/rust', source: 'llm' }]}onToggle={vi.fn()} onViewDetail={vi.fn()} />);
         showCard();
         expect(screen.getByRole('link', { name: 'https://example.com/rust' })).toHaveAttribute('href', 'https://example.com/rust');
     });

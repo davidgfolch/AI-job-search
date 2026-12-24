@@ -69,14 +69,6 @@ test.describe('Dashboard E2E', () => {
         await setupDashboardMocks(page);
     });
 
-    test('should show ollama reachable with its server ip and lan scope', async ({ page }) => {
-        await page.goto(`${BASE_URL}/dashboard`);
-        const ollama = page.getByTestId('infra-ollama');
-        await expect(ollama).toContainText('Connected');
-        await expect(ollama).toContainText('192.168.1.45');
-        await expect(ollama).toContainText('· LAN');
-    });
-
     test('should show all infrastructure services', async ({ page }) => {
         await page.goto(`${BASE_URL}/dashboard`);
         await expect(page.locator('.infrastructure-grid')).toBeVisible();

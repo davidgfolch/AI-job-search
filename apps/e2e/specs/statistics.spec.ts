@@ -17,11 +17,22 @@ const FILTER_CONFIG_STATS = [
     { name: 'Python Backend', count: 1224 },
 ];
 
+const SKILL_DEMAND_STATS = {
+    items: [
+        { name: 'Python', count: 20, category: 'Backend' },
+        { name: 'React', count: 10, category: 'Frontend' },
+        { name: 'SQL', count: 5, category: 'Data' },
+    ],
+    categories: ['All', 'Backend', 'Data', 'Frontend'],
+};
+
 async function setupStatisticsMocks(page: Page) {
     await setupAppBootstrapMocks(page);
     await page.route(/.*\/api\/statistics\/.*/, async route => {
         const url = route.request().url();
-        const payload = url.includes('/keywords') ? KEYWORD_STATS : url.includes('/filter-configs') ? FILTER_CONFIG_STATS : [];
+        const payload = url.includes('/keywords') ? KEYWORD_STATS
+            : url.includes('/filter-configs') ? FILTER_CONFIG_STATS
+            : url.includes('/skills') ? SKILL_DEMAND_STATS : [];
         await route.fulfill({ contentType: 'application/json', json: payload });
     });
 }
@@ -37,11 +48,11 @@ test.describe('Statistics E2E', () => {
         await expect(page.getByText('Keyword totals & duplicates by date')).toBeVisible();
         await expect(page.locator('.keyword-chart .recharts-line')).toHaveCount(2);
         await expect(page.locator('.keyword-chart .recharts-bar')).toHaveCount(0);
-        await expect(page.getByLabel('Site')).toHaveValue('Linkedin');
+        await expect(page.getByLabel('Site')).toHaveValue('(All)');
         await expect(page.getByText('python', { exact: true }).first()).toBeVisible();
         await expect(page.getByText('Already-in-DB duplicates by keyword')).toHaveCount(0);
 
-        await page.getByLabel('Site').selectOption('(All)');
+        await page.getByLabel('Site').selectOption('Linkedin');
         await expect(page.getByText('python', { exact: true }).first()).toBeVisible();
         await expect(page.locator('.keyword-chart .recharts-line')).toHaveCount(2);
     });
@@ -64,5 +75,29 @@ test.describe('Statistics E2E', () => {
         // The counts come from the backend query scoped to the chart date range.
         expect(requested[0]).toContain('start_date=');
         expect(requested[0]).toContain('end_date=');
+    });
+
+    test('shows demanding skills sorted by count with scope, category and top-N controls', async ({ page }) => {
+        const requested: string[] = [];
+        await page.route(/.*\/api\/statistics\/skills.*/, async route => {
+            requested.push(route.request().url());
+            await route.fallback();
+        });
+        await page.goto(`${BASE_URL}/statistics`);
+        const section = page.locator('.chart-section', { has: page.getByRole('heading', { name: 'Demanding skills' }) });
+        await section.getByTitle('Expand to Full Screen').click();
+        await expect(section.locator('.recharts-bar .recharts-rectangle')).toHaveCount(3);
+        const heights = await section.locator('.recharts-bar .recharts-rectangle').evaluateAll(bars => bars.map(bar => Number(bar.getAttribute('height'))));
+        expect(heights).toEqual([...heights].sort((a, b) => b - a));
+
+        await expect(section.getByLabel('Skill type')).toHaveValue('all');
+        await expect(section.getByLabel('Skill category')).toHaveValue('All');
+        await expect(section.getByLabel('Top N skills')).toHaveValue('100');
+        await section.getByLabel('Skill type').selectOption('optional');
+        await expect.poll(() => requested.some(url => url.includes('mode=optional'))).toBe(true);
+        await section.getByLabel('Skill category').selectOption('Backend');
+        await expect.poll(() => requested.some(url => url.includes('category=Backend'))).toBe(true);
+        await section.getByLabel('Top N skills').fill('2');
+        await expect.poll(() => requested.some(url => url.includes('limit=2'))).toBe(true);
     });
 });

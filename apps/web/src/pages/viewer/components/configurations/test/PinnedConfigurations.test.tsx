@@ -13,7 +13,7 @@ describe('PinnedConfigurations', () => {
     const renderWithContext = (modifierPressed = false) =>
         render(
             <ShortcutsContext.Provider value={{ ...defaultValue(), modifierPressed }}>
-                <PinnedConfigurations pinnedConfigs={pinnedConfigs} onLoad={vi.fn()} onUnpin={vi.fn()} />
+                <PinnedConfigurations pinnedConfigs={pinnedConfigs} onLoad={vi.fn()} />
             </ShortcutsContext.Provider>
         );
 
@@ -36,14 +36,14 @@ describe('PinnedConfigurations', () => {
 
     it('shows Alt+0 for the tenth pinned config', () => {
         const manyConfigs: FilterConfig[] = Array.from({ length: 10 }, (_, i) => ({ name: `Config ${i + 1}`, filters: {} }));
-        render(<PinnedConfigurations pinnedConfigs={manyConfigs} onLoad={vi.fn()} onUnpin={vi.fn()} />);
+        render(<PinnedConfigurations pinnedConfigs={manyConfigs} onLoad={vi.fn()} />);
         expect(screen.getByTitle('Load: Config 10 — Alt+0')).toBeInTheDocument();
     });
 
     it('calls onLoad when a pinned config is clicked', () => {
         const onLoad = vi.fn();
         render(
-            <PinnedConfigurations pinnedConfigs={pinnedConfigs} onLoad={onLoad} onUnpin={vi.fn()} />
+            <PinnedConfigurations pinnedConfigs={pinnedConfigs} onLoad={onLoad} />
         );
         fireEvent.click(screen.getByTitle('Load: By company — Alt+1'));
         expect(onLoad).toHaveBeenCalledWith(pinnedConfigs[0]);
@@ -51,7 +51,7 @@ describe('PinnedConfigurations', () => {
 
     it('does not render when there are no pinned configs', () => {
         const { container } = render(
-            <PinnedConfigurations pinnedConfigs={[]} onLoad={vi.fn()} onUnpin={vi.fn()} />
+            <PinnedConfigurations pinnedConfigs={[]} onLoad={vi.fn()} />
         );
         expect(container).toBeEmptyDOMElement();
     });

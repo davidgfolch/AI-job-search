@@ -93,3 +93,6 @@ class StatisticsArchivedService:
     def get_snapshots_by_platform(self) -> List[Dict[str, Any]]:
         df = self.snapshots_repo.get_snapshot_count_by_platform()
         return to_records(df)
+
+    def get_skill_demand_rows(self, start_date: str = None, end_date: str = None) -> List[Dict[str, Any]]:
+        return self.snapshots_repo.get_skill_demand_rows(start_date=start_date, end_date=end_date)

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { getHistoryStats, getSourcesByDate, getSourcesByHour, getSourcesByWeekday, getFilterConfigStats, getKeywordStats } from './api/StatisticsApi';
+import { getHistoryStats, getSourcesByDate, getSourcesByHour, getSourcesByWeekday, getFilterConfigStats, getKeywordStats, getSkillDemandStats } from './api/StatisticsApi';
 import type { SourceDateStat, SourceHourStat, SourceWeekdayStat } from './api/StatisticsApi';
 import { processChartData, getDateRange, type ChartDataset } from './utils/chartUtils';
 import { ALL_SITES, DEFAULT_SITE, KEYWORD_SITES, SCRAPER_SITES } from './sites';
@@ -12,6 +12,9 @@ export const useStatistics = () => {
     const [timeRange, setTimeRange] = React.useState('Last 3 months');
     const [includeOldJobs, setIncludeOldJobs] = React.useState(true);
     const [site, setSite] = React.useState(DEFAULT_SITE);
+    const [skillMode, setSkillMode] = React.useState<'required' | 'optional' | 'all'>('all');
+    const [skillCategory, setSkillCategory] = React.useState('All');
+    const [skillLimit, setSkillLimit] = React.useState(100);
 
     const { startDate, endDate } = React.useMemo(() => getDateRange(timeRange), [timeRange]);
 
@@ -22,6 +25,7 @@ export const useStatistics = () => {
     // The filter-configs and keyword endpoints do not take includeOldJobs, so it is not part of the cache key.
     const { data: filterConfigData } = useQuery({ queryKey: ['statistics', 'filterConfigs', startDate, endDate], queryFn: () => getFilterConfigStats(startDate, endDate) });
     const { data: keywordStats } = useQuery({ queryKey: ['statistics', 'keyword', startDate, endDate], queryFn: () => getKeywordStats(startDate, endDate) });
+    const { data: skillDemand } = useQuery({ queryKey: ['statistics', 'skills', startDate, endDate, includeOldJobs, skillMode, skillCategory, skillLimit], queryFn: () => getSkillDemandStats(startDate, endDate, includeOldJobs, skillMode, skillCategory, skillLimit) });
 
     const sourcesDateFiltered = React.useMemo(() => {
         const rows = (sourcesDateData || []).filter(row => allowedSet.has(row.source));
@@ -74,6 +78,14 @@ export const useStatistics = () => {
         sourcesWeekdayKeys,
         filterConfigData,
         keywordStats: keywordFiltered,
+        skillDemand: skillDemand?.items ?? [],
+        skillCategories: skillDemand?.categories ?? ['All'],
+        skillMode,
+        setSkillMode,
+        skillCategory,
+        setSkillCategory,
+        skillLimit,
+        setSkillLimit,
         allSources
     };
 };

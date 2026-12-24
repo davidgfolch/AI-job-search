@@ -58,6 +58,28 @@ class TestDataExtractor:
         assert 0 <= args[5] <= args[4]
 
 
+    @patch('aiEnrich.enrichRunner._getJobBatches', return_value=[[1, 2]])
+    def test_ollama_uses_parallel_workers_when_configured(self, mock_ids, mock_deps, monkeypatch):
+        mock_deps['repo'].count_pending_enrichment.return_value = 2
+        monkeypatch.setenv('COMMONLIB_OLLAMA_MAX_PARALLEL', '2')
+        with patch('aiEnrich.enrichRunner.get_backend', return_value='ollama'), \
+             patch('aiEnrich.enrichRunner._process_chunk') as chunk:
+            assert dataExtractor() == 2
+        assert chunk.call_count == 2
+        assert sorted(item[0] for call in chunk.call_args_list for item in call.args[0]) == [0, 1]
+
+    @patch('aiEnrich.enrichRunner._getJobBatches', return_value=[[1, 2]])
+    def test_cloud_backend_keeps_sequential_processing(self, mock_ids, mock_deps, monkeypatch):
+        mock_deps['repo'].count_pending_enrichment.return_value = 2
+        monkeypatch.setenv('COMMONLIB_OLLAMA_MAX_PARALLEL', '2')
+        with patch('aiEnrich.enrichRunner.get_backend', return_value='gemini'), \
+             patch('aiEnrich.enrichRunner._process_chunk') as chunk, \
+             patch('aiEnrich.enrichRunner._process_job_safe') as process_job:
+            assert dataExtractor() == 2
+        chunk.assert_not_called()
+        assert process_job.call_count == 2
+
+
 class TestFcRecheck:
     @patch('aiEnrich.enrichRunner._getJobBatches', return_value=[[1]])
     def test_skips_job_if_not_matching_current_fc(self, mock_ids, mock_deps):

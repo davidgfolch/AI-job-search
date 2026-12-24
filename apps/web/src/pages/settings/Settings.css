@@ -56,6 +56,13 @@
     min-width: 280px;
 }
 
+.discovery-server-item {
+    padding-right: 1rem;
+}
+.discovery-server-item input {
+    padding-right: 1rem;
+}
+
 .llm-providers-flex {
     display: flex;
     flex-wrap: wrap;

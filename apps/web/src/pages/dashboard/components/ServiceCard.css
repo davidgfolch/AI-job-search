@@ -114,6 +114,38 @@
     color: var(--text-secondary);
 }
 
+.service-card-ollama {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border-color, #333);
+}
+
+.service-card-ollama-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.75rem;
+}
+
+.service-card-ollama-usage {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    font-size: 0.75rem;
+}
+
+.service-card-ollama-label {
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+}
+
+.service-card-ollama-value {
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
 .service-card-last-activity {
     font-size: 0.75rem;
     color: var(--text-secondary);

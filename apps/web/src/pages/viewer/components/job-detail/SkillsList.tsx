@@ -10,7 +10,7 @@ interface SkillsListProps {
 }
 
 export default function SkillsList({ skills, allJobSkills }: SkillsListProps) {
-    const { toggleSkill, isInLearnList, skillExists, saveSkill } = useLearnList();
+    const { skillExists, saveSkill, updateSkill } = useLearnList();
     const [editingSkill, setEditingSkill] = useState<Skill | null>(null);
 
     const parsedSkills = useMemo(() => {
@@ -50,6 +50,15 @@ export default function SkillsList({ skills, allJobSkills }: SkillsListProps) {
         }
     };
 
+    const handleToggleSkill = (skillName: string) => {
+        const existing = skillExists(skillName);
+        if (existing) {
+            updateSkill(existing.name, { enrich_requested: !existing.enrich_requested });
+        } else {
+            saveSkill({ name: skillName.trim(), description: '', learningPath: [], disabled: false, enrich_requested: true });
+        }
+    };
+
     const handleSaveSkill = (updates: { description: string; learningPath: LearningPathLink[] }) => {
         if (editingSkill) {
             saveSkill({
@@ -86,8 +95,9 @@ export default function SkillsList({ skills, allJobSkills }: SkillsListProps) {
                         skill={skill}
                         description={skillObj?.description}
                         learningPath={skillObj?.learningPath}
-                        isInLearnList={isInLearnList(skill)}
-                        onToggle={toggleSkill}
+                        enrichRequested={!!skillObj?.enrich_requested}
+                        aiEnriched={!!skillObj?.ai_enriched}
+                        onToggle={handleToggleSkill}
                         onViewDetail={handleViewDetail}
                     />
                 );

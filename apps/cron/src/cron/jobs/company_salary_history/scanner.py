@@ -1,4 +1,4 @@
-from commonlib.company_normalizer import normalize_company_name
+from commonlib.company.company_normalizer import normalize_company_name
 from commonlib.observability import get_logger
 from commonlib.repositories.job_salary_repository import JobSalaryRepository
 from commonlib.repositories.salary_history_repository import SalaryHistoryRepository

@@ -1,10 +1,10 @@
 import requests
 
-from commonlib.cloud_llm import get_module_model, is_cloud
+from commonlib.cloud.cloud_llm import get_module_model, is_cloud
 from commonlib.environmentUtil import getEnv, getEnvBool
 from commonlib.envFileUtil import getEnvFile
 from commonlib.llm_profile import text_model
-from commonlib.ollama_config import (
+from commonlib.ollama.ollama_config import (
     BACKEND_HOST_BASE_URL,
     OLLAMA_HOST_BASE_URL,
     backend_candidate_urls,

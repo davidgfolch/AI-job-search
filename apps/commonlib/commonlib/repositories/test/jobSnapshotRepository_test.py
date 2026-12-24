@@ -22,9 +22,12 @@ def test_save_snapshot(mock_mysql):
         snapshot_reason="DELETED", title="SE", company="Corp", location="Remote",
         salary="100k", applied=True, discarded=False, interview=False,
         interview_rh=False, interview_tech=False, interview_technical_test=False, web_page="linkedin",
+        required_technologies="Python, SQL", optional_technologies="Docker",
     )
     assert result == 1
-    mock_mysql.executeAndCommit.assert_called_once()
+    params = mock_mysql.executeAndCommit.call_args[0][1]
+    assert params["required_technologies"] == "Python, SQL"
+    assert params["optional_technologies"] == "Docker"
 
 
 def test_get_snapshots_by_date_range(repo, mock_mysql):
@@ -88,6 +91,7 @@ def test_build_snapshot_query_and_params():
         "title": "SE", "company": "Corp", "location": "R", "salary": "50k",
         "applied": True, "discarded": False, "interview": True,
         "interview_rh": False, "interview_tech": False, "interview_technical_test": False,
+        "required_technologies": "Python, SQL", "optional_technologies": "Docker",
     }
     query, params = JobSnapshotRepository.build_snapshot_query_and_params(job_data, "TEST")
     assert "INSERT INTO job_snapshots" in query
@@ -95,6 +99,8 @@ def test_build_snapshot_query_and_params():
     assert params["snapshot_reason"] == "TEST"
     assert params["applied"] is True
     assert params["interview"] is True
+    assert params["required_technologies"] == "Python, SQL"
+    assert params["optional_technologies"] == "Docker"
 
 
 def test_build_snapshot_query_empty_job():

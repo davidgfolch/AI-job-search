@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import MagicMock
-from commonlib.company_normalizer import UNSPECIFIED_COMPANY
+from commonlib.company.company_normalizer import UNSPECIFIED_COMPANY
 from scrapper.navigator.components.tecnoempleoCompanyReader import TecnoempleoCompanyReader, JS_FIRST_DIRECT_TEXT_NODE
 from scrapper.navigator.tecnoempleoNavigator import CSS_JOB_DETAIL_HEADER, CSS_SEL_COMPANY
 from selenium.common.exceptions import NoSuchElementException

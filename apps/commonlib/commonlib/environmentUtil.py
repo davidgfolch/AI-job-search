@@ -4,7 +4,7 @@ import threading
 from pathlib import Path
 from dotenv import load_dotenv, dotenv_values
 
-from commonlib.envWriteUtil import set_keys
+from commonlib.envWriteUtil import remove_keys, set_keys
 
 env_lock = threading.Lock()
 
@@ -165,8 +165,19 @@ def _write_keys(path: Path, updates: dict[str, str]):
 def _apply_env_updates(updates: dict[str, str]):
     global envLastModified
     secret_keys = _secret_env_keys()
+    main_values = dotenv_values(ENV_PATH) if _is_env_file(ENV_PATH) else {}
+    local_updates = {}
+    local_removals = set()
+    for key, value in updates.items():
+        if key in secret_keys:
+            continue
+        if key in main_values and main_values[key] == value:
+            local_removals.add(key)
+        else:
+            local_updates[key] = value
     with env_lock:
-        _write_keys(ENV_LOCAL_PATH, {k: v for k, v in updates.items() if k not in secret_keys})
+        remove_keys(ENV_LOCAL_PATH, local_removals)
+        _write_keys(ENV_LOCAL_PATH, local_updates)
         _write_keys(ENV_SECRETS_PATH, {k: v for k, v in updates.items() if k in secret_keys})
     _load_dotenv(ENV_PATH)
     _load_dotenv(ENV_LOCAL_PATH)

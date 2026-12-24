@@ -8,7 +8,7 @@ warnings.filterwarnings("ignore", category=SyntaxWarning, module="pysbd")
 
 from commonlib.environmentUtil import getEnvBool
 from commonlib.observability import configure_logging, get_logger
-from commonlib.ai_helpers import logIdleWait
+from commonlib.ai.ai_helpers import logIdleWait
 from commonlib.sql.connection_manager import wait_for_db
 from commonlib.terminalColor import cyan
 from .cvMatcher import FastCVMatcher

@@ -64,7 +64,7 @@ def read_entry(kind: str, *, ignore_ttl: bool = False) -> dict | None:
         return None
     if ignore_ttl:
         return entry
-    ttl = POSITIVE_TTL if entry.get("host") else NEGATIVE_TTL
+    ttl = POSITIVE_TTL if (entry.get("host") or entry.get("hosts")) else NEGATIVE_TTL
     try:
         age = time.time() - float(entry.get("ts", 0))
     except (TypeError, ValueError):

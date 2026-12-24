@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import MagicMock, patch
-from commonlib.company_normalizer import UNSPECIFIED_COMPANY
+from commonlib.company.company_normalizer import UNSPECIFIED_COMPANY
 from commonlib.sql.mysqlUtil import MysqlUtil
 from scrapper.util.persistence_manager import PersistenceManager
 from scrapper.services.TecnoempleoService import TecnoempleoService

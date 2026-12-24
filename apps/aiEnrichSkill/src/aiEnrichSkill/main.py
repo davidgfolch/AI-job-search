@@ -5,17 +5,22 @@ from importlib.metadata import version as _v
 warnings.filterwarnings("ignore", category=SyntaxWarning, module="pysbd")
 
 from commonlib.observability import configure_logging, get_logger
-from commonlib.ai_helpers import logIdleWait, idleWait
+from commonlib.ai.ai_helpers import logIdleWait, idleWait
 from commonlib.terminalColor import cyan
 from commonlib.sql.mysqlUtil import MysqlUtil
 from commonlib.sql.connection_manager import wait_for_db
 from commonlib.services.metrics_collector import MetricsCollector
-from commonlib.ollama_client import resolve_ollama_url
-from commonlib.ollama_discovery import maybe_persist_discovered_url
-from .config import get_enabled, get_backend, get_ollama_base_url, get_max_ollama_failures
+from commonlib.ollama.ollama_client import resolve_ollama_url
+from commonlib.ollama.ollama_discovery import maybe_persist_discovered_url
+from .config import get_enabled, get_backend, get_ollama_base_url, get_max_ollama_failures, get_category_review_enabled
+from .learning_config import get_dedup_enabled
 from .repositories.skill_repository import SkillRepository
-from .services.enrichment_service import enrich_skills
-from .services.idle_scheduler import LearningPathScheduler, should_run_learning_paths
+from .services.category_review_service import enrich_skill_categories
+from .services.duplicate_review_service import review_duplicate_skills
+from .services.enrichment_service import enrich_skills, enrich_auto_pending
+from .services.idle_scheduler import (
+    CategoryReviewScheduler, DuplicateReviewScheduler, LearningPathScheduler, should_run_learning_paths,
+)
 from .services.learning_path_service import enrich_learning_paths
 
 configure_logging("aiEnrichSkill")
@@ -55,17 +60,30 @@ def run():
     ollama_base_url = _resolve_ollama_url() if active_backend == "ollama" else get_ollama_base_url()
 
     scheduler = LearningPathScheduler()
-    while True:
-        backend = get_backend()
-        if backend != active_backend:
-            active_backend = backend
-            if backend == "ollama":
-                # A live switch back from HuggingFace needs a fresh URL in this process.
-                ollama_base_url = _resolve_ollama_url()
-        collector.record_heartbeat("aiEnrichSkill")
-        with MysqlUtil() as mysql:
+    category_scheduler = CategoryReviewScheduler()
+    duplicate_scheduler = DuplicateReviewScheduler()
+    with MysqlUtil() as mysql:
+        while True:
+            backend = get_backend()
+            if backend != active_backend:
+                active_backend = backend
+                if backend == "ollama":
+                    # A live switch back from HuggingFace needs a fresh URL in this process.
+                    ollama_base_url = _resolve_ollama_url()
+            collector.record_heartbeat("aiEnrichSkill")
             repository = SkillRepository(mysql)
             count = enrich_skills(repository, ollama_base_url=ollama_base_url)
+            if count > 0:
+                collector.persist()
+                continue
+            if get_dedup_enabled() and duplicate_scheduler.ready():
+                processed = review_duplicate_skills(repository, ollama_base_url=ollama_base_url, scheduler=duplicate_scheduler)
+                if processed > 0:
+                    collector.persist()
+                    continue
+            else:
+                duplicate_scheduler.note_stopped()
+            count = enrich_auto_pending(repository, ollama_base_url=ollama_base_url)
             if count > 0:
                 collector.persist()
                 continue
@@ -76,9 +94,16 @@ def run():
                     continue
             else:
                 scheduler.note_stopped()
-        collector.persist()
-        if scheduler.deferred:
-            # The backfill already recorded `skill.learning_path.deferred` for this cycle.
-            idleWait(cyan('Ollama busy, waiting for a free slot.'), '3s')
-        else:
-            idleWait(cyan('All skills enriched.'), '10s')
+            if get_category_review_enabled() and category_scheduler.ready():
+                reviewed = enrich_skill_categories(repository, ollama_base_url=ollama_base_url, scheduler=category_scheduler)
+                if reviewed > 0:
+                    collector.persist()
+                    continue
+            else:
+                category_scheduler.note_stopped()
+            collector.persist()
+            if scheduler.deferred:
+                # The backfill already recorded `skill.learning_path.deferred` for this cycle.
+                idleWait(cyan('Ollama busy, waiting for a free slot.'), '3s')
+            else:
+                idleWait(cyan('All skills enriched.'), '10s')

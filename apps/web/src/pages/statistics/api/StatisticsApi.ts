@@ -45,6 +45,17 @@ export type KeywordStat = {
     duplicate_ids: string;
 };
 
+export type SkillDemandStat = {
+    name: string;
+    count: number;
+    category: string;
+};
+
+export type SkillDemandResponse = {
+    items: SkillDemandStat[];
+    categories: string[];
+};
+
 const buildDateParams = (startDate?: string, endDate?: string, includeOldJobs?: boolean) => ({
     ...(startDate && { start_date: startDate }),
     ...(endDate && { end_date: endDate }),
@@ -79,4 +90,12 @@ export const getFilterConfigStats = async (startDate?: string, endDate?: string)
 export const getKeywordStats = async (startDate?: string, endDate?: string): Promise<KeywordStat[]> => {
     const response = await apiClient.get(`${API_Base}/keywords`, { params: buildDateParams(startDate, endDate) });
     return response.data?.items ?? [];
+};
+
+export const getSkillDemandStats = async (startDate?: string, endDate?: string, includeOldJobs?: boolean,
+    mode: string = 'all', category: string = 'All', limit: number = 100): Promise<SkillDemandResponse> => {
+    const response = await apiClient.get(`${API_Base}/skills`, { params: { ...buildDateParams(startDate, endDate, includeOldJobs), mode, category, limit } });
+    const data = response.data;
+    if (Array.isArray(data)) return { items: data, categories: ['All'] };
+    return data ?? { items: [], categories: ['All'] };
 };

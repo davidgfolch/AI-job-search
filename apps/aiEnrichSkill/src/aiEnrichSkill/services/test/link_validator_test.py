@@ -1,7 +1,7 @@
 from unittest.mock import patch
 
 import pytest
-from commonlib.skill_learning_path import SOURCE_DUCKDUCKGO, SOURCE_LLM, LearningPathLink
+from commonlib.skill.skill_learning_path import SOURCE_DUCKDUCKGO, SOURCE_LLM, LearningPathLink
 
 from ...domain.url_relevance import DOC_TIER, TUTORIAL_TIER, VIDEO_TIER
 from ..link_validator import build_learning_path, validate_learning_paths

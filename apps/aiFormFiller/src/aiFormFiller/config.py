@@ -1,4 +1,4 @@
-from commonlib.cloud_llm import get_module_model as get_cloud_module_model
+from commonlib.cloud.cloud_llm import get_module_model as get_cloud_module_model
 from commonlib.envFileUtil import getEnvFile
 from commonlib.environmentUtil import getEnv
 from commonlib.llm_profile import hf_model
