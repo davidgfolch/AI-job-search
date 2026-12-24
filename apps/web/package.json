@@ -33,16 +33,16 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "^5.1.2",
-    "baseline-browser-mapping": "^2.11.45",
+    "baseline-browser-mapping": "^2.11.46",
     "coverage-badges-cli": "^2.2.0",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "jsdom": "^31.3.0",
     "typescript": "~5.9.3",
-    "typescript-eslint": "^8.76.0",
-    "vite": "^8.4.4",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.5",
     "vitest": "^5.0.2"
   }
 }
