@@ -3,6 +3,7 @@ import {
     BarChart, Bar
 } from 'recharts';
 import CustomTooltip from '../components/CustomTooltip';
+import type { Skill } from '../../skillsManager/hooks/useLearnList';
 import { getColorForSource, type ChartDataset } from './chartUtils';
 
 export const renderWeekdayChart = (data: ChartDataset, sourcesWeekdayKeys: string[]) => (
@@ -75,6 +76,24 @@ export const renderFilterConfigChart = (data: ChartDataset) => (
         </BarChart>
     </ResponsiveContainer>
 );
+
+export const renderSkillDemandChart = (data: ChartDataset, onSkillClick?: (skillName: string) => void, getSkillInfo?: (skillName: string) => Skill | undefined) => {
+    const handleBarClick = (entry: { name?: string; payload?: { name?: string } } | undefined) => {
+        const name = entry?.name ?? entry?.payload?.name;
+        if (name) onSkillClick?.(name);
+    };
+    return (
+        <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={data || []}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="name" angle={-45} textAnchor="end" height={120} interval={0} />
+                <YAxis allowDecimals={false} />
+                <RechartsTooltip content={<CustomTooltip getSkillInfo={getSkillInfo} />} />
+                <Bar dataKey="count" fill="#82ca9d" name="Jobs" onClick={handleBarClick} style={onSkillClick ? { cursor: 'pointer' } : undefined} />
+            </BarChart>
+        </ResponsiveContainer>
+    );
+};
 
 export const renderHistoryChart = (data: ChartDataset) => (
     <ResponsiveContainer width="100%" height="100%">

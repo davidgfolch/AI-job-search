@@ -44,7 +44,7 @@ def test_day_count_without_an_arrangement_side_is_dropped():
     log = MagicMock()
     result = filter_ungrounded_hybrid_info(extraction("Jornada completa, 2 días a la semana"), "Híbrido. Jornada completa. 2 años de experiencia.", log=log)
     assert result["hybrid_info"] is None
-    assert log.warning.call_args.kwargs["reason"] == "unanchored_day_count"
+    assert "unanchored_day_count" in log.warning.call_args.kwargs["reason"]
 
 
 @pytest.mark.parametrize("hybrid_info", [None, "", "   ", 42, ["two days"]])

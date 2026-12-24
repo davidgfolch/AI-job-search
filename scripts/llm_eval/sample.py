@@ -15,11 +15,11 @@ import json
 import re
 from pathlib import Path
 
-from commonlib.company_normalizer import normalize_company_name
+from commonlib.company.company_normalizer import normalize_company_name
 from commonlib.modality_extractor import extract_modalities
 from commonlib.sql.mysqlUtil import MysqlUtil
 
-from aiEnrich.salary_candidates import find_salary_candidates
+from aiEnrich.salary.salary_candidates import find_salary_candidates
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUT = ROOT / "scripts" / "llm_eval" / "golden" / "pool.json"

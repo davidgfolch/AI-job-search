@@ -2,7 +2,10 @@ from typing import List, Dict, Any
 from repositories.statistics_repository import StatisticsRepository
 from repositories.filter_configurations_repository import FilterConfigurationsRepository
 from repositories.jobs_repository import JobsRepository
+from repositories.skills_repository import SkillsRepository
+from services.statistics_archived_service import StatisticsArchivedService
 from utils.statistics_records import to_records
+from utils.skillDemandUtils import aggregate_skill_demand
 
 
 class StatisticsService:
@@ -11,10 +14,14 @@ class StatisticsService:
         repo: StatisticsRepository = None,
         filter_repo: FilterConfigurationsRepository = None,
         jobs_repo: JobsRepository = None,
+        skills_repo: SkillsRepository = None,
+        archived_service: StatisticsArchivedService = None,
     ):
         self.repo = repo or StatisticsRepository()
         self.filter_repo = filter_repo or FilterConfigurationsRepository()
         self.jobs_repo = jobs_repo or JobsRepository()
+        self.skills_repo = skills_repo or SkillsRepository()
+        self.archived_service = archived_service or StatisticsArchivedService()
 
     def get_history_stats(
         self, start_date: str = None, end_date: str = None
@@ -84,3 +91,12 @@ class StatisticsService:
                 count = self.jobs_repo._count_jobs(db, where_str, params)
                 results.append({"name": config["name"], "count": count})
         return results
+
+    def get_skill_demand_stats(self, start_date: str = None, end_date: str = None, include_old_jobs: bool = True,
+                               mode: str = "required", category: str = "All", limit: int = 50) -> Dict[str, Any]:
+        rows = [{"_src": "job", **r} for r in self.repo.get_skill_demand_rows(start_date=start_date, end_date=end_date)]
+        if include_old_jobs:
+            rows += [{"_src": "snap", **r} for r in self.archived_service.get_skill_demand_rows(start_date=start_date, end_date=end_date)]
+        skills = self.skills_repo.list_skills()["items"]
+        skill_catalog = [{"name": s.name, "category": s.category} for s in skills]
+        return aggregate_skill_demand(rows, skill_catalog, mode=mode, category=category, limit=limit)

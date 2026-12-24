@@ -13,7 +13,7 @@ Every client tries the configured value first, then the compose/host fallbacks, 
 | MySQL | `COMMONLIB_DB_HOST` (single IP, CIDR, range or CSV; `auto` scans first) | configured host(s) → `mysql_db` → `host.docker.internal` → `127.0.0.1` → LAN scan on 3306 |
 | MongoDB | `COMMONLIB_MONGO_URI` | configured URI → `mongo_db` → `host.docker.internal` → `127.0.0.1` → LAN scan on 27017 |
 | Backend API | `COMMONLIB_BACKEND_URL` | when set, that URL only; when unset `backend:8000` → `host.docker.internal:8000` → `localhost:8000` (reverse on the host), then a LAN scan if `COMMONLIB_BACKEND_DISCOVERY=True` |
-| Ollama | `AI_ENRICH_OLLAMA_BASE_URL` (`auto` scans directly) | configured URL → `host.docker.internal` → `localhost` → `ollama:11434` → LAN scan on 11434 |
+| Ollama | `AI_ENRICH_OLLAMA_BASE_URL` (`auto` scans directly) | configured URL → `host.docker.internal` → `localhost` → `ollama:11434` → every enabled LAN server on 11434 |
 | Watcher notifications | `AI_ENRICH_BACKEND_URL` | configured URL → `backend:8000` → `host.docker.internal:8000` → `localhost:8000` |
 | Scrapper logs | `COMMONLIB_BACKEND_URL`, `COMMONLIB_BACKEND_PORT`, `COMMONLIB_BACKEND_DISCOVERY`, `COMMONLIB_BACKEND_PROBE_TIMEOUT` | the same backend discovery as the web; a loopback target keeps logs local |
 | Dashboard health | `PROMETHEUS_URL`, `GRAFANA_URL` | those URLs (defaults point at `host.docker.internal`) |
@@ -55,6 +55,10 @@ Discovery probes and log POSTs connect directly to the target IP and ignore `HTT
 
 The `ollama` service is **opt-in** (`--profile ollama`) and no module hard-depends on it, so it is never started implicitly. The Ollama-backed modules (`aienrich`, `aienrichskill`) resolve the server at startup: configured URL → `host.docker.internal` → `localhost` → `ollama:11434` → LAN scan. Before sending a job they run a one-token generation probe on the chosen server (`COMMONLIB_OLLAMA_PROBE_TIMEOUT`, default 30s) and remember a success for `COMMONLIB_OLLAMA_PROBE_CACHE_SECONDS` (default 300), so a wedged runner is skipped instead of blocking the job timeout and the following jobs go straight to inference.
 
+Every enabled healthy server is a candidate: when the preferred one is busy (one in-flight request of its own), the request falls through to the next idle enabled server instead of failing. Both workers run up to `COMMONLIB_OLLAMA_MAX_PARALLEL` requests at once (default `auto`: one per idle enabled server, capped at 2; set a positive integer to change the cap), so two idle servers serve two jobs in parallel. `aienrich` keeps its priority on every server: it holds a batch-wide priority marker (`commonlib.ollama.ollama_priority`) while it has pending work, so `aienrichskill` yields while `aienrich` is active and stays last for the low-priority backfill.
+
+`/settings` lists every discovered Ollama server and its IP with an enable/disable checkbox. A disabled server is stored as a CSV of URLs or hosts in `COMMONLIB_OLLAMA_DISABLED_SERVERS` and is never probed, selected or auto-assigned; the other module keys stay the same.
+
 ```bash
 # Ollama installed on the host, workers in Docker
 docker-compose --profile aienrich up -d aienrich
@@ -75,4 +79,4 @@ OLLAMA_HOST=0.0.0.0:11434 ollama serve
 curl http://192.168.1.211:11434/api/tags
 ```
 
-The dashboard shows the resolved server (`ollama.serverIp` / `ollama.isLan`), and the worker healthchecks reuse the cached server, so a container running against a LAN Ollama reports healthy instead of being judged against the static fallbacks. Docker Desktop specifics (containerized Ollama is CPU-only, Windows firewall) are in [Docker Development](DOCKER_DEV.md#with-ai-services-ai-enrichment--ollama).
+The dashboard shows how each module uses the Ollama servers inside its service card (`ollama.modules`); the API also exposes every known server with reachability and busy state (`ollama.servers`). The worker healthchecks reuse the cached server, so a container running against a LAN Ollama reports healthy instead of being judged against the static fallbacks. Docker Desktop specifics (containerized Ollama is CPU-only, Windows firewall) are in [Docker Development](DOCKER_DEV.md#with-ai-services-ai-enrichment--ollama).

@@ -11,12 +11,12 @@ not refresh it, and the HTTP probe verifies it anyway. No scan is started here."
 import sys
 import requests
 
-from commonlib.cloud_llm import is_cloud, ping as ping_cloud
+from commonlib.cloud.cloud_llm import is_cloud, ping as ping_cloud
 from commonlib.environmentUtil import getEnv
 from commonlib.envFileUtil import getEnvFile
 from commonlib.network.discovery_cache import read_entry
 from commonlib.network.ollama_discovery import DEFAULT_OLLAMA_PORT
-from commonlib.ollama_config import ollama_probe_urls
+from commonlib.ollama.ollama_config import ollama_probe_urls
 
 MODULE_BACKEND_ENVS = {
     "aienrich": "AI_ENRICH_LLM_BACKEND",

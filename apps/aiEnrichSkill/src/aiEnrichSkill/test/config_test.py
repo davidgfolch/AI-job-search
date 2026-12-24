@@ -2,7 +2,7 @@ import os
 import pytest
 from unittest.mock import patch
 
-from commonlib.test.ollama_constants import OLLAMA_TEST_URL
+from commonlib.ollama.test.ollama_constants import OLLAMA_TEST_URL
 
 from ..config import (
     get_enabled,
@@ -100,6 +100,15 @@ def test_getenv_backed_getters(mock_env, getter, raw, expected):
     assert getter() == expected
 
 
+@pytest.mark.parametrize("raw", ["auto", "AUTO", "", "  "])
+@patch("aiEnrichSkill.config.detect_batch_size", return_value=3)
+@patch("aiEnrichSkill.config.getEnv")
+def test_get_batch_size_auto_uses_host_detection(mock_env, mock_detect, raw):
+    mock_env.return_value = raw
+    assert get_batch_size() == 3
+    mock_env.assert_called_once_with("AI_ENRICHSKILL_BATCH_SIZE", "auto")
+
+
 def test_get_gpu_cleanup_default_true():
     os.environ.pop("AI_ENRICHSKILL_GPU_CLEANUP", None)
     assert get_gpu_cleanup() is True
@@ -109,7 +118,7 @@ def test_get_gpu_cleanup_default_true():
 def test_get_skill_categories(mock_env):
     mock_env.return_value = "Language, Framework"
     assert get_skill_categories() == "Language, Framework"
-    mock_env.assert_called_with("AI_ENRICHSKILL_CATEGORIES", required=True)
+    mock_env.assert_called_with("AI_ENRICHSKILL_CATEGORIES", "")
 
 
 @patch("aiEnrichSkill.config.get_learning_path_max", return_value=3)

@@ -41,56 +41,45 @@ class TecnoempleoExecutor(BaseExecutor):
             totalPages = math.ceil(totalResults / self.jobs_x_page)
             page = self.navigator.fast_forward_page(start_page, totalResults, self.jobs_x_page)
             currentItem = (page - 1) * self.jobs_x_page
-            
             while True:  # Pagination
-                errors = 0
                 printPage(self.site_name, page, totalPages, keyword)
-                foundNewJobInPage = False
-                
-                for idx in range(1, self.jobs_x_page + 1):
-                    if currentItem >= totalResults:
-                        break
-                    currentItem += 1
-                    logger.info("tecnoempleo.job.processing", page=page, idx=idx, console=green(f'pg {page} job {idx} - '), end='')
-                    liIdx = 3 + (idx - 1) * 2  # li starts at 3 & step 2
-                    ok, jobExistsInDb = self._load_and_process_row(liIdx, errors)
-                    
-                    if not ok:
-                        if self.navigator.check_rate_limit():
-                            return # Original returned False/void
-                        
-                        # Update errors
-                         # logic inside _load_and_process_row incremented errors count which was local? 
-                         # Same issue as Linkedin.
-                         # I will fix logic here:
-                        errors += 1
-                        if errors > 1:
-                            break
-                    else: 
-                         # Reset errors if success? Original didn't.
-                         pass
-
-                    if ok and not jobExistsInDb:
-                        foundNewJobInPage = True
-
+                currentItem, foundNewJobInPage, errors = self._process_page_rows(page, currentItem, totalResults)
+                if errors is None:
+                    return
                 if currentItem >= totalResults:
                     break
-                
                 if not foundNewJobInPage and (page > start_page + 1 or (start_page < 2 and page > 2)):
                     logger.info("tecnoempleo.pagination.no_new_jobs", keyword=keyword, page=page,
                                 console=yellow('No new jobs found in this page, stopping keyword processing.'))
                     break
-                
                 if not self.navigator.click_next_page():
                     break
-                
                 page += 1
                 self.navigator.wait_until_page_is_loaded()
                 self.service.update_state(keyword, page)
-                
             baseScrapper.summarize(keyword, totalResults, currentItem)
         except Exception:
             debug(self.debug, exception=True)
+
+    def _process_page_rows(self, page: int, currentItem: int, totalResults: int):
+        errors = 0
+        foundNewJobInPage = False
+        for idx in range(1, self.jobs_x_page + 1):
+            if currentItem >= totalResults:
+                break
+            currentItem += 1
+            logger.info("tecnoempleo.job.processing", page=page, idx=idx, console=green(f'pg {page} job {idx} - '), end='')
+            liIdx = 3 + (idx - 1) * 2  # li starts at 3 & step 2
+            ok, jobExistsInDb = self._load_and_process_row(liIdx, errors)
+            if not ok:
+                if self.navigator.check_rate_limit():
+                    return currentItem, foundNewJobInPage, None
+                errors += 1
+                if errors > 1:
+                    break
+            if ok and not jobExistsInDb:
+                foundNewJobInPage = True
+        return currentItem, foundNewJobInPage, errors
 
     def _get_url(self, keywords):
         return join('https://www.tecnoempleo.com/ofertas-trabajo/?',

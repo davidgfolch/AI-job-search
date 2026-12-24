@@ -9,6 +9,8 @@ This application enriches job data (e.g., extracting salary, technologies); a jo
 - **Ollama** (`ollama`, default): local models, free, no API key required. Communicates over Ollama's `/api/generate` HTTP API.
 - **Cloud** (`openrouter`, `gemini`, `groq`, `cerebras`, `hf-inference`): OpenAI-compatible APIs with free tiers. Requires a key; see [LLM providers](../../READMEs/LLM_PROVIDERS.md).
 
+Every inferred technology is also registered in the `job_skills` catalog as an unverified skill when it does not exist yet; `aiEnrichSkill` later resolves duplicate names and enriches the new rows.
+
 ## Job selection
 
 Pending jobs matching the stored **watched filter configurations** (the same filters used in the web UI) are enriched before the
@@ -125,7 +127,7 @@ COMMONLIB_OPENROUTER_API_KEY=sk-or-...
 
 Get an API key at [openrouter.ai](https://openrouter.ai/keys).
 
-**Default model: `openrouter/free`**. It's a router that automatically picks any free model supporting structured output (zero cost). Trade-offs: rate-limited to roughly 20 requests/min and 200 requests/day, and the underlying model can change at any time. For personal/self-hosted enrichment volumes with a few dozen jobs per day this is usually fine; if you hit the limits (HTTP 429) switch to a specific cheap paid model for much higher rate limits, e.g.:
+**Default model: `openrouter/free`**. It's a router that automatically picks any free model supporting structured output (zero cost). Trade-offs: rate-limited to 20 requests/min and 50 requests/day (1,000/day after buying 10 credits), and the underlying model can change at any time. For personal/self-hosted enrichment volumes with a few dozen jobs per day this is usually fine; if you hit the limits (HTTP 429) switch to a specific cheap paid model for much higher rate limits, e.g.:
 
 ```bash
 AI_ENRICH_OPENROUTER_MODEL=google/gemini-2.5-flash-lite   # ~$0.10/$0.40 per M tokens, high rate limits

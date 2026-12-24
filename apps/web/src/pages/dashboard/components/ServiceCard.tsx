@@ -1,4 +1,4 @@
-import type { ServiceStatus } from '../api/DashboardApi';
+import type { OllamaModuleUsage, ServiceStatus } from '../api/DashboardApi';
 import './ServiceCard.css';
 
 const STATUS_LABELS: Record<string, string> = {
@@ -9,9 +9,14 @@ const STATUS_LABELS: Record<string, string> = {
 
 interface Props {
     service: ServiceStatus;
+    ollama?: OllamaModuleUsage;
 }
 
-export default function ServiceCard({ service }: Props) {
+function formatTime(value: string | null): string {
+    return value ? new Date(value).toLocaleString() : '-';
+}
+
+export default function ServiceCard({ service, ollama }: Props) {
     const { displayName, status, lastActivity, usesOllama, deployment, metrics } = service;
     return (
         <div className={`service-card service-card--${status}`}>
@@ -41,6 +46,32 @@ export default function ServiceCard({ service }: Props) {
                 <div className="service-card-tag service-card-tag--deployment">
                     {deployment === 'docker' ? 'Docker' : 'Host'}
                 </div>
+                {ollama && (
+                    <div className="service-card-ollama">
+                        <div className="service-card-ollama-row">
+                            <span className="service-card-ollama-label">Using</span>
+                            <span className="service-card-ollama-value">
+                                {ollama.activeServers.length > 0 ? ollama.activeServers.join(', ') : (ollama.lastServer || ollama.configuredUrl || 'Idle')}
+                            </span>
+                        </div>
+                        {ollama.configuredUrl && (
+                            <div className="service-card-ollama-row">
+                                <span className="service-card-ollama-label">Configured</span>
+                                <span className="service-card-ollama-value">{ollama.configuredUrl}</span>
+                            </div>
+                        )}
+                        {ollama.servers.length > 0 ? ollama.servers.map(server => (
+                            <div key={server.url} className="service-card-ollama-usage">
+                                <span className="service-card-ollama-value">{server.url}</span>
+                                <span className="service-card-ollama-label">
+                                    {server.active ? 'active · ' : ''}{server.requests} req · {formatTime(server.lastUsedAt)}
+                                </span>
+                            </div>
+                        )) : (
+                            <span className="service-card-ollama-label">No recent requests</span>
+                        )}
+                    </div>
+                )}
                 {lastActivity && (
                     <div className="service-card-last-activity">
                         Last: {new Date(lastActivity).toLocaleString()}

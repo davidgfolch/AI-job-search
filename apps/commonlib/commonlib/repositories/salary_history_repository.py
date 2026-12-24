@@ -3,7 +3,7 @@ from datetime import datetime
 from bson import ObjectId
 from bson.errors import InvalidId
 from commonlib.mongodb_provider import MongoDbProvider
-from commonlib.company_matcher import get_best_candidate
+from commonlib.company.company_matcher import get_best_candidate
 
 
 def _serialize(record: dict) -> dict:

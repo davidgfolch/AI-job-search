@@ -7,11 +7,11 @@ const mockUseDashboard = vi.hoisted(() => vi.fn());
 vi.mock('../hooks/useDashboard', () => ({ useDashboard: () => mockUseDashboard(), REFRESH_INTERVAL_MS: 30000 }));
 
 const service = (over: Partial<ServiceStatus> = {}): ServiceStatus => ({
-    name: 'scrapper',
-    displayName: 'Scrapper',
+    name: 'aienrich',
+    displayName: 'AI Enrich (Ollama)',
     status: 'running',
     lastActivity: null,
-    usesOllama: false,
+    usesOllama: true,
     deployment: 'docker',
     metrics: { pendingJobs: 3, processed: 1, succeeded: 1, failed: 0, lastError: null, lastErrorAt: null },
     recentErrors: [],
@@ -29,6 +29,8 @@ const infra = (name: string, over: Partial<InfrastructureService> = {}): Infrast
     ...over,
 });
 
+const HOST = 'http://host.docker.internal:11434';
+
 const infrastructure: InfrastructureService[] = [
     infra('ollama', { kind: 'ollama', reachable: true, url: 'http://192.168.1.45:11434', serverIp: '192.168.1.45', isLan: true, detail: 'Ollama server' }),
     infra('backend'),
@@ -45,7 +47,11 @@ const infrastructure: InfrastructureService[] = [
 const data: DashboardData = {
     services: [service(), service({ name: 'backend', displayName: 'Backend', status: 'stopped', deployment: 'host', metrics: { ...service().metrics, pendingJobs: 4 } })],
     infrastructure,
-    ollama: { reachable: true, serverUrl: 'http://192.168.1.45:11434', serverIp: '192.168.1.45', isLan: true, recentErrors: [] },
+    ollama: {
+        reachable: true, serverUrl: 'http://192.168.1.45:11434', serverIp: '192.168.1.45', isLan: true, recentErrors: [],
+        servers: [],
+        modules: [{ name: 'aienrich', label: 'aiEnrich', backend: 'ollama', usesOllama: true, configuredUrl: HOST, activeServers: [], lastServer: HOST, lastUsedAt: '2026-01-01T10:00:00Z', servers: [{ url: HOST, requests: 2, active: false, lastUsedAt: '2026-01-01T10:00:00Z' }] }],
+    },
     llmBackend: 'ollama',
     prometheus: { reachable: true, url: 'http://localhost:9090' },
     grafana: { reachable: true, url: 'http://localhost:3000' },
@@ -79,22 +85,15 @@ describe('Dashboard', () => {
         expect(screen.getByText('Failed to load dashboard data')).toBeInTheDocument();
     });
 
-    it('summarises running services, total pending jobs and ollama reachability', () => {
+    it('summarises running services, total pending jobs and ollama servers', () => {
         mockUseDashboard.mockReturnValue({ data, isLoading: false, isError: false });
         render(<Dashboard />);
         expect(screen.getByRole('heading', { name: 'AI Job Search - Dashboard' })).toBeInTheDocument();
         expect(screen.getByText('1/2')).toBeInTheDocument();
         expect(screen.getByText('Services Running')).toBeInTheDocument();
-        expect(screen.getByTestId('infra-ollama')).toHaveTextContent('Connected');
+        expect(document.querySelector('.service-card')).toHaveTextContent('Using');
         expect(screen.getByText('7')).toBeInTheDocument();
         expect(screen.getByText('Total Pending')).toBeInTheDocument();
-    });
-
-    it('marks ollama as disconnected and styles it as an error', () => {
-        mockUseDashboard.mockReturnValue({ data: withInfra('ollama', { reachable: false, detail: 'No Ollama server detected' }), isLoading: false, isError: false });
-        render(<Dashboard />);
-        expect(screen.getByText('Disconnected')).toBeInTheDocument();
-        expect(screen.getByText('Disconnected')).toHaveClass('service-pill-value--error');
     });
 
     it('renders one card per service and the recent errors panel', () => {
@@ -105,11 +104,15 @@ describe('Dashboard', () => {
         expect(screen.getByText('No recent errors found')).toBeInTheDocument();
     });
 
-    it('shows the ollama server ip and lan scope', () => {
+    it('shows ollama server usage inside the existing module service cards', () => {
         mockUseDashboard.mockReturnValue({ data, isLoading: false, isError: false });
         render(<Dashboard />);
-        expect(screen.getByText('192.168.1.45')).toBeInTheDocument();
-        expect(screen.getByText('· LAN')).toBeInTheDocument();
+        const card = document.querySelector('.service-card');
+        expect(card).toHaveTextContent('Using');
+        expect(card).toHaveTextContent('Configured');
+        expect(card).toHaveTextContent(HOST);
+        expect(card).toHaveTextContent('2 req');
+        expect(screen.queryByRole('heading', { name: 'Ollama Servers' })).not.toBeInTheDocument();
     });
 
     it('shows prometheus and grafana with url', () => {
@@ -126,11 +129,12 @@ describe('Dashboard', () => {
         expect(screen.getAllByText('Down')[0]).toHaveClass('service-pill-value--error');
     });
 
-    it('renders every infrastructure service with its own status', () => {
+    it('renders every infrastructure service except the duplicate ollama card', () => {
         mockUseDashboard.mockReturnValue({ data, isLoading: false, isError: false });
         render(<Dashboard />);
         expect(screen.getByRole('heading', { name: 'Infrastructure' })).toBeInTheDocument();
-        expect(document.querySelectorAll('.infra-card')).toHaveLength(10);
+        expect(document.querySelectorAll('.infra-card')).toHaveLength(9);
+        expect(screen.queryByTestId('infra-ollama')).not.toBeInTheDocument();
         expect(screen.getByTestId('infra-mysql')).toHaveTextContent('mysql://mysql_db:3306');
         expect(screen.getByTestId('infra-mysql')).toHaveTextContent('Connected');
         expect(screen.getByTestId('infra-cron')).toHaveTextContent('Idle');

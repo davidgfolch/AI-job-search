@@ -40,8 +40,10 @@ def clean_env():
     env_vars = [
         "AI_ENRICH_LLM_BACKEND", "AI_ENRICH_OPENROUTER_BASE_URL", "AI_ENRICH_OPENROUTER_MODEL",
         "AI_ENRICH_OPENROUTER_FALLBACK_MODEL", "AI_ENRICH_MAX_VALIDATION_RETRIES",
+        "COMMONLIB_OLLAMA_MAX_PARALLEL",
     ]
     original = {k: os.environ.get(k) for k in env_vars}
+    os.environ["COMMONLIB_OLLAMA_MAX_PARALLEL"] = "1"
     yield
     for k, v in original.items():
         if v is None:

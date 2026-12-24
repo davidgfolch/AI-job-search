@@ -134,8 +134,8 @@ exit /b 0
 rem Resolve the Ollama server via commonlib discovery (source tree; no install needed).
 :ollama_resolve_url
 set "RESOLVED_URL="
-echo from commonlib.ollama_client import resolve_ollama_url > "%TEMP%\install-ollama-resolve.py"
-echo from commonlib.ollama_config import get_configured_ollama_url >> "%TEMP%\install-ollama-resolve.py"
+echo from commonlib.ollama.ollama_client import resolve_ollama_url > "%TEMP%\install-ollama-resolve.py"
+echo from commonlib.ollama.ollama_config import get_configured_ollama_url >> "%TEMP%\install-ollama-resolve.py"
 echo import os >> "%TEMP%\install-ollama-resolve.py"
 echo print(resolve_ollama_url(os.environ.get('OLLAMA_HOST') or get_configured_ollama_url()) or '') >> "%TEMP%\install-ollama-resolve.py"
 pushd apps\commonlib

@@ -15,8 +15,8 @@ This package provides utility modules for:
 - **Terminal**: Console output coloring (`terminalColor.py`).
 - **Observability**: Structured logging via `structlog`, runtime metrics collection, and Prometheus export for the backend's `/api/metrics` endpoint.
 - **Ollama**: centralized server URL configuration and a shared HTTP client for the Ollama-backed modules. The configured URL
-  (`AI_ENRICH_OLLAMA_BASE_URL`, `AI_ENRICHSKILL_OLLAMA_BASE_URL` or `OLLAMA_BASE_URL`), fallbacks, LAN discovery and probe knobs
-  are documented in [Distributed execution](../../READMEs/DISTRIBUTED_EXECUTION.md#ollama-host-container-or-another-lan-machine).
+  (`AI_ENRICH_OLLAMA_BASE_URL`, `AI_ENRICHSKILL_OLLAMA_BASE_URL` or `OLLAMA_BASE_URL`), fallbacks, LAN discovery, per-server
+  parallelism/disable knobs and probe knobs are documented in [Distributed execution](../../READMEs/DISTRIBUTED_EXECUTION.md#ollama-host-container-or-another-lan-machine).
 - **Watcher notifications**: shared worker→backend client that POSTs enriched IDs to `/api/jobs/notify-watcher` so the backend
   matcher re-evaluates them. Delivery is best-effort: a failed notification never fails the enrichment run.
 

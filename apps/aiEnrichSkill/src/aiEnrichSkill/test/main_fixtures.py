@@ -20,14 +20,18 @@ def loop():
          patch("aiEnrichSkill.main.resolve_ollama_url", return_value="http://host:11434") as resolve, \
          patch("aiEnrichSkill.main.idleWait") as idle, \
          patch("aiEnrichSkill.main.enrich_skills") as enrich, \
+         patch("aiEnrichSkill.main.enrich_auto_pending", return_value=0) as enrich_auto, \
          patch("aiEnrichSkill.main.logIdleWait") as log_idle, \
          patch("aiEnrichSkill.main.get_max_ollama_failures", return_value=2), \
          \
          patch("aiEnrichSkill.main.should_run_learning_paths", return_value=False) as should, \
          patch("aiEnrichSkill.main.enrich_learning_paths", return_value=0) as paths, \
+         patch("aiEnrichSkill.main.get_dedup_enabled", return_value=False) as dedup, \
+         patch("aiEnrichSkill.main.review_duplicate_skills", return_value=0) as dedup_review, \
          patch("aiEnrichSkill.main.LearningPathScheduler") as scheduler:
         enabled.return_value = True
         mysql.return_value.__enter__.return_value = MagicMock()
         scheduler.return_value.deferred = False
         yield SimpleNamespace(collector=collector, mysql=mysql, enabled=enabled, backend=backend, resolve=resolve, idle=idle,
-                             enrich=enrich, log_idle=log_idle, should=should, paths=paths, scheduler=scheduler)
+                             enrich=enrich, enrich_auto=enrich_auto, log_idle=log_idle, should=should, paths=paths, scheduler=scheduler,
+                             dedup=dedup, dedup_review=dedup_review)

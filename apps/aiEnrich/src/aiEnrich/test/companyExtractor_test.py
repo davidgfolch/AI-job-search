@@ -4,8 +4,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from commonlib.company_normalizer import UNSPECIFIED_COMPANY
-from commonlib.ollama_client import OllamaResponse
+from commonlib.company.company_normalizer import UNSPECIFIED_COMPANY
+from commonlib.ollama.ollama_client import OllamaResponse
 from ..aiEnrich_config import get_max_validation_retries
 from ..companyExtractor import MAX_COMPANY_INPUT_LEN, build_company_prompt, resolve_unspecified_company
 

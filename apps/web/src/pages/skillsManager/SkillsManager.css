@@ -29,24 +29,46 @@
   overflow: hidden;
 }
 
+.filters-section {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.category-row {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.filter-select,
+.filter-input {
+  padding: 6px 10px;
+  font-size: 0.9rem;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  min-width: 150px;
+}
+
+.filters-section .btn-secondary.active {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
 .actions-group {
     display: flex;
     gap: 10px;
-}
-
-.btn-secondary {
-    background-color: var(--btn-secondary-bg);
-    color: var(--btn-secondary-text);
-    border: 1px solid var(--btn-secondary-border);
-    padding: 8px 16px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 14px;
-    transition: background-color 0.2s;
-}
-
-.btn-secondary:hover:not(:disabled) {
-    background-color: var(--btn-secondary-hover);
+    justify-content: flex-end;
 }
 
 .btn-secondary:disabled {
@@ -74,9 +96,11 @@
 }
 
 /* Column widths */
-.col-handle { 
-  width: 40px; 
+.col-select,
+.select-cell {
+  width: 36px;
 }
+
 .col-skill { 
   width: 20%; 
 }
@@ -85,7 +109,7 @@
   width: 25%; 
 }
 .col-actions { 
-  width: 100px; 
+  width: 130px; 
   padding-left: 1rem;
 }
 
@@ -120,37 +144,31 @@
   transition: background-color 0.2s ease;
 }
 
-.skill-row:hover {
+.skill-row:hover,
+.skill-row.selected {
   background-color: var(--bg-hover);
-}
-
-.skill-row.dragging {
-  opacity: 0.5;
-  background-color: var(--bg-hover);
-}
-
-.skill-row.drag-over {
-  border-top: 2px solid var(--primary-color);
-}
-
-.drag-handle {
-  cursor: grab;
-  color: var(--text-secondary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  padding-top: 0.5rem;
-}
-
-.drag-handle:active {
-  cursor: grabbing;
 }
 
 .skill-name {
   font-weight: 500;
   color: var(--text-primary);
   display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.bulk-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.bulk-count {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
 }
 
 /* Inputs */
@@ -369,67 +387,38 @@
   transition: all 0.2s ease-in-out;
 }
 
-.modal-content.expanded {
-    width: 70vw;
-    max-width: 80vw;
-    height: 95vh;
-    max-height: 95vh;
-}
-
-.modal-header {
-  padding: 1rem 1.5rem;
-  border-bottom: 1px solid var(--border-color);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.modal-header h3 {
-  margin: 0 1rem 0 0;
-  font-size: 1.25rem;
-  color: var(--text-primary);
-}
-
-.close-btn {
-  background: none;
-  border: none;
-  font-size: 1.5rem;
-  color: var(--text-secondary);
-  cursor: pointer;
-  padding: 0;
-  line-height: 1;
-}
-
-.close-btn:hover {
-  color: var(--text-primary);
-}
-
-.modal-body {
-  padding: 1.5rem;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  flex: 1; /* Grow to fill available space */
-  min-height: 0; /* Necessary for nested flex scrolling */
-}
-
 .form-group {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
 
+.skill-top-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1.5rem;
+  flex-shrink: 0;
+}
+
+.skill-top-fields > .form-group {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
 .form-group.flex-grow {
-  flex: 1;
-  min-height: 0; /* Allow shrinking/scrolling */
+  flex: 1 1 0;
+  min-height: 8rem; /* Allow shrinking, but keep room for the editor; modal body scrolls */
 }
 
 .description-editor-container {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  grid-template-rows: minmax(0, 1fr);
   gap: 1rem;
-  height: 100%; /* Fill container */
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .description-preview {
@@ -438,13 +427,19 @@
   padding: 0.5rem;
   background-color: var(--bg-primary);
   overflow-y: auto;
-  height: 100%; /* Fill container */
+  height: auto;
+  min-height: 0;
   max-height: none; /* Override default limit */
+}
+
+.form-group.flex-grow > .description-preview {
+  flex: 1;
 }
 
 /* Also ensure textarea fills height in expanded mode or when in flex-grow container */
 .form-group.flex-grow .skill-textarea {
-  height: 100%;
+  height: auto;
+  min-height: 0;
   max-height: none;
   resize: none; /* Disable manual resize if we control it layout-wise, or 'horizontal' only */
 }
@@ -508,7 +503,7 @@
   color: var(--text-primary);
 }
 
-.btn-secondary:hover {
+.btn-secondary:hover:not(:disabled) {
   background-color: var(--bg-hover);
 }
 
@@ -520,6 +515,25 @@
   border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 1.5rem;
+}
+
+/* Spinner shown beside the "Load all skills" checkbox while next pages load */
+.spinner {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.25em;
+  border: 2px solid var(--text-secondary);
+  border-top-color: transparent;
+  border-radius: 50%;
+  vertical-align: -0.125em;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .markdown-view h1,

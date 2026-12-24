@@ -47,9 +47,11 @@ def test_enrich_cloud_defers_when_provider_is_down(mock_backend, mock_collector,
 def test_enrich_cloud_records_result(mock_backend, _limit, mock_collector, _ping, description, expected):
     repository = MagicMock()
     repository.has_pending_enrichment.return_value = False
+    repository.fetch_categories.return_value = []
     with patch.object(cloud_enrichment, "generate_skill_description_cloud", return_value=(description, "Other", [])), \
-         patch.object(cloud_enrichment, "process_skill_enrichment", side_effect=lambda repo, gen, **kwargs: gen("Python", "")):
-        result = _enrich_cloud(repository)
+         patch.object(cloud_enrichment, "process_skill_enrichment", side_effect=lambda repo, gen, **kwargs: gen("Python", "")) as process:
+        result = _enrich_cloud(repository, should_stop_fn=repository.has_unverified_skills)
     assert result == (description, "Other", [])
     assert mock_collector.record_job.call_args[0][2] is expected
+    assert process.call_args.kwargs["should_stop_fn"] == repository.has_unverified_skills
     mock_backend.assert_called()

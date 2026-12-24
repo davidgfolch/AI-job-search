@@ -1,8 +1,8 @@
-from commonlib.cloud_llm import chat as query_cloud, is_cloud, ping as ping_cloud
-from commonlib.ollama_client import query_ollama
-from commonlib.ollama_discovery import maybe_persist_discovered_url
-from commonlib.ollama_probe import forget_server
-from commonlib.ollama_probe import resolve_ollama_url as probe_resolve_ollama_url
+from commonlib.cloud.cloud_llm import chat as query_cloud, is_cloud, ping as ping_cloud
+from commonlib.ollama.ollama_client import query_ollama
+from commonlib.ollama.ollama_discovery import maybe_persist_discovered_url
+from commonlib.ollama.ollama_probe import forget_server
+from commonlib.ollama.ollama_probe import resolve_ollama_url as probe_resolve_ollama_url
 from commonlib.observability import get_logger
 from .aiEnrich_config import (
     get_backend, get_ollama_base_url, get_timeout_job,
@@ -35,7 +35,7 @@ def _query_job(prompt: str, backend: str, model: str, response_schema: dict | No
         )
     return query_ollama(
         prompt=prompt, model=model, primary_url=ollama_url or _get_ollama_base_url(), timeout=get_timeout_job(), json_mode=True,
-        response_schema=response_schema or EXTRACTION_SCHEMA, return_metadata=True, log=logger,
+        response_schema=response_schema or EXTRACTION_SCHEMA, return_metadata=True, owner="aiEnrich", log=logger,
     )
 
 

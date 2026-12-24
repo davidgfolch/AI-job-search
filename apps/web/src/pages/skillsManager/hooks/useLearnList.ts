@@ -1,126 +1,142 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { skillsApi, type Skill } from '../api/SkillsManagerApi';
+import { useMutation, useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
+import { useCallback, useEffect, useMemo } from 'react';
+import { skillsApi, type Skill, type SkillsListParams } from '../api/SkillsManagerApi';
 import { normalizeName } from '../utils/skillUtils';
+import { matchesNames, patchSkillsCache } from '../utils/skillsCache';
 
 export type { Skill, LearningPathLink, LearningPathSource } from '../api/SkillsManagerApi';
 
+interface UseLearnListFilters {
+  verified?: boolean;
+  ai_enriched?: boolean;
+  enrich_requested?: boolean;
+  disabled?: boolean;
+  category?: string;
+}
+
+interface UseLearnListOptions {
+  autoLoadMore?: boolean;
+}
+
 /**
- * Custom hook to manage the skills learn list
+ * Custom hook to manage the skills learn list with incremental loading
  */
-export const useLearnList = () => {
+export const useLearnList = (filters: UseLearnListFilters = {}, { autoLoadMore = true }: UseLearnListOptions = {}) => {
   const queryClient = useQueryClient();
 
-  const { data: learnList = [], isLoading, error: queryError, refetch } = useQuery({
-    queryKey: ['skills'],
-    queryFn: skillsApi.getSkills,
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading,
+    error: queryError,
+  } = useInfiniteQuery({
+    queryKey: ['skills', filters],
+    queryFn: async ({ pageParam = 1 }) => {
+      const params: SkillsListParams = { page: pageParam, size: 500, ...filters };
+      return skillsApi.getSkills(params);
+    },
+    getNextPageParam: (lastPage) =>
+      lastPage.page * lastPage.size < lastPage.total ? lastPage.page + 1 : undefined,
+    initialPageParam: 1,
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
+  const learnList = useMemo(() => (data?.pages.flatMap((page) => page.items) ?? []) as Skill[], [data]);
+  const skillIndex = useMemo(() => new Map(learnList.map(s => [normalizeName(s.name), s])), [learnList]);
+  const total = data?.pages?.[0]?.total ?? 0;
+
+  // Automatic recursive loading: when "Load all skills" is checked, iterate
+  // through every paginated page until none remain.
+  const allLoaded = !hasNextPage;
+  useEffect(() => {
+    if (!autoLoadMore || allLoaded || isLoading || isFetchingNextPage) return;
+    fetchNextPage();
+  }, [autoLoadMore, allLoaded, isLoading, isFetchingNextPage, data, fetchNextPage]);
+
   const error = queryError ? "Failed to load skills from database" : null;
 
-  const createMutation = useMutation({
+  const { mutate: createSkill } = useMutation({
     mutationFn: skillsApi.createSkill,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['skills'] });
-    },
-    onError: (err) => {
-        console.error("Failed to create skill", err);
-    }
+    onSuccess: (_name, skill) => patchSkillsCache(queryClient, s => s, skill),
+    onError: (err) => { console.error("Failed to create skill", err); }
   });
 
-  const updateMutation = useMutation({
-    mutationFn: ({ name, updates }: { name: string; updates: Partial<Skill> }) => 
-      skillsApi.updateSkill(name, updates),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['skills'] });
+  const { mutate: updateOne } = useMutation({
+    mutationFn: ({ name, updates }: { name: string; updates: Partial<Skill> }) => skillsApi.updateSkill(name, updates),
+    onSuccess: (_name, { name, updates }) => {
+      const target = normalizeName(name);
+      patchSkillsCache(queryClient, skill => normalizeName(skill.name) === target ? { ...skill, ...updates } : skill);
     },
-    onError: (err) => {
-        console.error("Failed to update skill", err);
-    }
+    onError: (err) => { console.error("Failed to update skill", err); }
   });
 
-  const deleteMutation = useMutation({
+  const { mutate: updateMany } = useMutation({
+    mutationFn: ({ names, updates }: { names: string[]; updates: Partial<Skill> }) => skillsApi.bulkUpdateSkills(names, updates),
+    onSuccess: (_result, { names, updates }) => {
+      const matches = matchesNames(names);
+      patchSkillsCache(queryClient, skill => matches(skill) ? { ...skill, ...updates } : skill);
+    },
+    onError: (err) => { console.error("Failed to update skills", err); }
+  });
+
+  const { mutate: deleteOne } = useMutation({
     mutationFn: skillsApi.deleteSkill,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['skills'] });
+    onSuccess: (_data, name) => {
+      const target = normalizeName(name);
+      patchSkillsCache(queryClient, skill => normalizeName(skill.name) === target ? null : skill);
     },
-    onError: (err) => {
-        console.error("Failed to delete skill", err);
-    }
+    onError: (err) => { console.error("Failed to delete skill", err); }
   });
 
-  const skillExists = (skillName: string): Skill | undefined => {
-    const search = normalizeName(skillName);
-    return learnList.find(s => normalizeName(s.name) === search);
-  };
+  const { mutate: deleteMany } = useMutation({
+    mutationFn: skillsApi.bulkDeleteSkills,
+    onSuccess: (_result, names) => {
+      const matches = matchesNames(names);
+      patchSkillsCache(queryClient, skill => matches(skill) ? null : skill);
+    },
+    onError: (err) => { console.error("Failed to delete skills", err); }
+  });
 
-  const toggleSkill = async (skillName: string) => {
+  const skillExists = useCallback((skillName: string): Skill | undefined => skillIndex.get(normalizeName(skillName)), [skillIndex]);
+
+  const toggleSkill = useCallback((skillName: string) => {
     const skill = skillExists(skillName);
-    if (skill && !skill.disabled) {
-        // Remove (soft delete)
-        await removeSkill(skillName);
-    } else if (skill && skill.disabled) {
-        // Re-enable
-        updateMutation.mutate({ name: skillName, updates: { disabled: false } });
-    } else {
-        // Create
-        createMutation.mutate({
-            name: skillName.trim(),
-            description: '',
-            learningPath: [],
-            disabled: false
-        });
-    }
-  };
+    if (skill) updateOne({ name: skillName, updates: { disabled: !skill.disabled } });
+    else createSkill({ name: skillName.trim(), description: '', learningPath: [], disabled: false });
+  }, [skillExists, createSkill, updateOne]);
 
-  const isInLearnList = (skillName: string): boolean => {
+  const isInLearnList = useCallback((skillName: string): boolean => {
     const skill = skillExists(skillName);
     return !!skill && !skill.disabled;
-  };
+  }, [skillExists]);
 
-  const reorderSkills = async (newList: Skill[]) => {
-    // DB doesn't support reordering easily without an 'order' field. 
-    // For now, we update local state by updating cache, but this will be reset on refetch.
-    queryClient.setQueryData(['skills'], newList);
-    console.warn("Reordering not fully supported in Database mode yet.");
-  };
+  const updateSkill = useCallback((name: string, updates: Partial<Skill>) => {
+    updateOne({ name, updates });
+  }, [updateOne]);
 
-  const updateSkill = async (name: string, updates: Partial<Skill>) => {
-    updateMutation.mutate({ name, updates });
-  };
+  const updateSkills = useCallback((names: string[], updates: Partial<Skill>) => {
+    updateMany({ names, updates });
+  }, [updateMany]);
 
-  const removeSkill = async (skillName: string) => {
-     const skill = skillExists(skillName);
-      if (!skill) return;
+  const removeSkill = useCallback((skillName: string) => {
+    if (skillExists(skillName)) deleteOne(skillName);
+  }, [skillExists, deleteOne]);
 
-      const hasContent = (skill.description && skill.description.trim().length > 0) || 
-                        (skill.learningPath && skill.learningPath.length > 0);
+  const removeSkills = useCallback((names: string[]) => {
+    deleteMany(names);
+  }, [deleteMany]);
 
-      if (hasContent) {
-         updateMutation.mutate({ name: skillName, updates: { disabled: true } });
-      } else {
-         deleteMutation.mutate(skillName);
-      }
-  };
+  const saveSkill = useCallback((skill: Skill) => {
+    if (skillExists(skill.name)) {
+      const { name, ...updates } = skill;
+      updateOne({ name, updates });
+    } else createSkill(skill);
+  }, [skillExists, createSkill, updateOne]);
 
-  return { 
-      learnList, 
-      toggleSkill, 
-      reorderSkills, 
-      removeSkill, 
-      isInLearnList, 
-      updateSkill, 
-      skillExists, 
-      isLoading, 
-      error, 
-      fetchSkills: refetch,
-      saveSkill: (skill: Skill) => {
-        if (skillExists(skill.name)) {
-             const { name, ...updates } = skill;
-             updateMutation.mutate({ name, updates });
-        } else {
-             createMutation.mutate(skill);
-        }
-      }
+  return {
+    learnList, toggleSkill, removeSkill, removeSkills, isInLearnList, updateSkill, updateSkills,
+    skillExists, isLoading, error, fetchNextPage, hasNextPage, isFetchingNextPage, total, saveSkill
   };
 };

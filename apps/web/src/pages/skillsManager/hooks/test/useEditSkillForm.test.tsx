@@ -8,6 +8,7 @@ import type { KeyboardEvent } from 'react';
 vi.mock('../../api/SkillsManagerApi', () => ({
     skillsApi: {
         getSkill: vi.fn(),
+        reviewSkillCategory: vi.fn(),
     }
 }));
 
@@ -88,17 +89,28 @@ describe('useEditSkillForm', () => {
     it('should handle auto-fill and polling', async () => {
         vi.useFakeTimers();
         const onUpdate = vi.fn();
+        const failedSkill = { ...mockSkill, enrich_error: 'timeout' };
         const enrichedSkill = { ...mockSkill, description: 'AI Content', ai_enriched: true };
         vi.mocked(skillsApi.getSkill).mockResolvedValue(enrichedSkill);
         
-        const { result } = renderHook(() => useEditSkillForm({ skill: mockSkill, onSave: vi.fn(), onUpdate }), { wrapper });
+        const { result } = renderHook(() => useEditSkillForm({ skill: failedSkill, onSave: vi.fn(), onUpdate }), { wrapper });
         await act(async () => { await result.current.handleAutoFill(); });
         expect(result.current.isPolling).toBe(true);
+        expect(onUpdate).toHaveBeenCalledWith(expect.objectContaining({ enrich_requested: true, ai_enriched: false, enrich_error: null }));
 
         await act(async () => { vi.advanceTimersByTime(10000); });
         expect(result.current.description).toBe('AI Content');
         expect(result.current.isPolling).toBe(false);
         vi.useRealTimers();
+    });
+
+    it('should review category and update state', async () => {
+        vi.mocked(skillsApi.reviewSkillCategory).mockResolvedValue('Framework, AI');
+        const { result } = renderHook(() => useEditSkillForm({ skill: mockSkill, onSave: vi.fn() }), { wrapper });
+        await act(async () => { await result.current.handleReviewCategory(); });
+        expect(skillsApi.reviewSkillCategory).toHaveBeenCalledWith('React');
+        expect(result.current.category).toBe('Framework, AI');
+        expect(result.current.isReviewingCategory).toBe(false);
     });
 
     it('should handle reload and keyboard events', async () => {

@@ -16,7 +16,7 @@ records stay queryable:
 
 Console output goes to stdout, and every record is mirrored to a JSONL file under
 `COMMONLIB_LOG_DIR` named after the app. Configuration environment variables, all shared with
-`commonlib.log_writer`; the `AI_ENRICH_*` names predate the modules that share this
+`commonlib.log.log_writer`; the `AI_ENRICH_*` names predate the modules that share this
 library and are read as deprecated aliases.
 
 | Variable | Default | Meaning |
@@ -55,17 +55,22 @@ with no app frame above it. Passing `module=` as a log field is therefore a bug,
 overwrites the value (hence `source_module` in `dashboard_repository`). `job_id` is bound
 once per unit of work with `job_log_context`, so records emitted by shared helpers such as
 `commonlib.sql.query_executor` carry the same id as the call sites around them.
+
+`thread_id` is stamped on every record from `threading.get_ident()`, so parallel workers
+can be told apart in the log stream; the console renderer shows it as a prefix after the
+level.
 """
 import os
 import sys
+import threading
 
 import structlog
 
 from commonlib.console_render import CONSOLE_MESSAGE, color_enabled  # noqa: F401 - re-exported: apps/scrapper/scrapper/main.py and the observability tests import them from here
 from commonlib.console_render import render_console, set_console_mode, split_console_text
 from commonlib.environmentUtil import getEnv
-from commonlib.log_context import job_log_context, keyword_log_context  # noqa: F401 - re-exported: call sites take the entry point as this module
-from commonlib.log_writer import get_log_dir, make_jsonl_writer
+from commonlib.log.log_context import job_log_context, keyword_log_context  # noqa: F401 - re-exported: call sites take the entry point as this module
+from commonlib.log.log_writer import get_log_dir, make_jsonl_writer
 from commonlib.remote_log_writer import remote_log_processor
 
 DEFAULT_LOG_LEVEL = 20
@@ -126,6 +131,12 @@ def stamp_caller_module(logger, method_name, event_dict: dict) -> dict:  # noqa:
     return event_dict
 
 
+def stamp_thread_id(logger, method_name, event_dict: dict) -> dict:  # noqa: ARG001 - structlog processor signature
+    """Stamp the id of the thread that emitted the record."""
+    event_dict.setdefault("thread_id", threading.get_ident())
+    return event_dict
+
+
 def configure_logging(app_name: str | None = None, console: str | None = None) -> str:
     """Configure structlog once and name the JSONL output after `app_name`.
 
@@ -149,6 +160,7 @@ def configure_logging(app_name: str | None = None, console: str | None = None) -
         processors=[
             structlog.contextvars.merge_contextvars,
             stamp_caller_module,
+            stamp_thread_id,
             structlog.processors.add_log_level,
             structlog.processors.TimeStamper(fmt="iso", key="timestamp"),
             structlog.processors.format_exc_info,
@@ -169,10 +181,17 @@ def configure_logging(app_name: str | None = None, console: str | None = None) -
 def get_logger(name: str) -> structlog.stdlib.BoundLogger:
     """Return a logger that falls back to `name` in its `module` field.
 
-    The name is bound explicitly because `structlog.get_logger(name)` passes it to the
-    logger factory, and `PrintLoggerFactory` discards it. `stamp_caller_module` normally
+    The name is bound explicitly because `structlog.get_logger(name)` passes it to
+    the logger factory, and `PrintLoggerFactory` discards it. `stamp_caller_module` normally
     replaces it with the calling app module, so this is the value used only when the
     record has no app frame above it.
     """
     configure_logging()
     return structlog.get_logger().bind(module=name)
+
+
+def log_batch_inference_start(logger, *, batch_size: int, batch_type: str, current: int | None = None, total: int | None = None) -> None:
+    """Log the start of one model call, with item progress when the caller knows it."""
+    progress = {"current": current, "total": total} if total is not None else {}
+    logger.info("batch.inference_start", batch_size=batch_size, type=batch_type, **progress)
+

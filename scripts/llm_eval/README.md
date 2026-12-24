@@ -17,9 +17,9 @@ uv run --project ../apps/aiEnrich python -m llm_eval.cli run --backend groq --ti
 
 The centralized launcher wraps the same commands: `./scripts/llm-eval.sh` / `scripts\llm-eval.bat` with no argument asks which of the three tiers to run (`failure`, `core`, `extra`) and then which model, listing the tags on the reachable Ollama server with the configured worker model as the Enter default. A tier name runs it directly (extra arguments are forwarded, e.g. `core --model qwen3.5:4b`), and any other argument is forwarded to `llm_eval.cli` (`status`, `models`, `run ...`).
 
-`models` prints one id per line; `models --out file` writes them to a file instead, which is how the launchers fill the picker without mixing in log output. The ids come from `commonlib.cloud_llm.list_models`, the same helper behind the Settings model lists, so the picker shows what that machine really has.
+`models` prints one id per line; `models --out file` writes them to a file instead, which is how the launchers fill the picker without mixing in log output. The ids come from `commonlib.cloud.cloud_llm.list_models`, the same helper behind the Settings model lists, so the picker shows what that machine really has.
 
-`run` prints the model next to the deterministic baseline on the same cases: modality and salary come from the extractors the workers already apply (`commonlib.modality_extractor`, `aiEnrich.salary_candidates`), so the report answers "does the model add anything over the rules?". Predictions are saved under `runs/` for comparison between models.
+`run` prints the model next to the deterministic baseline on the same cases: modality and salary come from the extractors the workers already apply (`commonlib.modality_extractor`, `aiEnrich.salary.salary_candidates`), so the report answers "does the model add anything over the rules?". Predictions are saved under `runs/` for comparison between models.
 
 For `--backend ollama` the harness resolves one reachable server before the first case and reuses it (`host.docker.internal` from the env files is container-only, so on the host it falls back to `localhost`). Pass `--ollama-url http://my-lan-box:11434` to pin a different server; the run stops early when none answers.
 

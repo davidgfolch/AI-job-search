@@ -14,6 +14,7 @@ export default function Dashboard() {
     const runningCount = data.services.filter(s => s.status === 'running').length;
     const totalCount = data.services.length;
     const refreshedAt = data.timestamp ? new Date(data.timestamp).toLocaleString() : '-';
+    const ollamaModules = new Map((data.ollama?.modules ?? []).map(module => [module.name, module]));
 
     return (
         <>
@@ -49,11 +50,11 @@ export default function Dashboard() {
                     </div>
                 </div>
 
-                <InfrastructurePanel entries={data.infrastructure ?? []} />
+                <InfrastructurePanel entries={(data.infrastructure ?? []).filter(entry => entry.kind !== 'ollama')} />
 
                 <div className="dashboard-services-grid">
                     {data.services.map(service => (
-                        <ServiceCard key={service.name} service={service} />
+                        <ServiceCard key={service.name} service={service} ollama={ollamaModules.get(service.name)} />
                     ))}
                 </div>
 

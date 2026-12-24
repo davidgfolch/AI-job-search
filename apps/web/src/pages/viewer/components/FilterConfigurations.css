@@ -227,23 +227,6 @@
     font-weight: 500;
 }
 
-.pinned-config-badges {
-    display: flex;
-    gap: 0.25rem;
-    font-size: 0.85rem;
-}
-
-.pinned-config-unpin {
-    background: none;
-    border: none;
-    color: var(--text-tertiary);
-    cursor: pointer;
-    font-size: 1.25rem;
-    line-height: 1;
-    padding: 0 0.25rem;
-    transition: color 0.2s;
-}
-
 
 .toggle-button {
     padding: 0.4rem 0.8rem;

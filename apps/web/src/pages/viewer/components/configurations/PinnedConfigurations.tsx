@@ -8,12 +8,11 @@ import ShortcutBadge from '../ShortcutBadge';
 interface PinnedConfigurationsProps {
     pinnedConfigs: FilterConfig[];
     onLoad: (config: FilterConfig) => void;
-    onUnpin: (name: string) => void;
     results?: Record<string, WatcherResult>;
     selectedConfigName?: string;
 }
 
-export function PinnedConfigurations({ pinnedConfigs, onLoad, onUnpin, results = {}, selectedConfigName }: PinnedConfigurationsProps) {
+export function PinnedConfigurations({ pinnedConfigs, onLoad, results = {}, selectedConfigName }: PinnedConfigurationsProps) {
     const { modifierPressed } = useShortcuts();
     const [collapsed, setCollapsed] = useState(false);
     if (pinnedConfigs.length === 0) {
@@ -48,18 +47,7 @@ export function PinnedConfigurations({ pinnedConfigs, onLoad, onUnpin, results =
                                 {hasNew && <span className="watcher-badge-inline watcher-badge-inline--new">+{result.newItems}</span>}
                                 {hasRemoved && <span className="watcher-badge-inline watcher-badge-inline--removed">-{result.removedItems}</span>}
                             </span>
-                            <span className="pinned-config-badges">
-                                {config.statistics !== false && <span title="Included in Statistics">📈</span>}
-                                {config.watched && <span title="Watched">🔔</span>}
-                            </span>
                             <ShortcutBadge display={shortcutDisplay} visible={modifierPressed} />
-                        </button>
-                        <button
-                            className="pinned-config-unpin"
-                            onClick={() => onUnpin(config.name)}
-                            title="Unpin"
-                        >
-                            ×
                         </button>
                     </div>
                 );

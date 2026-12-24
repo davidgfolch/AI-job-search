@@ -7,11 +7,11 @@ is the only entry point that accepts a backend and a model without reading them
 from the environment.
 
 Targets come from the shared registry, never from a list kept here:
-`commonlib.cloud_llm.PROVIDERS` for the cloud providers and the `ollama`
+`commonlib.cloud.cloud_llm.PROVIDERS` for the cloud providers and the `ollama`
 pseudo-provider for a local server.
 """
-from commonlib.cloud_llm import PROVIDERS, is_cloud
-from commonlib.ollama_probe import resolve_ollama_url
+from commonlib.cloud.cloud_llm import PROVIDERS, is_cloud
+from commonlib.ollama.ollama_probe import resolve_ollama_url
 
 from aiEnrich.aiEnrich_config import get_llm_backend, get_model, get_ollama_base_url, get_provider_model
 from aiEnrich.companyExtractor import build_company_prompt

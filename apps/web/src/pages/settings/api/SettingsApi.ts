@@ -14,7 +14,8 @@ export interface ScrapperStateUpdateDto {
 
 export type ProviderModel = { id: string; label: string; free: boolean };
 export type ProviderModels = { provider: string; models: ProviderModel[]; source: string; cached: boolean; fetched_at: number | null };
-export type OllamaDiscoveryModule = { module: string; label: string; envKey: string; configured: string; auto: boolean; candidates: string[]; resolvedUrl: string | null; serverIp: string | null; isLan: boolean; reachable: boolean; discoveryEnabled: boolean; lastKnownUrl: string | null; options: string[] };
+export type OllamaServer = { url: string; ip: string; isLan: boolean; disabled?: boolean };
+export type OllamaDiscoveryModule = { module: string; label: string; envKey: string; configured: string; auto: boolean; candidates: string[]; resolvedUrl: string | null; serverIp: string | null; isLan: boolean; reachable: boolean; discoveryEnabled: boolean; lastKnownUrl: string | null; options: string[]; resolvedModel?: string; suggested?: string; available?: OllamaServer[] };
 export type MysqlDiscovery = { envKey: string; configured: string; auto: boolean; candidates: string[]; resolvedHost: string | null; reachable: boolean; options: string[]; persisted: boolean; persistedValue: string | null };
 
 export const settingsApi = {
@@ -38,8 +39,8 @@ export const settingsApi = {
         return response.data;
     },
 
-    getOllamaDiscovery: async (): Promise<{ modules: OllamaDiscoveryModule[] }> => {
-        const response = await apiClient.get<{ modules: OllamaDiscoveryModule[] }>('/settings/ollama-discovery');
+    getOllamaDiscovery: async (): Promise<{ modules: OllamaDiscoveryModule[]; available?: OllamaServer[]; disabledServers?: string[] }> => {
+        const response = await apiClient.get<{ modules: OllamaDiscoveryModule[]; available?: OllamaServer[]; disabledServers?: string[] }>('/settings/ollama-discovery');
         return response.data;
     },
 

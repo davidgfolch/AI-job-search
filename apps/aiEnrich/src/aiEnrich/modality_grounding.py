@@ -13,13 +13,18 @@ from commonlib.modality_extractor import extract_modalities
 
 
 def resolve_modality(result: dict, title: str, location: str, markdown: str, log=None) -> dict:
-    """Store the deterministic modality in `result`; keep the model's value when no cue is found.
+    """Store the deterministic modality in `result`; drop a model-only guess with no text cue.
 
-    An empty deterministic result leaves the model's value untouched (``None`` or ``[]``
-    included), so the repository's COALESCE still keeps the scrape-time value in that case.
+    An empty deterministic result means the offer states no recognisable arrangement, so a
+    model value is a hallucination risk (e.g. REMOTE on an on-site offer) and is cleared.
     """
     deterministic = extract_modalities(title, location, markdown)
     if not deterministic:
+        model_value = result.get("modality") or []
+        if model_value:
+            if log is not None:
+                log.info("ai.modality_cleared", model=model_value)
+            result["modality"] = []
         return result
     model_value = result.get("modality") or []
     if model_value and list(model_value) != deterministic and log is not None:

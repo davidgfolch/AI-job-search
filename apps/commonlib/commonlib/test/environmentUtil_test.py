@@ -8,7 +8,6 @@ from commonlib.environmentUtil import (
 import commonlib.environmentUtil as envUtil
 from commonlib.test.environmentEnvFiles import patched_env_all_paths, patched_env_local, patched_modified_paths
 
-
 class TestEnvironmentUtil:
     def test_getEnvModified_exists(self):
         with patched_modified_paths(env_mtime=12345.0):
@@ -133,7 +132,8 @@ class TestEnvironmentUtil:
     @patch('commonlib.envWriteUtil.set_key')
     @patch('commonlib.environmentUtil.load_dotenv')
     @patch('commonlib.environmentUtil.getEnvModified')
-    def test_setEnv_new_file(self, mock_get_mod, mock_load, mock_set_key):
+    @patch('commonlib.environmentUtil.dotenv_values', return_value={})
+    def test_setEnv_new_file(self, mock_dotenv_values, mock_get_mod, mock_load, mock_set_key):
         m_open = mock_open()
         with patched_env_local(False), patch('builtins.open', m_open):
             mock_get_mod.return_value = 400
@@ -154,7 +154,8 @@ class TestEnvironmentUtil:
     @patch('commonlib.envWriteUtil.set_key')
     @patch('commonlib.environmentUtil.load_dotenv')
     @patch('commonlib.environmentUtil.getEnvModified')
-    def test_setEnvBulk_new_file(self, mock_get_mod, mock_load, mock_set_key):
+    @patch('commonlib.environmentUtil.dotenv_values', return_value={})
+    def test_setEnvBulk_new_file(self, mock_dotenv_values, mock_get_mod, mock_load, mock_set_key):
         m_open = mock_open()
         with patched_env_local(False), patch('builtins.open', m_open):
             mock_get_mod.return_value = 600
@@ -182,17 +183,18 @@ class TestEnvironmentUtil:
             setEnvBulk({'COMMONLIB_MONGO_URI': 'mongodb://localhost:27017/'})
         assert os.environ['COMMONLIB_MONGO_URI'] == 'mongodb://mongo_db:27017/'
 
-
+@patch('commonlib.environmentUtil.remove_keys')
 @patch('commonlib.environmentUtil.set_keys')
 @patch('commonlib.environmentUtil.load_dotenv')
 @patch('commonlib.environmentUtil.getEnvModified', return_value=700)
-def test_env_updates_route_secret_keys_to_secrets_file(mock_get_mod, mock_load, mock_set_keys):
+@patch('commonlib.environmentUtil.dotenv_values', return_value={'AI_FORM_PROVIDER': 'same'})
+def test_env_updates_keep_local_only_and_route_secrets(mock_vals, mock_get_mod, mock_load, mock_set_keys, mock_remove_keys):
     with patch.object(envUtil, '_secret_env_keys', return_value={'COMMONLIB_OPENAI_API_KEY'}), \
          patch('commonlib.environmentUtil.ENV_LOCAL_PATH') as local_path, \
          patch('commonlib.environmentUtil.ENV_SECRETS_PATH') as secrets_path:
         local_path.exists.return_value = secrets_path.exists.return_value = True
-        setEnvBulk({'AI_FORM_PROVIDER': 'openai', 'COMMONLIB_OPENAI_API_KEY': 'sk-test'})
+        setEnvBulk({'AI_FORM_PROVIDER': 'same', 'OTHER': 'new', 'COMMONLIB_OPENAI_API_KEY': 'sk-test'})
+        mock_remove_keys.assert_called_once_with(local_path, {'AI_FORM_PROVIDER'})
         assert [call.args[0] for call in mock_set_keys.call_args_list] == [local_path, secrets_path]
-        assert mock_set_keys.call_args_list[0].args[1] == {'AI_FORM_PROVIDER': 'openai'}
+        assert mock_set_keys.call_args_list[0].args[1] == {'OTHER': 'new'}
         assert mock_set_keys.call_args_list[1].args[1] == {'COMMONLIB_OPENAI_API_KEY': 'sk-test'}
-

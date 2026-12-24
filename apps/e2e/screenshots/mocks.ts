@@ -150,7 +150,7 @@ const MOCK_SKILLS = [
 ];
 
 export async function setupSkillsMocks(page: Page): Promise<void> {
-    await page.route(/^https?:\/\/[^/]+\/api\/skills.*/, route => route.fulfill({ json: MOCK_SKILLS }));
+    await page.route(/^https?:\/\/[^/]+\/api\/skills.*/, route => route.fulfill({ json: { items: MOCK_SKILLS, total: MOCK_SKILLS.length, page: 1, size: 100 } }));
 }
 
 export async function setupDashboardMocks(page: Page): Promise<void> {
