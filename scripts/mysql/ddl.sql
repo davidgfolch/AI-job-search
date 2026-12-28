@@ -234,11 +234,4 @@ ALTER TABLE jobs ADD INDEX idx_jobs_pending_created (ai_enriched, created);
 --
 ALTER TABLE job_snapshots ADD INDEX idx_snapshots_original_created_at (original_created_at, platform);
 
---
--- Migration: persist job skills on snapshots for skill-demand statistics.
--- Snapshots created before this migration keep NULL (no backfill possible).
---
-ALTER TABLE job_snapshots ADD COLUMN required_technologies VARCHAR(1000) DEFAULT NULL;
-ALTER TABLE job_snapshots ADD COLUMN optional_technologies VARCHAR(1000) DEFAULT NULL;
-
 
