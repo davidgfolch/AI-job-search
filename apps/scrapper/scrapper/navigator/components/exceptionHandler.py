@@ -8,7 +8,7 @@ CSS_SEL_PASSCODE_ERROR = "#label-passcode-input-error"
 CSS_SEL_CLOUDFLARE = 'iframe[src*="challenges.cloudflare"], .cf-turnstile, #challenge-running, #cf-challenge-running'
 
 
-@retry(retries=60, delay=1, raiseException=False, stackTrace=StackTrace.NEVER)
+@retry(retries=60, delay=1, stackTrace=StackTrace.NEVER)
 def wait_for_cloudflare_filter(selenium, email_css_selector):
     if selenium.waitUntil_presenceLocatedElement_noError(email_css_selector) or \
         selenium.waitUntil_presenceLocatedElement_noError('#AccountMenu'):
@@ -16,7 +16,7 @@ def wait_for_cloudflare_filter(selenium, email_css_selector):
     raise Exception("Could not login because cloudFlare security filter was not resolved")
 
 
-@retry(retries=60, delay=2, raiseException=False, stackTrace=StackTrace.NEVER)
+@retry(retries=60, delay=2, stackTrace=StackTrace.NEVER)
 def wait_for_cloudflare_challenge(selenium):
     title = str(selenium.getTitle() or '').lower()
     if selenium.getElms(CSS_SEL_CLOUDFLARE) or 'just a moment' in title:
