@@ -97,6 +97,7 @@ class TestIndeedScraplingExecutor:
             mock_nav.get_job_data.return_value = ("Title", "Company", "Location", "60k", "http://u", "<html></html>")
             mock_nav.check_easy_apply.return_value = False
             mock_nav.is_delisted.return_value = False
+            mock_nav.is_bot_redirect.return_value = False
             mock_svc.job_exists_in_db.return_value = (None, False)
             mock_svc.process_job.return_value = True
             
@@ -110,8 +111,37 @@ class TestIndeedScraplingExecutor:
             mock_svc = MagicMock(spec=IndeedService)
             executor.service = mock_svc
             mock_nav.is_delisted.return_value = True
+            mock_nav.is_bot_redirect.return_value = False
             mock_svc.job_exists_in_db.return_value = (None, False)
             assert executor._load_and_process_row("http://u") is False
             mock_nav.load_job_detail.assert_called_once_with("http://u")
             mock_nav.get_job_data.assert_not_called()
+
+    def test_load_and_process_row_bot_redirect(self, mock_selenium, mock_persistence_manager, mock_env_vars):
+        with patch('scrapper.executor.IndeedScraplingExecutor.IndeedScraplingNavigator'):
+            executor = IndeedScraplingExecutor(mock_selenium, mock_persistence_manager, False)
+            mock_nav = executor.navigator
+            mock_svc = MagicMock(spec=IndeedService)
+            executor.service = mock_svc
+            mock_nav.is_bot_redirect.return_value = True
+            mock_svc.job_exists_in_db.return_value = (None, False)
+            assert executor._load_and_process_row("http://u") is False
+            mock_nav.get_job_data.assert_not_called()
+            mock_svc.process_job.assert_not_called()
+
+    def test_load_and_process_row_validation_failure_is_warning(self, mock_selenium, mock_persistence_manager, mock_env_vars):
+        with patch('scrapper.executor.IndeedScraplingExecutor.IndeedScraplingNavigator'), \
+             patch('scrapper.executor.IndeedScraplingExecutor.logger') as mock_logger:
+            executor = IndeedScraplingExecutor(mock_selenium, mock_persistence_manager, False)
+            mock_nav = executor.navigator
+            mock_nav.is_bot_redirect.return_value = False
+            mock_nav.is_delisted.return_value = False
+            mock_nav.get_current_job_url.return_value = "http://u"
+            mock_nav.get_job_data.return_value = ("Title", "Company", "Location", "60k", "http://u", "<html></html>")
+            executor.service = MagicMock(spec=IndeedService)
+            executor.service.job_exists_in_db.return_value = (None, False)
+            executor.service.process_job.return_value = False
+            assert executor._load_and_process_row("http://u") is False
+            mock_logger.warning.assert_called_once()
+            mock_logger.error.assert_not_called()
             

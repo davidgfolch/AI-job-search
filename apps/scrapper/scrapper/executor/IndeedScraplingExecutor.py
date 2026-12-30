@@ -1,6 +1,6 @@
 import math
 from commonlib.observability import get_logger
-from commonlib.terminalColor import green, yellow, red
+from commonlib.terminalColor import green, yellow
 from commonlib.decorator.retry import retry
 from ..core import baseScrapper
 from ..core.utils import debug
@@ -109,6 +109,10 @@ class IndeedScraplingExecutor(BaseExecutor):
                 logger.info("indeed.scrapling.job.already_exists", job_id=jobId, console=yellow(f"Job id={jobId} already exists in DB, IGNORED."), end="")
                 return False
             self.navigator.load_job_detail(initial_url)
+            if self.navigator.is_bot_redirect():
+                logger.warning("indeed.scrapling.job.bot_redirect_skipped", url=initial_url,
+                               console=yellow("Indeed bot-detection redirect, skipping."))
+                return False
             if self.navigator.is_delisted():
                 logger.info("indeed.scrapling.job.delisted_skipped", url=initial_url, console=yellow("Delisted job page, skipping."))
                 return False
@@ -119,7 +123,7 @@ class IndeedScraplingExecutor(BaseExecutor):
 
         if not ignore:
             if not self._process_row(url):
-                logger.error("indeed.scrapling.job.validation_failed", console=red("Validation failed"))
+                logger.warning("indeed.scrapling.job.validation_failed", console=yellow("Validation failed"))
                 return False
             return True
         return False

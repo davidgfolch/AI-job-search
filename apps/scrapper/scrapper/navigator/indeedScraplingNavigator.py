@@ -1,6 +1,6 @@
 import re
 from typing import List, Tuple
-from urllib.parse import quote, parse_qs, urlparse
+from urllib.parse import quote, parse_qs, parse_qsl, urlencode, urlparse, urlunparse
 
 from commonlib.observability import get_logger
 from commonlib.stringUtil import join
@@ -22,6 +22,7 @@ class IndeedScraplingNavigator(BaseNavigator):
         scrapling_service = ScraplingService(proxies, debug)
         super().__init__(scrapling_service, debug)
         self.scrapling_service: ScraplingService = scrapling_service
+        self._search_url = ""
 
     def checkNoResults(self):
         if not self.current_page:
@@ -57,6 +58,7 @@ class IndeedScraplingNavigator(BaseNavigator):
                 logger.warning("indeed.scrapling.redirect_persisted", action="session_reset", console=yellow("Still redirected. Resetting session..."))
                 self.scrapling_service.reset_session()
                 self.current_page = self.scrapling_service.fetch_with_retry(url)
+        self._search_url = self.current_page.url
         if self.debug:
             logger.debug("indeed.scrapling.search_context", url=self.current_page.url, page_title=self.current_page.css('title::text').get(),
                           console=f'DEBUG: Current URL after search: {self.current_page.url}\n'
@@ -96,6 +98,7 @@ class IndeedScraplingNavigator(BaseNavigator):
             url = self.current_page.url
             url = re.sub(r"&start=\d+", f"&start={start_num}", url) if "&start=" in url else url + f"&start={start_num}"
             self.current_page = self.scrapling_service.fetch(url)
+            self._search_url = self.current_page.url
         return start_page
 
     def get_page_job_links(self) -> List[str]:
@@ -121,16 +124,34 @@ class IndeedScraplingNavigator(BaseNavigator):
             return False
         url = "https://es.indeed.com" + href if href.startswith("/") else href
         self.current_page = self.scrapling_service.fetch(url)
+        self._search_url = self.current_page.url
         return True
 
     def scroll_jobs_list(self, idx: int):
         pass
 
+    def _detail_url(self, url: str) -> str:
+        params = parse_qs(urlparse(url).query)
+        job_id = next((params[key][0] for key in ("jk", "vjk") if params.get(key)), None)
+        if not job_id or not self._search_url:
+            return url
+        parsed = urlparse(self._search_url)
+        query = [(key, value) for key, value in parse_qsl(parsed.query) if key not in ("jk", "vjk", "start")]
+        query.append(("vjk", job_id))
+        return urlunparse(parsed._replace(query=urlencode(query)))
+
+    def is_bot_redirect(self) -> bool:
+        if not self.current_page:
+            return False
+        url = self.current_page.url or ""
+        return "secure.indeed.com" in url or "from=bot-detection" in url
+
     def load_job_detail(self, url: str):
-        if self.current_page and self.current_page.url == url:
+        detail_url = self._detail_url(url)
+        if self.current_page and self.current_page.url == detail_url:
             return
-        logger.info("indeed.scrapling.detail_loading", url=url, console=yellow(f"loading detail: {url}...") if self.debug else yellow("loading..."))
-        self.current_page = self.scrapling_service.fetch(url)
+        logger.info("indeed.scrapling.detail_loading", url=detail_url, console=yellow(f"loading detail: {detail_url}...") if self.debug else yellow("loading..."))
+        self.current_page = self.scrapling_service.fetch(detail_url)
 
     def get_current_job_url(self) -> str:
         return self.current_page.url if self.current_page else ""
