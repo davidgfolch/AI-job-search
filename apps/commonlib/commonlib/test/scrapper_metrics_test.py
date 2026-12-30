@@ -116,3 +116,39 @@ def test_ignores_invalid_lines_and_missing_site(tmp_path):
     )
     output = build_scrapper_metrics(str(tmp_path)).decode()
     assert "scrapper_jobs_inserted_total{" not in output
+
+
+def _sample(output, metric, site="Linkedin"):
+    prefix = f'{metric}{{site="{site}"}} '
+    for line in output.splitlines():
+        if line.startswith(prefix):
+            return float(line[len(prefix):])
+    return None
+
+
+def _rotate(tmp_path, entries):
+    for i in range(5, 0, -1):
+        src = tmp_path / ("scrapper.jsonl" if i == 1 else f"scrapper.jsonl.{i - 1}")
+        if src.exists():
+            src.replace(tmp_path / f"scrapper.jsonl.{i}")
+    _write_log(tmp_path / "scrapper.jsonl", entries)
+
+
+@pytest.mark.parametrize("event,extra,metric", [
+    ("linkedin.job.inserted", {}, "scrapper_jobs_inserted_total"),
+    ("linkedin.job.duplicated", {}, "scrapper_jobs_duplicated_inserted_total"),
+    ("linkedin.job.processing", {}, "scrapper_jobs_processed_total"),
+    ("scraper.results_loaded", {"loaded": 5}, "scrapper_results_loaded_total"),
+    ("linkedin.job.failed", {"level": "error"}, "scrapper_errors_total"),
+])
+def test_counters_are_monotonic_across_rotations(tmp_path, event, extra, metric):
+    log_dir = str(tmp_path)
+    increment = extra.get("loaded", 1)
+    _rotate(tmp_path, [_entry(event, scrapper="Linkedin", timestamp="2026-12-30T12:00:00Z", **extra)])
+    first = build_scrapper_metrics(log_dir).decode()
+    assert _sample(first, metric) == increment
+    assert _sample(build_scrapper_metrics(log_dir).decode(), metric) == increment
+    for n in range(7):
+        ts = f"2026-12-30T12:00:{n + 1:02d}Z"
+        _rotate(tmp_path, [_entry(event, scrapper="Linkedin", timestamp=ts, **extra)])
+        assert _sample(build_scrapper_metrics(log_dir).decode(), metric) == increment * (2 + n)

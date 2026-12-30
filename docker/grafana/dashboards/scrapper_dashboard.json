@@ -57,7 +57,7 @@
               "transformations": []
             }
           },
-          "description": "New jobs inserted across all sites in the retained scrapper log window",
+          "description": "New jobs inserted across all sites since backend start",
           "id": 1,
           "links": [],
           "title": "Total Jobs Inserted",
@@ -285,7 +285,7 @@
               "transformations": []
             }
           },
-          "description": "New jobs inserted per site in the retained scrapper log window",
+          "description": "New jobs inserted per site since backend start",
           "id": 5,
           "links": [],
           "title": "Jobs Inserted by Site",
@@ -571,7 +571,7 @@
               "transformations": []
             }
           },
-          "description": "Per-site counts over the retained scrapper log window (last 6 rotated scrapper.jsonl files). Duplicates = unique job IDs skipped as already in the DB (not repeat sightings of the same job across keywords/runs). Inserted Duplicates = new rows inserted with a duplicated_id pointing to an existing similar job, already included in Inserted.",
+          "description": "Per-site cumulative counts since backend start (Processed, Inserted, Inserted Duplicates, Results Loaded, Errors) and retained log-window counts (Duplicates = unique job IDs skipped as already in the DB, Results Found = max per keyword) across the last 6 rotated scrapper.jsonl files. Inserted Duplicates = new rows inserted with a duplicated_id pointing to an existing similar job, already included in Inserted.",
           "id": 9,
           "links": [],
           "title": "Scrapping Summary by Site",
