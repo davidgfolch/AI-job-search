@@ -78,7 +78,6 @@ class GlassdoorAuthenticator:
         except Exception:
             logger.info("glassdoor.auth.no_cookie_banner", console="No cookie consent banner found in popup, continuing...")
 
-    @retry(delay=1)
     def _get_otp_code(self):
         sleep(5, 5)
         logger.info("glassdoor.auth.gmail_connecting", console="Connecting to Gmail IMAP to retrieve OTP code...")
