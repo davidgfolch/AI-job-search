@@ -48,17 +48,48 @@ def _resolve_ollama_url() -> str:
         logIdleWait(cyan('Ollama unreachable, retrying... '), '10s', "ai.retry_wait", reason="backend_unavailable")
 
 
+def _wait_idle(repository: SkillRepository, scheduler: LearningPathScheduler) -> None:
+    if scheduler.deferred:
+        # The backfill already recorded `skill.learning_path.deferred` for this cycle.
+        idleWait(cyan('Ollama busy, waiting for a free slot.'), '3s')
+        return
+    reason = "priority_request" if repository.has_requested_enrichment() else "unverified_backlog" if repository.has_unverified_skills() else "pending_enrichment" if repository.has_pending_enrichment() else None
+    if reason:
+        logger.info("skill.loop_waiting", operation="enrich-skill", reason=reason)
+    idleWait(cyan('All skills enriched.'), '10s')
+
+
+def _run_cycle(repository: SkillRepository, ollama_base_url, scheduler, category_scheduler, duplicate_scheduler) -> bool:
+    if enrich_skills(repository, ollama_base_url=ollama_base_url) > 0:
+        return True
+    if get_dedup_enabled() and duplicate_scheduler.ready():
+        if review_duplicate_skills(repository, ollama_base_url=ollama_base_url, scheduler=duplicate_scheduler) > 0:
+            return True
+    else:
+        duplicate_scheduler.note_stopped()
+    if enrich_auto_pending(repository, ollama_base_url=ollama_base_url) > 0:
+        return True
+    if should_run_learning_paths(scheduler):
+        if enrich_learning_paths(repository, ollama_base_url=ollama_base_url, scheduler=scheduler) > 0:
+            return True
+    else:
+        scheduler.note_stopped()
+    if get_category_review_enabled() and category_scheduler.ready():
+        if enrich_skill_categories(repository, ollama_base_url=ollama_base_url, scheduler=category_scheduler) > 0:
+            return True
+    else:
+        category_scheduler.note_stopped()
+    return False
+
+
 def run():
     logger.info("startup", version=_v('aiEnrichSkill'))
-
     if not get_enabled():
         logger.info("disabled")
         return
-
     wait_for_db(log=logger)
     active_backend = get_backend()
     ollama_base_url = _resolve_ollama_url() if active_backend == "ollama" else get_ollama_base_url()
-
     scheduler = LearningPathScheduler()
     category_scheduler = CategoryReviewScheduler()
     duplicate_scheduler = DuplicateReviewScheduler()
@@ -72,38 +103,7 @@ def run():
                     ollama_base_url = _resolve_ollama_url()
             collector.record_heartbeat("aiEnrichSkill")
             repository = SkillRepository(mysql)
-            count = enrich_skills(repository, ollama_base_url=ollama_base_url)
-            if count > 0:
-                collector.persist()
-                continue
-            if get_dedup_enabled() and duplicate_scheduler.ready():
-                processed = review_duplicate_skills(repository, ollama_base_url=ollama_base_url, scheduler=duplicate_scheduler)
-                if processed > 0:
-                    collector.persist()
-                    continue
-            else:
-                duplicate_scheduler.note_stopped()
-            count = enrich_auto_pending(repository, ollama_base_url=ollama_base_url)
-            if count > 0:
-                collector.persist()
-                continue
-            if should_run_learning_paths(scheduler):
-                paths = enrich_learning_paths(repository, ollama_base_url=ollama_base_url, scheduler=scheduler)
-                if paths > 0:
-                    collector.persist()
-                    continue
-            else:
-                scheduler.note_stopped()
-            if get_category_review_enabled() and category_scheduler.ready():
-                reviewed = enrich_skill_categories(repository, ollama_base_url=ollama_base_url, scheduler=category_scheduler)
-                if reviewed > 0:
-                    collector.persist()
-                    continue
-            else:
-                category_scheduler.note_stopped()
+            did_work = _run_cycle(repository, ollama_base_url, scheduler, category_scheduler, duplicate_scheduler)
             collector.persist()
-            if scheduler.deferred:
-                # The backfill already recorded `skill.learning_path.deferred` for this cycle.
-                idleWait(cyan('Ollama busy, waiting for a free slot.'), '3s')
-            else:
-                idleWait(cyan('All skills enriched.'), '10s')
+            if not did_work:
+                _wait_idle(repository, scheduler)

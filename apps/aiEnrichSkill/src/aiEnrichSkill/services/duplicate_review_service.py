@@ -89,7 +89,7 @@ def review_duplicate_skills(repository: SkillRepository, ollama_base_url: Option
         return 0
     while len(pending) > 0:
         if repository.has_requested_enrichment():
-            logger.info("skill.dedup.yielded", operation="dedup-skill", reason="priority_request")
+            logger.debug("skill.dedup.yielded", operation="dedup-skill", reason="priority_request")
             scheduler.note_stopped()
             return 0
         names = _unique_names([*repository.fetch_all_skill_names(), *pending])
@@ -109,7 +109,7 @@ def review_duplicate_skills(repository: SkillRepository, ollama_base_url: Option
                 else:
                     raw = generate_duplicate_pairs(names, pending, ollama_base_url)
             if local_hf and not raw and repository.has_requested_enrichment():
-                logger.info("skill.dedup.yielded", operation="dedup-skill", reason="priority_work")
+                logger.debug("skill.dedup.yielded", operation="dedup-skill", reason="priority_work")
                 scheduler.note_stopped()
                 return 0
             pairs = parse_duplicate_pairs(raw, names, pending)

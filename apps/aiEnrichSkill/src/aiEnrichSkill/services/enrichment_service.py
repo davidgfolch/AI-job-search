@@ -81,7 +81,7 @@ def _make_timed_generate(repository, ollama_base_url, phase, repo_lock):
 
     def timed_generate(name, context):
         if _ai_enrich_busy():
-            logger.info("skill.enrich_preempted", operation="enrich-skill", phase=phase, skill=name, reason="aiEnrich_active")
+            logger.debug("skill.enrich_preempted", operation="enrich-skill", phase=phase, skill=name, reason="aiEnrich_active")
             raise BackendUnavailable(name)
         start = time.time()
         skill_categories = load_categories()
@@ -116,10 +116,10 @@ def _enrich_ollama(repository: SkillRepository, ollama_base_url=None, fetch_name
         fetch_names_fn = repository.fetch_requested_skill_names
     # For auto-pending phase, skip if requested work exists (was already handled)
     if phase == "auto_pending" and repository.has_requested_enrichment():
-        logger.info("skill.enrich_preempted", operation="enrich-skill", phase=phase, reason="priority_request")
+        logger.debug("skill.enrich_preempted", operation="enrich-skill", phase=phase, reason="priority_request")
         return 0
     if _ai_enrich_busy():
-        logger.info("skill.enrich_preempted", operation="enrich-skill", phase=phase, reason="aiEnrich_active")
+        logger.debug("skill.enrich_preempted", operation="enrich-skill", phase=phase, reason="aiEnrich_active")
         return 0
 
     if repository.has_pending_enrichment() and not _backend_is_up(ollama_base_url):
@@ -163,10 +163,10 @@ def enrich_auto_pending(repository: SkillRepository, ollama_base_url=None) -> in
     Skips skills with enrich_requested=1 since those were handled in the requested-first phase.
     """
     if repository.has_unverified_skills():
-        logger.info("skill.enrich_preempted", operation="enrich-skill", phase="auto_pending", reason="unverified_backlog")
+        logger.debug("skill.enrich_preempted", operation="enrich-skill", phase="auto_pending", reason="unverified_backlog")
         return 0
     if repository.has_requested_enrichment():
-        logger.info("skill.enrich_preempted", operation="enrich-skill", phase="auto_pending", reason="priority_request")
+        logger.debug("skill.enrich_preempted", operation="enrich-skill", phase="auto_pending", reason="priority_request")
         return 0
     backend = get_backend()
     should_stop = repository.has_unverified_skills
