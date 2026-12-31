@@ -66,11 +66,11 @@ def _enrich_huggingface(repository: SkillRepository, *, fetch_names_fn=None, sho
             )
             count += processed_count
             if has_new_request():
-                logger.info("skill.enrich_preempted", remaining=len(skills) - i - len(batch_items), reason="priority_request")
+                logger.debug("skill.enrich_preempted", remaining=len(skills) - i - len(batch_items), reason="priority_request")
                 preempted = True
                 break
             if should_stop_fn and should_stop_fn():
-                logger.info("skill.enrich_preempted", operation="enrich-skill", remaining=len(skills) - i - len(batch_items), reason="unverified_backlog")
+                logger.debug("skill.enrich_preempted", operation="enrich-skill", remaining=len(skills) - i - len(batch_items), reason="unverified_backlog")
                 return count
         if not preempted:
             return count

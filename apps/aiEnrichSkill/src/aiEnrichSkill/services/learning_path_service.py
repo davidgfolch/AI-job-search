@@ -94,7 +94,7 @@ def _apply_learning_path(repository, name, ollama_base_url, cloud, local_hf, sch
             else:
                 urls = generate_learning_path_ollama(name, context, ollama_base_url)
         if local_hf and not urls and repository.has_pending_enrichment():
-            logger.info("skill.learning_path.yielded", operation="learning-path", skill=name, reason="priority_work")
+            logger.debug("skill.learning_path.yielded", operation="learning-path", skill=name, reason="priority_work")
             scheduler.note_stopped()
             return "yielded"
         learning_path = validate_learning_paths(name, urls)
@@ -139,7 +139,7 @@ def enrich_learning_paths(repository: SkillRepository, ollama_base_url: Optional
         if updated >= batch:
             break
         if repository.has_pending_enrichment():
-            logger.info("skill.learning_path.yielded", operation="learning-path", skill=name, reason="priority_work")
+            logger.debug("skill.learning_path.yielded", operation="learning-path", skill=name, reason="priority_work")
             scheduler.note_stopped()
             break
         result = _apply_learning_path(repository, name, ollama_base_url, cloud, local_hf, scheduler)

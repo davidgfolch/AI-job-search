@@ -1,0 +1,692 @@
+{
+  "apiVersion": "dashboard.grafana.app/v2",
+  "kind": "Dashboard",
+  "metadata": {
+    "name": "scrapper-by-site",
+    "namespace": "default",
+    "uid": "scrapper-by-site"
+  },
+  "spec": {
+    "annotations": [
+      {
+        "kind": "AnnotationQuery",
+        "spec": {
+          "builtIn": true,
+          "enable": true,
+          "hide": true,
+          "iconColor": "rgba(0, 211, 255, 1)",
+          "name": "Annotations & Alerts",
+          "query": {
+            "datasource": {
+              "name": "-- Grafana --"
+            },
+            "group": "grafana",
+            "kind": "DataQuery",
+            "spec": {},
+            "version": "v0"
+          }
+        }
+      }
+    ],
+    "cursorSync": "Off",
+    "editable": true,
+    "elements": {
+      "panel-1": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {"name": "PBFA97CFB590B2093"},
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {"expr": "sum(scrapper_jobs_inserted_total{site=~\"Linkedin|Infojobs|Tecnoempleo|Glassdoor|Indeed\"})", "legendFormat": ""},
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "New jobs inserted across all sites since backend start",
+          "id": 1,
+          "links": [],
+          "title": "Total Jobs Inserted",
+          "vizConfig": {
+            "group": "stat",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {"mode": "thresholds"},
+                  "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": 0}]}
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              }
+            },
+            "version": "13.1.0"
+          }
+        }
+      },
+      "panel-2": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {"name": "PBFA97CFB590B2093"},
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {"expr": "sum(scrapper_jobs_duplicate_total{site=~\"Linkedin|Infojobs|Tecnoempleo|Glassdoor|Indeed\"})", "legendFormat": ""},
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Unique job IDs skipped because they already exist in the DB, counted once per site across the retained scrapper log window (last 6 rotated scrapper.jsonl files). Repeat sightings of the same job across keywords or scheduled runs are not counted. Newly inserted rows flagged as duplicates of an existing job are shown separately as Inserted Duplicates in the summary table.",
+          "id": 2,
+          "links": [],
+          "title": "Total Duplicates",
+          "vizConfig": {
+            "group": "stat",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {"mode": "thresholds"},
+                  "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": 0}]}
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              }
+            },
+            "version": "13.1.0"
+          }
+        }
+      },
+      "panel-3": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {"name": "PBFA97CFB590B2093"},
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {"expr": "sum(scrapper_errors_total{site=~\"Linkedin|Infojobs|Tecnoempleo|Glassdoor|Indeed\"})", "legendFormat": ""},
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Error-level scrapper events across all sites",
+          "id": 3,
+          "links": [],
+          "title": "Total Errors",
+          "vizConfig": {
+            "group": "stat",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {"mode": "thresholds"},
+                  "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": 0}, {"color": "red", "value": 1}]}
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              }
+            },
+            "version": "13.1.0"
+          }
+        }
+      },
+      "panel-4": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {"name": "PBFA97CFB590B2093"},
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {"expr": "count(time() - scrapper_last_activity_timestamp{site=~\"Linkedin|Infojobs|Tecnoempleo|Glassdoor|Indeed\"} < 86400)", "legendFormat": ""},
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Sites with scrapper log activity in the last 24 hours",
+          "id": 4,
+          "links": [],
+          "title": "Sites Active (24h)",
+          "vizConfig": {
+            "group": "stat",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {"mode": "thresholds"},
+                  "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": 0}]}
+                },
+                "overrides": []
+              },
+              "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              }
+            },
+            "version": "13.1.0"
+          }
+        }
+      },
+      "panel-5": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {"name": "PBFA97CFB590B2093"},
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {"expr": "sum by (site) (scrapper_jobs_inserted_total{site=~\"Linkedin|Infojobs|Tecnoempleo|Glassdoor|Indeed\"})", "legendFormat": "{{site}}"},
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "New jobs inserted per site since backend start",
+          "id": 5,
+          "links": [],
+          "title": "Jobs Inserted by Site",
+          "vizConfig": {
+            "group": "bargauge",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {"mode": "palette-classic"},
+                  "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": 0}]}
+                },
+                "overrides": []
+              },
+              "options": {
+                "displayMode": "gradient",
+                "legend": {"calcs": [], "displayMode": "list", "overflow": "ellipsis", "placement": "bottom", "showLegend": false},
+                "maxVizHeight": 300,
+                "minVizHeight": 16,
+                "minVizWidth": 8,
+                "namePlacement": "auto",
+                "orientation": "auto",
+                "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+                "showUnfilled": true,
+                "sizing": "auto",
+                "valueMode": "color"
+              }
+            },
+            "version": "13.1.0"
+          }
+        }
+      },
+      "panel-6": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {"name": "PBFA97CFB590B2093"},
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {"expr": "sum by (site) (scrapper_jobs_duplicate_total{site=~\"Linkedin|Infojobs|Tecnoempleo|Glassdoor|Indeed\"})", "legendFormat": "{{site}}"},
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Unique job IDs skipped as already in the DB per site, counted once per job across the retained scrapper log window (last 6 rotated scrapper.jsonl files). Repeat sightings of the same job across keywords or scheduled runs are not counted; inserted duplicate rows are shown separately in the summary table.",
+          "id": 6,
+          "links": [],
+          "title": "Duplicates by Site",
+          "vizConfig": {
+            "group": "bargauge",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {"mode": "palette-classic"},
+                  "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": 0}]}
+                },
+                "overrides": []
+              },
+              "options": {
+                "displayMode": "gradient",
+                "legend": {"calcs": [], "displayMode": "list", "overflow": "ellipsis", "placement": "bottom", "showLegend": false},
+                "maxVizHeight": 300,
+                "minVizHeight": 16,
+                "minVizWidth": 8,
+                "namePlacement": "auto",
+                "orientation": "auto",
+                "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+                "showUnfilled": true,
+                "sizing": "auto",
+                "valueMode": "color"
+              }
+            },
+            "version": "13.1.0"
+          }
+        }
+      },
+      "panel-7": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {"name": "PBFA97CFB590B2093"},
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {"expr": "increase(scrapper_jobs_inserted_total{site=~\"Linkedin|Infojobs|Tecnoempleo|Glassdoor|Indeed\"}[$__rate_interval])", "legendFormat": "{{site}}"},
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {"maxDataPoints": 500},
+              "transformations": []
+            }
+          },
+          "description": "New jobs inserted per interval by site",
+          "id": 7,
+          "links": [],
+          "title": "Jobs Inserted Over Time by Site",
+          "vizConfig": {
+            "group": "timeseries",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {"mode": "palette-classic", "seriesBy": "max"},
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.9,
+                    "drawStyle": "line",
+                    "fillOpacity": 0,
+                    "gradientMode": "none",
+                    "hideFrom": {"legend": false, "tooltip": false, "viz": false},
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineStyle": {"fill": "solid"},
+                    "lineWidth": 1,
+                    "pointSize": 1,
+                    "scaleDistribution": {"type": "linear"},
+                    "showPoints": "always",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {"group": "A", "mode": "none"},
+                    "thresholdsStyle": {"mode": "off"}
+                  },
+                  "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": 0}]}
+                },
+                "overrides": []
+              },
+              "options": {
+                "annotations": {"clustering": -1, "multiLane": true},
+                "legend": {"calcs": [], "displayMode": "list", "enableFacetedFilter": false, "overflow": "ellipsis", "placement": "bottom", "showLegend": true},
+                "tooltip": {"hideZeros": false, "mode": "single", "sort": "none"}
+              }
+            },
+            "version": "13.1.0"
+          }
+        }
+      },
+      "panel-8": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {"name": "PBFA97CFB590B2093"},
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {"expr": "increase(scrapper_errors_total{site=~\"Linkedin|Infojobs|Tecnoempleo|Glassdoor|Indeed\"}[$__rate_interval])", "legendFormat": "{{site}}"},
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {"maxDataPoints": 500},
+              "transformations": []
+            }
+          },
+          "description": "Error-level scrapper events per interval by site",
+          "id": 8,
+          "links": [],
+          "title": "Errors Over Time by Site",
+          "vizConfig": {
+            "group": "timeseries",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {"mode": "palette-classic", "seriesBy": "max"},
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.9,
+                    "drawStyle": "line",
+                    "fillOpacity": 0,
+                    "gradientMode": "none",
+                    "hideFrom": {"legend": false, "tooltip": false, "viz": false},
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineStyle": {"fill": "solid"},
+                    "lineWidth": 1,
+                    "pointSize": 1,
+                    "scaleDistribution": {"type": "linear"},
+                    "showPoints": "always",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {"group": "A", "mode": "none"},
+                    "thresholdsStyle": {"mode": "off"}
+                  },
+                  "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": 0}, {"color": "red", "value": 1}]}
+                },
+                "overrides": []
+              },
+              "options": {
+                "annotations": {"clustering": -1, "multiLane": true},
+                "legend": {"calcs": [], "displayMode": "list", "enableFacetedFilter": false, "overflow": "ellipsis", "placement": "bottom", "showLegend": true},
+                "tooltip": {"hideZeros": false, "mode": "single", "sort": "none"}
+              }
+            },
+            "version": "13.1.0"
+          }
+        }
+      },
+      "panel-9": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {"hidden": false, "query": {"datasource": {"name": "PBFA97CFB590B2093"}, "group": "prometheus", "kind": "DataQuery", "spec": {"expr": "sum by (site) (scrapper_jobs_processed_total{site=~\"Linkedin|Infojobs|Tecnoempleo|Glassdoor|Indeed\"})", "legendFormat": "Processed"}, "version": "v0"}, "refId": "A"}
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {"hidden": false, "query": {"datasource": {"name": "PBFA97CFB590B2093"}, "group": "prometheus", "kind": "DataQuery", "spec": {"expr": "sum by (site) (scrapper_jobs_inserted_total{site=~\"Linkedin|Infojobs|Tecnoempleo|Glassdoor|Indeed\"})", "legendFormat": "Inserted"}, "version": "v0"}, "refId": "B"}
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {"hidden": false, "query": {"datasource": {"name": "PBFA97CFB590B2093"}, "group": "prometheus", "kind": "DataQuery", "spec": {"expr": "sum by (site) (scrapper_jobs_duplicate_total{site=~\"Linkedin|Infojobs|Tecnoempleo|Glassdoor|Indeed\"})", "legendFormat": "Duplicates"}, "version": "v0"}, "refId": "C"}
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {"hidden": false, "query": {"datasource": {"name": "PBFA97CFB590B2093"}, "group": "prometheus", "kind": "DataQuery", "spec": {"expr": "sum by (site) (scrapper_results_found_total{site=~\"Linkedin|Infojobs|Tecnoempleo|Glassdoor|Indeed\"})", "legendFormat": "Results Found"}, "version": "v0"}, "refId": "D"}
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {"hidden": false, "query": {"datasource": {"name": "PBFA97CFB590B2093"}, "group": "prometheus", "kind": "DataQuery", "spec": {"expr": "sum by (site) (scrapper_results_loaded_total{site=~\"Linkedin|Infojobs|Tecnoempleo|Glassdoor|Indeed\"})", "legendFormat": "Results Loaded"}, "version": "v0"}, "refId": "E"}
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {"hidden": false, "query": {"datasource": {"name": "PBFA97CFB590B2093"}, "group": "prometheus", "kind": "DataQuery", "spec": {"expr": "sum by (site) (scrapper_errors_total{site=~\"Linkedin|Infojobs|Tecnoempleo|Glassdoor|Indeed\"})", "legendFormat": "Errors"}, "version": "v0"}, "refId": "F"}
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {"hidden": false, "query": {"datasource": {"name": "PBFA97CFB590B2093"}, "group": "prometheus", "kind": "DataQuery", "spec": {"expr": "max(time() - scrapper_last_activity_timestamp{site=~\"Linkedin|Infojobs|Tecnoempleo|Glassdoor|Indeed\"}) by (site)", "legendFormat": "Inactive For (s)"}, "version": "v0"}, "refId": "G"}
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {"hidden": false, "query": {"datasource": {"name": "PBFA97CFB590B2093"}, "group": "prometheus", "kind": "DataQuery", "spec": {"expr": "sum by (site) (scrapper_jobs_duplicated_inserted_total{site=~\"Linkedin|Infojobs|Tecnoempleo|Glassdoor|Indeed\"})", "legendFormat": "Inserted Duplicates"}, "version": "v0"}, "refId": "H"}
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Per-site cumulative counts since backend start (Processed, Inserted, Inserted Duplicates, Results Loaded, Errors) and retained log-window counts (Duplicates = unique job IDs skipped as already in the DB, Results Found = max per keyword) across the last 6 rotated scrapper.jsonl files. Inserted Duplicates = new rows inserted with a duplicated_id pointing to an existing similar job, already included in Inserted.",
+          "id": 9,
+          "links": [],
+          "title": "Scrapping Summary by Site",
+          "vizConfig": {
+            "group": "table",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "custom": {"align": "auto", "cellOptions": {"type": "auto"}, "footer": {"reducers": []}, "inspect": false},
+                  "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": 0}]}
+                },
+                "overrides": []
+              },
+              "options": {"cellHeight": "sm", "showHeader": true}
+            },
+            "version": "13.1.0"
+          }
+        }
+      }
+    },
+    "layout": {
+      "kind": "RowsLayout",
+      "spec": {
+        "rows": [
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
+              "collapse": false,
+              "fillScreen": true,
+              "hideHeader": true,
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    {"kind": "GridLayoutItem", "spec": {"element": {"kind": "ElementReference", "name": "panel-1"}, "height": 4, "width": 6, "x": 0, "y": 0}},
+                    {"kind": "GridLayoutItem", "spec": {"element": {"kind": "ElementReference", "name": "panel-2"}, "height": 4, "width": 6, "x": 6, "y": 0}},
+                    {"kind": "GridLayoutItem", "spec": {"element": {"kind": "ElementReference", "name": "panel-3"}, "height": 4, "width": 6, "x": 12, "y": 0}},
+                    {"kind": "GridLayoutItem", "spec": {"element": {"kind": "ElementReference", "name": "panel-4"}, "height": 4, "width": 6, "x": 18, "y": 0}}
+                  ]
+                }
+              },
+              "title": "Overview"
+            }
+          },
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
+              "collapse": false,
+              "fillScreen": true,
+              "hideHeader": true,
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    {"kind": "GridLayoutItem", "spec": {"element": {"kind": "ElementReference", "name": "panel-5"}, "height": 8, "width": 12, "x": 0, "y": 0}},
+                    {"kind": "GridLayoutItem", "spec": {"element": {"kind": "ElementReference", "name": "panel-6"}, "height": 8, "width": 12, "x": 12, "y": 0}}
+                  ]
+                }
+              },
+              "title": "By site"
+            }
+          },
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
+              "collapse": false,
+              "fillScreen": true,
+              "hideHeader": true,
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    {"kind": "GridLayoutItem", "spec": {"element": {"kind": "ElementReference", "name": "panel-7"}, "height": 9, "width": 12, "x": 0, "y": 0}},
+                    {"kind": "GridLayoutItem", "spec": {"element": {"kind": "ElementReference", "name": "panel-8"}, "height": 9, "width": 12, "x": 12, "y": 0}}
+                  ]
+                }
+              },
+              "title": "Trends"
+            }
+          },
+          {
+            "kind": "RowsLayoutRow",
+            "spec": {
+              "collapse": false,
+              "fillScreen": true,
+              "hideHeader": true,
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    {"kind": "GridLayoutItem", "spec": {"element": {"kind": "ElementReference", "name": "panel-9"}, "height": 9, "width": 24, "x": 0, "y": 0}}
+                  ]
+                }
+              },
+              "title": "Summary"
+            }
+          }
+        ]
+      }
+    },
+    "links": [],
+    "liveNow": false,
+    "preload": false,
+    "tags": ["scrapper"],
+    "timeSettings": {
+      "autoRefresh": "1m",
+      "autoRefreshIntervals": ["5s", "10s", "30s", "1m", "5m", "15m", "30m", "1h", "2h", "1d"],
+      "fiscalYearStartMonth": 0,
+      "from": "now-24h",
+      "hideTimepicker": false,
+      "timezone": "browser",
+      "to": "now"
+    },
+    "title": "Scrapper Performance by Site",
+    "variables": []
+  }
+}
