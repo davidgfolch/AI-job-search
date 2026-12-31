@@ -118,12 +118,13 @@ class IndeedScraplingExecutor(BaseExecutor):
                 return False
             url = self.navigator.get_current_job_url()
             ignore = False
-        except Exception:
+        except Exception as e:
+            logger.exception("indeed.scrapling.job.load_failed", url=initial_url, error=str(e))
             debug(self.debug)
 
         if not ignore:
             if not self._process_row(url):
-                logger.warning("indeed.scrapling.job.validation_failed", console=yellow("Validation failed"))
+                logger.warning("indeed.scrapling.job.validation_failed", url=url, console=yellow("Validation failed"))
                 return False
             return True
         return False
