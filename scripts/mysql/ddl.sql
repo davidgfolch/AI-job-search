@@ -227,6 +227,16 @@ ALTER TABLE jobs ADD COLUMN hybrid_info VARCHAR(500) DEFAULT NULL;
 ALTER TABLE jobs ADD INDEX idx_jobs_pending_created (ai_enriched, created);
 
 --
+-- Migration: index the watcher recently-enriched safety-net scan.
+-- The watcher polls for ai_enriched jobs whose modified timestamp is recent and
+-- that still have no watcher_match row. idx_jobs_pending_created leads with
+-- ai_enriched but orders by created, so the modified >= NOW()-interval filter
+-- still scans the whole ai_enriched range; leading with (ai_enriched, modified)
+-- makes that time window sargable.
+--
+ALTER TABLE jobs ADD INDEX idx_jobs_pending_modified (ai_enriched, modified);
+
+--
 -- Migration: index the snapshot date range used by the combined statistics.
 -- Stats filter snapshots with original_created_at >= / <= (sargable) but the column
 -- had no index, so the range was a full table scan of ~105k rows. platform is added
