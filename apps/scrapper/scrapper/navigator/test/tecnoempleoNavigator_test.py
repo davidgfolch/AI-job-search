@@ -1,39 +1,41 @@
-from unittest.mock import MagicMock, Mock, patch
+import pytest
+from unittest.mock import MagicMock, patch
+import scrapper.navigator.tecnoempleoNavigator as navigator_module
 from commonlib.company.company_normalizer import UNSPECIFIED_COMPANY
 from scrapper.navigator.tecnoempleoNavigator import CSS_SEL_COMPANY, CSS_JOB_DETAIL_HEADER, CSS_SEL_SEARCH_RESULT_ITEMS_FOUND, CSS_SEL_JOB_DATA_ITEM, CSS_SEL_JOB_DATA_CAPTION, CSS_SEL_JOB_DATA_VALUE, TOAST_REMOVE_SCRIPT
-from selenium.common.exceptions import ElementClickInterceptedException
+from scrapper.test.log_capture import captured_records
+from selenium.common.exceptions import ElementClickInterceptedException, NoSuchElementException
 from scrapper.navigator.test.tecnoempleoNavigator_fixtures import mock_selenium, navigator  # noqa: F401 - the fixtures register by being imported here
 
 class TestTecnoempleoNavigator:
-
     def test_init(self, navigator, mock_selenium):
         assert navigator.selenium == mock_selenium
 
-    def test_wait_for_undetected_security_filter(self, navigator, mock_selenium):
-        navigator.wait_for_undetected_security_filter()
+    def test_wait_for_security_filter(self, navigator, mock_selenium):
+        mock_selenium.getElms.return_value = []
+        navigator.wait_for_security_filter()
         mock_selenium.getElm.assert_called_with('#e_mail')
 
-    def test_cloud_flare_security_filter(self, navigator, mock_selenium):
-        with patch('scrapper.navigator.tecnoempleoNavigator.sleep'):
-            navigator.cloud_flare_security_filter()
-            mock_selenium.getElm.assert_called_with('#e_mail')
+    def test_wait_for_security_filter_logs_checkbox_warning(self, navigator, mock_selenium):
+        with captured_records(navigator_module, "scrapper.tecnoempleoNavigator") as records:
+            navigator.wait_for_security_filter()
+        assert any(r["event"] == "tecnoempleo.security_filter.waiting" for r in records)
 
-    def test_login_undetected(self, navigator, mock_selenium):
-        mock_selenium.usesUndetectedDriver = Mock(return_value=True)
+    def test_login(self, navigator, mock_selenium):
         with patch('scrapper.navigator.tecnoempleoNavigator.sleep'):
-             with patch.object(navigator, 'wait_for_undetected_security_filter') as mock_wait:
+            with patch.object(navigator, 'wait_for_security_filter') as mock_wait:
                 navigator.login('user', 'pass')
                 mock_wait.assert_called_once()
                 mock_selenium.sendKeys.assert_any_call('#e_mail', 'user')
                 mock_selenium.sendKeys.assert_any_call('#password', 'pass')
 
-    def test_login_normal(self, navigator, mock_selenium):
-        mock_selenium.usesUndetectedDriver = Mock(return_value=False)
+    def test_login_logs_security_filter_timeout(self, navigator, mock_selenium):
         with patch('scrapper.navigator.tecnoempleoNavigator.sleep'):
-             with patch.object(navigator, 'cloud_flare_security_filter') as mock_cloud:
-                navigator.login('user', 'pass')
-                mock_cloud.assert_called_once()
-                mock_selenium.sendKeys.assert_any_call('#e_mail', 'user')
+            with patch.object(navigator, 'wait_for_security_filter', side_effect=NoSuchElementException('e_mail')):
+                with captured_records(navigator_module, "scrapper.tecnoempleoNavigator") as records:
+                    with pytest.raises(NoSuchElementException):
+                        navigator.login('user', 'pass')
+        assert any(r["event"] == "tecnoempleo.security_filter.timeout" for r in records)
 
     def test_check_results_found(self, navigator, mock_selenium):
         mock_selenium.getElms.return_value = []
@@ -119,12 +121,12 @@ class TestTecnoempleoNavigator:
         with patch('scrapper.navigator.tecnoempleoNavigator.sleep'):
              with patch.object(navigator, 'close_create_alert'):
                 navigator.accept_cookies()
-                mock_selenium.waitAndClick.assert_called()
+                mock_selenium.waitAndClick_noError.assert_called()
 
     def test_close_create_alert(self, navigator, mock_selenium):
         mock_selenium.getElms.return_value = ["alert_close"]
         navigator.close_create_alert()
-        mock_selenium.waitAndClick.assert_called()
+        mock_selenium.waitAndClick_noError.assert_called()
 
     def test_load_detail(self, navigator, mock_selenium):
         assert navigator.load_detail("link_css") is True
