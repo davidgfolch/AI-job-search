@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import '../../../skillsManager/components/SkillTag.css';
+import ConfirmModal from '../../../common/components/core/ConfirmModal';
+import { useConfirmationModal } from '../../../common/hooks/useConfirmationModal';
 import { type Job, type AppliedCompanyJob } from '../../api/ViewerApi';
 import AppliedJobsWarning from './AppliedJobsWarning';
 import SalaryActions from './SalaryActions';
@@ -30,10 +32,11 @@ const isModified = (created: string | undefined | null, modified: string | undef
     return Math.abs(d1.getTime() - d2.getTime()) >= 5 * 60 * 1000;
 };
 
-const ModalityPills = ({ modalities }: { modalities: string[] }) => (
+const ModalityPills = ({ modalities, onRemove }: { modalities: string[]; onRemove: (modality: string) => void }) => (
     <span className="modality-pills-detail">
         {modalities.map((m) => (
-            <span key={m} className="skill-tag">{m}</span>
+            <button key={m} type="button" className="skill-tag" title="click to remove & flag as invalid modality"
+                onClick={(e) => { e.currentTarget.blur(); onRemove(m); }}>{m}</button>
         ))}
     </span>
 );
@@ -49,12 +52,27 @@ const buildDeleteUpdate = (job: Job, field: 'salary' | 'hybrid_info', onUpdate?:
 
 export default function JobDetailInfo({ job, appliedCompanyJobs, loadingApplied, onUpdate, onToggleCalculator }: JobDetailInfoProps) {
     const [showHistory, setShowHistory] = useState(false);
+    const confirmModal = useConfirmationModal();
     const allJobSkills = [job.required_technologies, job.optional_technologies].filter(Boolean).join(', ');
 
     const handleSalaryDelete = () => buildDeleteUpdate(job, 'salary', onUpdate);
     const handleHybridDelete = () => buildDeleteUpdate(job, 'hybrid_info', onUpdate);
+    const handleModalityRemove = (modality: string) => confirmModal.confirm(
+        `Remove ${modality} modality? (It will flag the job & prepend a comment)`,
+        () => {
+            const remaining = (job.modality || []).filter(m => m !== modality);
+            const note = `aienrich: invalid modality (${modality})`;
+            const existingComments = job.comments || '';
+            onUpdate?.({
+                flagged: true,
+                comments: existingComments ? `${note}\n${existingComments}` : note,
+                modality: remaining.length > 0 ? remaining : null,
+            });
+        },
+    );
 
     return (
+        <>
         <ul className="job-info">
             {job.ai_enrich_error && (
                 <li className="info-row" style={{ color: 'red' }}>
@@ -71,7 +89,7 @@ export default function JobDetailInfo({ job, appliedCompanyJobs, loadingApplied,
                 </li>
             )}
             {job.location && <li className="info-row">Location: <span>{job.location}</span></li>}
-            {job.modality && job.modality.length > 0 && <li className="info-row">Modality: <ModalityPills modalities={job.modality} /></li>}
+            {job.modality && job.modality.length > 0 && <li className="info-row">Modality: <ModalityPills modalities={job.modality} onRemove={handleModalityRemove} /></li>}
             {job.hybrid_info && (
                 <li className="info-row hybrid-info-row">Hybrid: <span>{job.hybrid_info}</span>
                     <button
@@ -105,5 +123,8 @@ export default function JobDetailInfo({ job, appliedCompanyJobs, loadingApplied,
             {job.client && <li className="info-row">Client: <span>{job.client}</span></li>}
             {job.cv_match_percentage && <li className="info-row cv-match-row">CV Match: <CvMatchBar percentage={job.cv_match_percentage} /></li>}
         </ul>
+        <ConfirmModal isOpen={confirmModal.isOpen} message={confirmModal.message}
+            onConfirm={confirmModal.handleConfirm} onCancel={confirmModal.close} />
+        </>
     );
 }

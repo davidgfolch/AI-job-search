@@ -283,6 +283,11 @@
     margin-left: 0.25rem;
 }
 
+.modality-pills-detail button.skill-tag {
+    border: none;
+    font-family: inherit;
+}
+
 .status-pill-icon {
     flex-shrink: 0;
 }
