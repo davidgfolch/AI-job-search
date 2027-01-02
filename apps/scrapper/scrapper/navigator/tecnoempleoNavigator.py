@@ -1,8 +1,8 @@
 from selenium.common.exceptions import ElementClickInterceptedException, NoSuchElementException
-from commonlib.decorator.retry import retry
+from commonlib.decorator.retry import StackTrace, retry
 from commonlib.observability import get_logger
 from commonlib.stringUtil import join
-from commonlib.terminalColor import green, yellow, printHR
+from commonlib.terminalColor import green, red, yellow, printHR
 from .baseNavigator import BaseNavigator
 from .components.tecnoempleoCompanyReader import TecnoempleoCompanyReader
 from .components.tecnoempleoSalaryReader import TecnoempleoSalaryReader
@@ -23,6 +23,7 @@ CSS_SEL_PAGINATION_LINKS = f'{CSS_SEL_MAIN_CONTAINER} > nav > ul > li > a'
 # Tecnoempleo shows a Bootstrap toast (cookie/notice) that stays fixed over the bottom band and intercepts the pagination click
 TOAST_CLOSE_SELECTORS = ('#wrapper_toast_br button', 'div.toast-body button', 'div.toast-body .btn-close')
 TOAST_REMOVE_SCRIPT = "document.querySelectorAll('#wrapper_toast_br, .toast').forEach(e => e.remove())"
+CSS_SEL_CLOUDFLARE_CHALLENGE = 'iframe[src*="challenges.cloudflare"], .cf-turnstile, #challenge-running, #cf-challenge-running'
 # JOB DETAIL
 CSS_SEL_JOB_DETAIL = '#wrapper > section.m-0.pt-5 > div:nth-child(1) > div > div.col-12.col-md-7.col-lg-8.mb-5'
 CSS_JOB_DETAIL_HEADER = f'{CSS_SEL_JOB_DETAIL} > div.row > div:nth-child(2)'
@@ -40,24 +41,23 @@ CSS_SEL_JOB_DATA_VALUE = 'span.float-end'
 
 class TecnoempleoNavigator(BaseNavigator):
     
-    @retry(retries=10, delay=10, exception=NoSuchElementException)
-    def wait_for_undetected_security_filter(self):
-        self.selenium.getElm('#e_mail')
-
-    @retry(retries=60, delay=5, exception=NoSuchElementException)
-    def cloud_flare_security_filter(self):
-        print(yellow('SOLVE A SECURITY FILTER in selenium webbrowser...'), end='')
-        sleep(4, 4)
+    @retry(retries=60, delay=5, exception=NoSuchElementException, stackTrace=StackTrace.NEVER)
+    def wait_for_security_filter(self):
+        if not getattr(self, '_challenge_logged', False) and self.selenium.getElms(CSS_SEL_CLOUDFLARE_CHALLENGE):
+            self._challenge_logged = True
+            logger.warning("tecnoempleo.security_filter.waiting", console=yellow('SOLVE A CLOUDFLARE CHECKBOX in selenium webbrowser...'))
         self.selenium.getElm('#e_mail')
 
     def login(self, user_email, user_pwd):
         sleep(2, 2)
         self.selenium.waitAndClick('nav ul li a[title="Acceso Candidatos"]')
         self.selenium.waitUntilPageIsLoaded(30)
-        if self.selenium.usesUndetectedDriver():
-            self.wait_for_undetected_security_filter()
-        else:
-            self.cloud_flare_security_filter()
+        try:
+            self.wait_for_security_filter()
+        except NoSuchElementException as e:
+            logger.error("tecnoempleo.security_filter.timeout", error=str(e),
+                         console=red('Tecnoempleo security filter unsolved: Cloudflare checkbox still blocking login'))
+            raise
         self.selenium.sendKeys('#e_mail', user_email)
         self.selenium.sendKeys('#password', user_pwd)
         self.selenium.waitAndClick('form input[type=submit]')
@@ -120,12 +120,12 @@ class TecnoempleoNavigator(BaseNavigator):
         self.close_create_alert()
         cssSel = '#capa_cookie_rgpd > div.row > div:nth-child(1) > a'
         if len(self.selenium.getElms(cssSel)) > 0:
-            self.selenium.waitAndClick(cssSel)
+            self.selenium.waitAndClick_noError(cssSel, 'accept tecnoempleo cookies')
 
     def close_create_alert(self):
         cssSel = '#wrapper_toast_br > div > div > button > span:nth-child(1)'
         if len(self.selenium.getElms(cssSel)) > 0:
-            self.selenium.waitAndClick(cssSel)
+            self.selenium.waitAndClick_noError(cssSel, 'dismiss tecnoempleo alert')
 
     @retry(raiseException=False)
     def load_detail(self, cssSelLink: str):

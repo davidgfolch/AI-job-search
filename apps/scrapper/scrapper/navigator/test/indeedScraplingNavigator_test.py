@@ -175,3 +175,24 @@ class TestIndeedScraplingNavigator:
         navigator = _make_navigator()
         navigator.current_page = _new_dom_page()
         assert navigator.is_delisted() is False
+
+    @pytest.mark.parametrize("link", ["https://es.indeed.com/rc/clk?jk=abc123&xkcb=x", "https://es.indeed.com/viewjob?jk=abc123"])
+    def test_load_job_detail_uses_vjk_search_url(self, link):
+        navigator = _make_navigator()
+        navigator.scrapling_service.fetch_with_retry.return_value.url = "https://es.indeed.com/jobs?q=java&l=Espa%C3%B1a&fromage=3"
+        navigator.search("java", "España", True, 3, 1)
+        navigator.scrapling_service.fetch.reset_mock()
+        navigator.load_job_detail(link)
+        first_url = navigator.scrapling_service.fetch.call_args[0][0]
+        assert "q=java" in first_url and "vjk=abc123" in first_url and "xkcb" not in first_url
+        navigator.load_job_detail("https://es.indeed.com/viewjob?jk=other")
+        assert "q=java" in navigator.scrapling_service.fetch.call_args[0][0]
+
+    @pytest.mark.parametrize("url,expected", [
+        ("https://secure.indeed.com/auth?from=bot-detection-anonymous-1", True),
+        ("https://es.indeed.com/jobs?q=java&vjk=abc123", False),
+    ])
+    def test_is_bot_redirect(self, url, expected):
+        navigator = _make_navigator()
+        navigator.current_page = MagicMock(url=url)
+        assert navigator.is_bot_redirect() is expected

@@ -91,7 +91,8 @@ class IndeedService(BaseService):
             return False
         except (ValueError, KeyboardInterrupt) as e:
             raise e
-        except Exception:
+        except Exception as e:
+            logger.exception("indeed.job.process_failed", job_id=locals().get("job_id"), url=url, error=str(e))
             debug(self.debug, 'xxx', exception=True)
             return False
 

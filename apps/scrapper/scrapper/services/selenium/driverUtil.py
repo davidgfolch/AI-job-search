@@ -1,5 +1,5 @@
 import os
-import tempfile
+from pathlib import Path
 import random
 import subprocess
 import re
@@ -69,6 +69,11 @@ class DriverUtil:
         if not self.useUndetected:
             self._init_standard_driver()
 
+    def _profile_dir(self) -> str:
+        path = Path(__file__).resolve().parents[3] / 'data' / 'profiles' / (self.scrapper or 'default')  # stable profile so Cloudflare clearance and login survive restarts
+        path.mkdir(parents=True, exist_ok=True)
+        return str(path)
+
     @retry(retries=2, delay=2, exception=Exception, stackTrace=StackTrace.LAST_RETRY)
     def _init_undetected_driver(self, chromePath: str, version_main: int):
         logger.info("driver.chrome_driver_instantiating", scrapper=self.scrapper, undetected=True, console=f'{self.scrapper or "scrapper"}: instantiating undetected Chrome driver')
@@ -77,9 +82,7 @@ class DriverUtil:
             opts.add_argument('--disable-gpu')
             opts.add_argument('--no-sandbox')
             opts.add_argument('--disable-dev-shm-usage')
-            temp_user_data_dir = tempfile.mkdtemp()
-            opts.add_argument(f'--user-data-dir={temp_user_data_dir}')
-            self.driver = uc.Chrome(browser_executable_path=chromePath, chrome_options=opts, version_main=version_main)
+            self.driver = uc.Chrome(browser_executable_path=chromePath, chrome_options=opts, version_main=version_main, user_data_dir=self._profile_dir())
             self._set_window_size_and_position()
         else:
             opts = uc.ChromeOptions()
@@ -89,7 +92,7 @@ class DriverUtil:
             opts.add_argument('--disable-blink-features=AutomationControlled')
             opts.add_argument('--disable-notifications')
             opts.add_experimental_option("excludeSwitches", ["enable-automation"])
-            self.driver = uc.Chrome(browser_executable_path=chromePath, chrome_options=opts, version_main=version_main)
+            self.driver = uc.Chrome(browser_executable_path=chromePath, chrome_options=opts, version_main=version_main, user_data_dir=self._profile_dir())
             self._set_window_size_and_position()
 
     @retry(retries=2, delay=2, exception=Exception, stackTrace=StackTrace.LAST_RETRY)

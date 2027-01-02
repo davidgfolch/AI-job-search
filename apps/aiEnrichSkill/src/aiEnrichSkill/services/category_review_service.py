@@ -97,7 +97,7 @@ def enrich_skill_categories(repository: SkillRepository, ollama_base_url: Option
         if updated >= batch:
             break
         if repository.has_pending_enrichment():
-            logger.info("skill.category_review.yielded", operation="categories", skill=name, reason="priority_work")
+            logger.debug("skill.category_review.yielded", operation="categories", skill=name, reason="priority_work")
             scheduler.note_stopped()
             break
         start = time.time()
@@ -113,7 +113,7 @@ def enrich_skill_categories(repository: SkillRepository, ollama_base_url: Option
                 else:
                     category = review_skill_category(repository, name, ollama_base_url)
             if local_hf and not category and repository.has_pending_enrichment():
-                logger.info("skill.category_review.yielded", operation="categories", skill=name, reason="priority_work")
+                logger.debug("skill.category_review.yielded", operation="categories", skill=name, reason="priority_work")
                 scheduler.note_stopped()
                 return updated
             if not category:

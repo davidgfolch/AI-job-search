@@ -77,6 +77,16 @@ class TestDriverLogging:
         assert webdriver_mocks["uc"].Chrome.called is expected_call
         assert webdriver_mocks["chrome"].called is False
 
+    @pytest.mark.parametrize("windows", [True, False], ids=["windows", "posix"])
+    def test_undetected_driver_reuses_stable_profile(self, webdriver_mocks, tmp_path, windows):
+        with patch.object(driverUtil, "getEnvBool", return_value=True):
+            with patch.object(DriverUtil, "_findChrome", return_value="chrome.exe"):
+                with patch.object(DriverUtil, "_getChromeVersion", return_value=120):
+                    with patch.object(driverUtil, "isWindowsOS", return_value=windows):
+                        with patch.object(DriverUtil, "_profile_dir", return_value=str(tmp_path)):
+                            DriverUtil("chrome", scrapper="Tecnoempleo")
+        assert webdriver_mocks["uc"].Chrome.call_args.kwargs["user_data_dir"] == str(tmp_path)
+
     def test_logs_chrome_version_detection_failure(self):
         sut = DriverUtil.__new__(DriverUtil)
         with patch.object(driverUtil.subprocess, "run", side_effect=OSError("boom")):

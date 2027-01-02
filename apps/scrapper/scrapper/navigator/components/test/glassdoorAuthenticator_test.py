@@ -1,5 +1,6 @@
 import pytest
 from unittest.mock import MagicMock, patch
+from scrapper.services.gmail.email_exceptions import GmailConnectionError
 from scrapper.navigator.components.glassdoorAuthenticator import (
     GlassdoorAuthenticator,
     CSS_SEL_INDEED_AUTH_BUTTON,
@@ -71,6 +72,15 @@ class TestGlassdoorAuthenticator:
 
         with pytest.raises(ValueError, match="Invalid OTP code"):
             authenticator._get_otp_code()
+
+    @patch('scrapper.navigator.components.glassdoorAuthenticator.GlassdoorGmailService')
+    @patch('scrapper.navigator.components.glassdoorAuthenticator.sleep')
+    def test_get_otp_code_timeout_fails_fast(self, mock_sleep, mock_gmail_class, authenticator):
+        mock_gmail = mock_gmail_class.return_value.__enter__.return_value
+        mock_gmail.wait_for_glassdoor_verification_code.side_effect = GmailConnectionError("Timeout: No verification code received within 120 seconds")
+        with pytest.raises(GmailConnectionError):
+            authenticator._get_otp_code()
+        assert mock_gmail_class.call_count == 1
 
     def test_accept_cookies_when_banner_present(self, authenticator, mock_selenium):
         authenticator._accept_cookies_if_present()

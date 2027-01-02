@@ -102,6 +102,10 @@ The `duration` field was added to `job.result` events across the enrichment apps
 | aiEnrich | `time.time() - start_time` around entire job fetch+LLM+save cycle | Total wall-clock time per job |
 | aiEnrichSkill | `time.time() - job_start` around the per-item enrichment + save | Total per-item (sequential) |
 
+### Scrapper Metrics (`commonlib/scrapper_metrics.py`)
+
+Per-site scrapping activity (jobs processed/inserted/duplicated, search results, errors and last activity) is derived from `apps/scrapper/data/logs/scrapper.jsonl` and its rotations, and served on `/api/metrics` with a `site` label. See [`commonlib/scrapper_metrics.py`](../apps/commonlib/commonlib/scrapper_metrics.py) for the metric definitions.
+
 ## Infrastructure
 
 ### Prometheus (`docker-compose.yml`)
@@ -119,6 +123,7 @@ The `duration` field was added to `job.result` events across the enrichment apps
   - Prometheus at `http://prometheus:9090`
 - Dashboards (provisioned): `docker/grafana/dashboards/`
   - `enrichment_dashboard.json` — AI Enrichment Performance
+  - `scrapper_dashboard.json` — Scrapper Performance by Site
 - Volume: `grafana_data` for dashboard settings
 - Port: `${GRAFANA_PORT:-3000}`
 - Credentials: `admin` / `admin` (configurable)
@@ -165,7 +170,7 @@ open http://localhost:3000  # admin / admin
 open http://localhost:9090
 ```
 
-The dashboard auto-loads via provisioning files.
+The **Scrapper Performance by Site** dashboard (`uid: scrapper-by-site`) shows per-site scrapping activity from those `scrapper_*` metrics. Both dashboards auto-load via provisioning files.
 
 ## Adding a New Enrichment Module
 

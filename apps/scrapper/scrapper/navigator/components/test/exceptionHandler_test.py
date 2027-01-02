@@ -1,7 +1,7 @@
 import pytest
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 from scrapper.navigator.components.exceptionHandler import (
-    wait_for_cloudflare_filter, check_for_otp_error, raise_if_otp_invalid,
+    wait_for_cloudflare_filter, wait_for_cloudflare_challenge, check_for_otp_error, raise_if_otp_invalid,
     wait_for_element_present, is_element_present
 )
 
@@ -15,6 +15,20 @@ class TestExceptionHandler:
         mock_selenium.waitUntil_presenceLocatedElement_noError.return_value = True
         result = wait_for_cloudflare_filter(mock_selenium, 'input.email')
         assert result is None
+
+    @patch('commonlib.decorator.retry.sleep')
+    def test_wait_for_cloudflare_filter_raises_on_exhaustion(self, mock_sleep, mock_selenium):
+        mock_selenium.waitUntil_presenceLocatedElement_noError.return_value = False
+        with pytest.raises(Exception, match="cloudFlare security filter was not resolved"):
+            wait_for_cloudflare_filter(mock_selenium, 'input.email')
+        assert mock_sleep.call_count == 60
+
+    @patch('commonlib.decorator.retry.sleep')
+    def test_wait_for_cloudflare_challenge_raises_on_exhaustion(self, mock_sleep, mock_selenium):
+        mock_selenium.getTitle.return_value = "Just a moment..."
+        with pytest.raises(Exception, match="Cloudflare challenge detected"):
+            wait_for_cloudflare_challenge(mock_selenium)
+        assert mock_sleep.call_count == 60
 
     def test_check_for_otp_error_found(self, mock_selenium):
         error_elm = MagicMock()

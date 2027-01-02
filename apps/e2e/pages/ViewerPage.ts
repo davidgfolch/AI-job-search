@@ -24,6 +24,11 @@ export class ViewerPage {
     jobRow(id: number): Locator { return this.page.locator(`#job-row-${id}`); }
     locationCell(id: number): Locator { return this.page.locator(`#job-location-${id}`); }
     modalityBadges(id: number): Locator { return this.page.locator(`#job-modality-${id} .modality-badge`); }
+    get detailModalityPills(): Locator { return this.page.getByTitle('click to remove & flag as invalid modality'); }
+    detailModalityPill(modality: string): Locator { return this.detailModalityPills.filter({ hasText: modality }); }
+    get confirmDialog(): Locator { return this.page.getByRole('dialog'); }
+    get confirmButton(): Locator { return this.confirmDialog.getByRole('button', { name: 'Confirm' }); }
+    get cancelButton(): Locator { return this.confirmDialog.getByRole('button', { name: 'Cancel' }); }
 
     async open(): Promise<void> {
         await this.page.goto(BASE_URL);
