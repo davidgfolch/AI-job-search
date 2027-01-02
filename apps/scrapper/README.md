@@ -143,6 +143,6 @@ Run the 90% statements/lines gate through the centralized runner:
 ## Troubleshooting
 
 - **Rate Limits**: If you get 429 errors or captchas, increase delays or stop scraping for a while.
-- **ARSF (Anti Robot Security Filters)**: If Chrome opens but gets blocked, try `SCRAPPER_USE_UNDETECTED_CHROMEDRIVER=true` or use a VPN.
+- **ARSF (Anti Robot Security Filters)**: If Chrome opens but gets blocked, try `SCRAPPER_USE_UNDETECTED_CHROMEDRIVER=true` or use a VPN. When Tecnoempleo shows a Cloudflare "Verify you are human" checkbox, run `./apps/scrapper/run.sh tecnoempleo` once interactively and tick it; the undetected Chrome profile is kept in `apps/scrapper/data/profiles/` so the clearance and login are reused on later runs.
 - **Gmail Issues**: Ensure app password is correctly generated and 2FA is enabled.
 - **2FA Timeout**: Increase timeout in GmailService if verification emails are slow to arrive.
